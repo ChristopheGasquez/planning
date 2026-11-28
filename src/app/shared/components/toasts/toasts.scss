@@ -24,7 +24,10 @@
 }
 
 .toast__close {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   width: var(--pla-tap-size);
   height: var(--pla-tap-size);
   border: 0;
@@ -32,6 +35,5 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: var(--pla-font-size--lg);
   cursor: pointer;
 }

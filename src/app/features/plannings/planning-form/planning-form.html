@@ -2,7 +2,7 @@
   class="planning-form"
   [formGroup]="form"
   (ngSubmit)="save()">
-  <div class="dialog__head">
+  <div class="dialog__head dialog__head--separated">
     <h2
       id="planning-form-title"
       class="dialog__title">
@@ -13,7 +13,7 @@
       class="dialog__close"
       [attr.aria-label]="'common.close' | transloco"
       (click)="close()">
-      ×
+      <app-close-icon />
     </button>
   </div>
 
