@@ -118,7 +118,7 @@ describe('EventDetail', () => {
       ['Lieu', 'Dojo municipal'],
       ['Description', 'Ceinture jaune. Prévoir le kimono.'],
     ]);
-    const swatch = element.querySelector<HTMLElement>('.event-detail__swatch')!;
+    const swatch = element.querySelector<HTMLElement>('.swatch')!;
     expect(swatch.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-1)');
   });
 
@@ -129,7 +129,7 @@ describe('EventDetail', () => {
       ['Quand', 'Mercredi, 15 h 45 – 17 h (1 h 15)'],
       ['Catégorie', 'Non définie'],
     ]);
-    expect(element.querySelector('.event-detail__swatch--nd')).not.toBeNull();
+    expect(element.querySelector('.swatch--nd')).not.toBeNull();
   });
 
   it('shows "Non définie" for an unknown category', async () => {

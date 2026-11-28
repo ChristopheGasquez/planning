@@ -111,17 +111,19 @@
   <div
     class="menu"
     cdkMenu>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      routerLink="events/new">
-      {{ 'grid.newEvent' | transloco }}
-    </a>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      routerLink="edit">
-      {{ 'grid.edit' | transloco }}
-    </a>
+    <div class="menu__items">
+      <a
+        class="menu__item"
+        cdkMenuItem
+        routerLink="events/new">
+        {{ 'grid.newEvent' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        routerLink="edit">
+        {{ 'grid.edit' | transloco }}
+      </a>
+    </div>
   </div>
 </ng-template>

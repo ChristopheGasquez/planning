@@ -1,8 +1,8 @@
 <div class="dialog__head">
   <div class="event-detail__heading">
     <span
-      class="event-detail__swatch"
-      [class.event-detail__swatch--nd]="!category"
+      class="swatch"
+      [class.swatch--nd]="!category"
       [style.--pla-cat]="category ? 'var(--pla-color-cat-' + category.color + ')' : null"></span>
     <h2
       id="event-detail-title"
@@ -51,28 +51,30 @@
   <div
     class="menu"
     cdkMenu>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      [routerLink]="['/plannings', planning.id, 'events', event.id, 'edit']">
-      {{ 'eventDetail.edit' | transloco }}
-    </a>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      [routerLink]="['/plannings', planning.id, 'events', 'new']"
-      [queryParams]="{ from: event.id }">
-      {{ 'eventDetail.duplicate' | transloco }}
-    </a>
-    <div
-      class="menu__separator"
-      role="separator"></div>
-    <button
-      type="button"
-      class="menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="delete()">
-      {{ 'eventDetail.delete' | transloco }}
-    </button>
+    <div class="menu__items">
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/plannings', planning.id, 'events', event.id, 'edit']">
+        {{ 'eventDetail.edit' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/plannings', planning.id, 'events', 'new']"
+        [queryParams]="{ from: event.id }">
+        {{ 'eventDetail.duplicate' | transloco }}
+      </a>
+      <div
+        class="menu__separator"
+        role="separator"></div>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="delete()">
+        {{ 'eventDetail.delete' | transloco }}
+      </button>
+    </div>
   </div>
 </ng-template>

@@ -1,4 +1,5 @@
 import { DialogRef } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
 import { afterNextRender, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -20,6 +21,7 @@ import { PlanningApiService } from '../../../core/services/planning-api.service'
 import { ToastService } from '../../../core/services/toast.service';
 import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange, withinRange } from '../../../core/utils/form';
+import { ChevronDownIcon } from '../../../shared/components/chevron-down-icon/chevron-down-icon';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 
@@ -27,7 +29,16 @@ type Mode = 'create' | 'edit' | 'duplicate';
 
 @Component({
   selector: 'app-event-form',
-  imports: [ReactiveFormsModule, TranslocoPipe, TimePipe, CloseIcon],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoPipe,
+    TimePipe,
+    CdkMenuTrigger,
+    CdkMenu,
+    CdkMenuItemRadio,
+    CloseIcon,
+    ChevronDownIcon,
+  ],
   templateUrl: './event-form.html',
   styleUrl: './event-form.scss',
   host: { class: 'dialog dialog--wide' },
@@ -90,6 +101,15 @@ export class EventForm {
     { requireSync: true },
   );
 
+  /** Chosen category; none (or an unknown one) is "Non définie". */
+  protected readonly category = toSignal(
+    this.form.controls.categoryId.valueChanges.pipe(
+      startWith(null),
+      map(() => this.categories.find((item) => item.id === this.form.controls.categoryId.value)),
+    ),
+    { requireSync: true },
+  );
+
   constructor() {
     const sourceId = this.#eventId ?? this.#from;
     const source = this.#planning.events.find((event) => event.id === sourceId);
@@ -99,6 +119,11 @@ export class EventForm {
 
   protected close(): void {
     this.#dialogRef.close();
+  }
+
+  protected setCategory(id: string | null): void {
+    this.form.controls.categoryId.setValue(id);
+    this.form.controls.categoryId.markAsDirty();
   }
 
   protected save(): void {

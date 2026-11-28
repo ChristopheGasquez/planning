@@ -20,3 +20,19 @@
   border-color: var(--pla-color-muted);
   color: var(--pla-color-muted);
 }
+
+// Tint dot of a category, e.g. style="--pla-cat: var(--pla-color-cat-3)"
+.swatch {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--pla-cat);
+}
+
+// "Non définie": no tint, the dashed look of its blocks
+.swatch--nd {
+  border: var(--pla-border-width) dashed var(--pla-color-muted);
+  background-color: transparent;
+}

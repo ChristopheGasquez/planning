@@ -71,41 +71,43 @@
   <div
     class="menu"
     cdkMenu>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      [routerLink]="['/', planning.id, 'edit']">
-      {{ 'plannings.edit' | transloco }}
-    </a>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      [routerLink]="['/', planning.id, 'duplicate']"
-      [queryParams]="{ events: true }">
-      {{ 'plannings.duplicateWithEvents' | transloco }}
-    </a>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      [routerLink]="['/', planning.id, 'duplicate']">
-      {{ 'plannings.duplicateWithoutEvents' | transloco }}
-    </a>
-    <div
-      class="menu__separator"
-      role="separator"></div>
-    <button
-      type="button"
-      class="menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="clear(planning)">
-      {{ 'plannings.clear' | transloco }}
-    </button>
-    <button
-      type="button"
-      class="menu__item"
-      cdkMenuItem
-      (cdkMenuItemTriggered)="delete(planning)">
-      {{ 'plannings.delete' | transloco }}
-    </button>
+    <div class="menu__items">
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/', planning.id, 'edit']">
+        {{ 'plannings.edit' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/', planning.id, 'duplicate']"
+        [queryParams]="{ events: true }">
+        {{ 'plannings.duplicateWithEvents' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/', planning.id, 'duplicate']">
+        {{ 'plannings.duplicateWithoutEvents' | transloco }}
+      </a>
+      <div
+        class="menu__separator"
+        role="separator"></div>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="clear(planning)">
+        {{ 'plannings.clear' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="delete(planning)">
+        {{ 'plannings.delete' | transloco }}
+      </button>
+    </div>
   </div>
 </ng-template>
