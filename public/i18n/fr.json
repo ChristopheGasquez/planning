@@ -5,6 +5,34 @@
     "profile": "Mon profil",
     "logout": "Se déconnecter"
   },
+  "plannings": {
+    "title": "Mes plannings",
+    "new": "Nouveau planning",
+    "sorted": "Triés du plus récent au plus ancien",
+    "actions": "Actions pour {{ name }}",
+    "edit": "Modifier",
+    "duplicateWithEvents": "Dupliquer avec les événements",
+    "duplicateWithoutEvents": "Dupliquer sans les événements",
+    "clear": "Vider…",
+    "delete": "Supprimer…",
+    "clearConfirm": {
+      "title": "Vider {{ name }} ?",
+      "message": "Tous les événements seront supprimés. Le nom, les jours, la plage horaire et les catégories sont conservés.",
+      "action": "Vider"
+    },
+    "deleteConfirm": {
+      "title": "Supprimer {{ name }} ?",
+      "message": "Le planning et tous ses événements seront supprimés définitivement.",
+      "action": "Supprimer"
+    },
+    "empty": {
+      "title": "Vous n'avez pas encore de planning",
+      "text": "Créez un planning pour organiser une semaine type : école, travail, activités…",
+      "create": "Créer mon premier planning"
+    },
+    "loadError": "Impossible de charger vos plannings.",
+    "retry": "Réessayer"
+  },
   "welcome": {
     "title": "Bienvenue sur Planning",
     "intro": "Organisez vos semaines types.",
@@ -13,7 +41,6 @@
     "noAccount": "Pour créer votre premier planning, inscrivez-vous.",
     "register": "S'inscrire"
   },
-  "home": { "title": "Mes plannings" },
   "theme": {
     "label": "Thème",
     "system": "Automatique",

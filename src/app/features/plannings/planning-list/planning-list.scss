@@ -1,0 +1,105 @@
+.planning-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--lg);
+  max-width: var(--pla-container-width--md);
+  margin: 0 auto;
+
+  p {
+    margin: 0;
+  }
+}
+
+.planning-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pla-spacing--md);
+}
+
+.planning-list__sort {
+  margin-top: calc(-1 * var(--pla-spacing--sm));
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+}
+
+.planning-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planning-card {
+  display: flex;
+  align-items: center;
+  gap: var(--pla-spacing--md);
+  padding: var(--pla-spacing--md) var(--pla-spacing--lg);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  background-color: var(--pla-color-surface);
+}
+
+.planning-card__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pla-spacing--xxs);
+  min-width: 0;
+  color: var(--pla-color-text);
+  text-decoration: none;
+}
+
+.planning-card__name {
+  overflow: hidden;
+  font-family: var(--pla-font-display);
+  font-size: var(--pla-font-size--lg);
+  font-weight: var(--pla-font-weight--semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planning-card__range {
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.planning-card__actions {
+  flex: none;
+  width: var(--pla-tap-size);
+  height: var(--pla-tap-size);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+  font: inherit;
+  font-size: var(--pla-font-size--lg);
+  cursor: pointer;
+}
+
+.planning-list__empty,
+.planning-list__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pla-spacing--md);
+  padding: var(--pla-spacing--xxxl) var(--pla-spacing--lg);
+  border: var(--pla-border-width) dashed var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  text-align: center;
+}
+
+.planning-list__empty-title {
+  font-family: var(--pla-font-display);
+  font-size: var(--pla-font-size--xl);
+  font-weight: var(--pla-font-weight--semibold);
+}
+
+.planning-list__empty-text {
+  max-width: 420px;
+  color: var(--pla-color-muted);
+}
