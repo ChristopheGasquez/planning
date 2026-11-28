@@ -1,0 +1,56 @@
+@use 'elegant-light';
+@use 'elegant-dark';
+@use 'kids';
+
+// No stored choice: follow the system, live
+:root {
+  @include elegant-light.theme;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include elegant-dark.theme;
+  }
+}
+
+[data-theme='elegant-light'] {
+  @include elegant-light.theme;
+}
+
+[data-theme='elegant-dark'] {
+  @include elegant-dark.theme;
+}
+
+[data-theme='kids'] {
+  @include kids.theme;
+}
+
+// Derived colors: computed, never set by a theme
+:root {
+  --pla-color-line-soft: color-mix(in oklab, var(--pla-color-line) 55%, var(--pla-color-surface));
+  --pla-color-accent-soft: color-mix(
+    in oklab,
+    var(--pla-color-accent) 9%,
+    var(--pla-color-surface)
+  );
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background-color: var(--pla-color-bg);
+  color: var(--pla-color-text);
+  font-family: var(--pla-font-body);
+  font-size: var(--pla-font-size--md);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--pla-color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pla-color-accent);
+  outline-offset: 2px;
+}

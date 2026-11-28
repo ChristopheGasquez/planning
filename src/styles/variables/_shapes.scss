@@ -1,0 +1,8 @@
+// Shapes are shared by every theme
+:root {
+  --pla-border-width: 1px;
+  --pla-radius--md: 8px; // buttons, events
+  --pla-radius--lg: 14px; // grid, cards
+  --pla-radius--pill: 999px; // tags
+  --pla-tap-size: 44px; // minimum touch target
+}

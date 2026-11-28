@@ -1,0 +1,22 @@
+@mixin theme {
+  color-scheme: light;
+  --pla-font-display: 'Baloo 2 Variable', sans-serif;
+  --pla-font-body: 'Nunito Variable', system-ui, sans-serif;
+  --pla-color-bg: #f7f6f3;
+  --pla-color-surface: #ffffff;
+  --pla-color-line: #e4e1db;
+  --pla-color-text: #24243a;
+  --pla-color-muted: #5c5c72;
+  --pla-color-accent: #d02f5f;
+  --pla-color-on-accent: #ffffff;
+  --pla-color-cat-1: #0b6bdb;
+  --pla-color-cat-2: #c2410c;
+  --pla-color-cat-3: #7c3aed;
+  --pla-color-cat-4: #15803d;
+  --pla-color-cat-5: #a16207;
+
+  // Full-color blocks with white text (each tint has at least 4.5:1 contrast with white)
+  --pla-cat-fill: 100%;
+  --pla-cat-ink: 0%;
+  --pla-cat-on: #ffffff;
+}

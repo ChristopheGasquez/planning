@@ -1,0 +1,15 @@
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--pla-font-display);
+  font-weight: var(--pla-font-weight--semibold);
+}
+
+h1 {
+  font-size: var(--pla-font-size--xxl);
+  line-height: var(--pla-line-height--tight);
+}
