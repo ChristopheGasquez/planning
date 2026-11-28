@@ -1,0 +1,17 @@
+@mixin theme {
+  color-scheme: light;
+  --pla-font-display: 'Cormorant Garamond Variable', serif;
+  --pla-font-body: 'Inter Variable', system-ui, sans-serif;
+  --pla-color-bg: #f7f3ec;
+  --pla-color-surface: #fcfaf6;
+  --pla-color-line: #e5dccd;
+  --pla-color-text: #2a2622;
+  --pla-color-muted: #6b6259;
+  --pla-color-accent: #7a5c2e;
+  --pla-color-on-accent: #fcfaf6;
+  --pla-color-cat-1: #6e8a64;
+  --pla-color-cat-2: #b5704f;
+  --pla-color-cat-3: #5f7896;
+  --pla-color-cat-4: #9a6a86;
+  --pla-color-cat-5: #b08a3e;
+}

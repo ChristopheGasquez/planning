@@ -1,24 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { appConfig } from './app.config';
 
 describe('App', () => {
   beforeEach(async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ apiUrl: 'https://api.test', adminUrl: 'https://admin.test' })),
+    );
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: appConfig.providers,
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('renders the router outlet', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).toBeTruthy();
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, planning');
+  it('sets the page language from the browser', () => {
+    TestBed.createComponent(App);
+    // jsdom reports en-US
+    expect(document.documentElement.lang).toBe('en');
   });
 });

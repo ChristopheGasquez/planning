@@ -1,0 +1,22 @@
+// A category is a single tint passed in --pla-cat, e.g. style="--pla-cat: var(--pla-color-cat-3)"
+.cat {
+  background-color: color-mix(
+    in oklab,
+    var(--pla-cat) var(--pla-cat-fill, 16%),
+    var(--pla-color-surface)
+  );
+  border-color: color-mix(in oklab, var(--pla-cat) 75%, var(--pla-color-surface));
+  color: color-mix(
+    in oklab,
+    var(--pla-cat) var(--pla-cat-ink, 50%),
+    var(--pla-cat-on, var(--pla-color-text))
+  );
+}
+
+// "Non défini": not a category, no tint
+.nd {
+  background-color: transparent;
+  border-style: dashed;
+  border-color: var(--pla-color-muted);
+  color: var(--pla-color-muted);
+}
