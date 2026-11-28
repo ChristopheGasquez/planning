@@ -29,3 +29,16 @@ export function toTimeInput(minute: number): string {
   const time = minute % PLANNING_LIMITS.minutesPerDay;
   return `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
 }
+
+/** Duration as shown in the event form: "1 h 15", "45 min", "2 h"; in English "1 h 15 min". */
+export function formatDuration(minutes: number, lang: string): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) {
+    return `${rest} min`;
+  }
+  if (!rest) {
+    return `${hours} h`;
+  }
+  return lang === 'fr' ? `${hours} h ${String(rest).padStart(2, '0')}` : `${hours} h ${rest} min`;
+}

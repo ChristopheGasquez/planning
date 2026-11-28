@@ -1,0 +1,315 @@
+import { DialogRef } from '@angular/cdk/dialog';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of, throwError } from 'rxjs';
+
+import { Planning } from '../../../core/models/planning.model';
+import { PlanningApiService } from '../../../core/services/planning-api.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { EventForm } from './event-form';
+
+const h = (hours: number, minutes = 0) => hours * 60 + minutes;
+
+// Monday to Wednesday, 8 h – 18 h
+const planning: Planning = {
+  id: 'p1',
+  name: 'Planning Lucas',
+  firstDay: 1,
+  dayCount: 3,
+  startMinute: h(8),
+  endMinute: h(18),
+  createdAt: '',
+  updatedAt: '',
+  categories: [
+    { id: 'c1', name: 'École', color: 3, position: 0 },
+    { id: 'c2', name: 'Sport', color: 1, position: 1 },
+  ],
+  events: [
+    {
+      id: 'e1',
+      day: 3,
+      startMinute: h(15, 45),
+      endMinute: h(17),
+      title: 'Judo',
+      categoryId: 'c2',
+      location: 'Dojo municipal',
+      description: 'Ceinture jaune',
+      createdAt: '',
+      updatedAt: '',
+    },
+  ],
+};
+
+describe('EventForm', () => {
+  const api = { createEvent: vi.fn(), updateEvent: vi.fn() };
+  const dialogRef = { close: vi.fn() };
+
+  async function render(
+    params: Record<string, string> = {},
+    query: Record<string, string> = {},
+    lang = 'fr',
+  ) {
+    await TestBed.configureTestingModule({
+      imports: [
+        EventForm,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            [lang]: {
+              eventForm: {
+                duration: 'Durée : {{ duration }}',
+                rangeOrder: 'La fin doit être après le début.',
+                outOfRange: "L'événement doit rester entre {{ start }} et {{ end }}.",
+              },
+              form: { required: 'Ce champ est obligatoire.' },
+              api: { validation: { field: 'Valeur invalide' } },
+            },
+          },
+          translocoConfig: { availableLangs: [lang], defaultLang: lang },
+          preloadLangs: true,
+        }),
+      ],
+      providers: [
+        { provide: PlanningApiService, useValue: api },
+        { provide: DialogRef, useValue: dialogRef },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              data: { planning },
+              paramMap: convertToParamMap({ id: 'p1', ...params }),
+              queryParamMap: convertToParamMap(query),
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(EventForm);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const field = <T extends HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
+    const value = (selector: string) => field<HTMLInputElement>(selector).value;
+    async function type(selector: string, text: string) {
+      const input = field<HTMLInputElement>(selector);
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    }
+    async function save() {
+      field<HTMLFormElement>('form').dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+    }
+    const text = (selector: string) => field(selector)?.textContent?.trim();
+    const errors = () =>
+      [...element.querySelectorAll('.field__error')].map((error) => error.textContent?.trim());
+
+    return { fixture, element, field, value, type, save, text, errors };
+  }
+
+  beforeEach(() => {
+    api.createEvent.mockReturnValue(of({ id: 'e2' }));
+    api.updateEvent.mockReturnValue(of({ id: 'e1' }));
+  });
+
+  afterEach(() => vi.resetAllMocks());
+
+  describe('creation', () => {
+    it('opens on the clicked slot, one hour long', async () => {
+      const { field, value, text } = await render({}, { day: '2', start: String(h(9, 30)) });
+
+      expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(1);
+      expect(value('#event-start')).toBe('09:30');
+      expect(value('#event-end')).toBe('10:30');
+      expect(text('#event-duration')).toBe('Durée : 1 h');
+      expect(document.activeElement).toBe(field('#event-title'));
+    });
+
+    it('cuts the default hour at the range end', async () => {
+      const { value } = await render({}, { day: '1', start: String(h(17, 30)) });
+
+      expect(value('#event-start')).toBe('17:30');
+      expect(value('#event-end')).toBe('18:00');
+    });
+
+    it('falls back to the first day for a day out of the planning', async () => {
+      const { field, value } = await render({}, { day: '6', start: String(h(9)) });
+
+      expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(0);
+      expect(value('#event-start')).toBe('09:00');
+    });
+
+    it.each([{ start: String(h(19)) }, { start: String(h(7)) }, { start: 'x' }])(
+      'falls back to the range start for $start',
+      async ({ start }) => {
+        const { value } = await render({}, { day: '2', start });
+
+        expect(value('#event-start')).toBe('08:00');
+        expect(value('#event-end')).toBe('09:00');
+      },
+    );
+
+    it('creates the event, empty optional fields cleared', async () => {
+      const { type, save, field, fixture } = await render({}, { day: '1', start: String(h(8)) });
+
+      await type('#event-title', '  École ');
+      await type('#event-location', '   ');
+      const category = field<HTMLSelectElement>('#event-category');
+      category.selectedIndex = 1;
+      category.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      await save();
+
+      expect(api.createEvent).toHaveBeenCalledWith('p1', {
+        title: 'École',
+        day: 1,
+        startMinute: h(8),
+        endMinute: h(9),
+        categoryId: 'c1',
+        location: null,
+        description: null,
+      });
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'eventForm.saved.create' },
+      ]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('edition', () => {
+    it('fills the form with the event and saves it', async () => {
+      const { value, field, type, save, text } = await render({ eventId: 'e1' });
+
+      expect(value('#event-title')).toBe('Judo');
+      expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(2);
+      expect(value('#event-start')).toBe('15:45');
+      expect(value('#event-end')).toBe('17:00');
+      expect(field<HTMLSelectElement>('#event-category').selectedIndex).toBe(2);
+      expect(value('#event-location')).toBe('Dojo municipal');
+      expect(value('#event-description')).toBe('Ceinture jaune');
+      expect(text('#event-duration')).toBe('Durée : 1 h 15');
+
+      await type('#event-end', '17:58');
+      await save();
+
+      expect(api.updateEvent).toHaveBeenCalledWith(
+        'p1',
+        'e1',
+        expect.objectContaining({ endMinute: h(17, 58), categoryId: 'c2' }),
+      );
+      expect(api.createEvent).not.toHaveBeenCalled();
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'eventForm.saved.edit' },
+      ]);
+    });
+  });
+
+  describe('duplication', () => {
+    it('creates a new event with the same values', async () => {
+      const { save } = await render({}, { from: 'e1' });
+
+      await save();
+
+      expect(api.createEvent).toHaveBeenCalledWith('p1', {
+        title: 'Judo',
+        day: 3,
+        startMinute: h(15, 45),
+        endMinute: h(17),
+        categoryId: 'c2',
+        location: 'Dojo municipal',
+        description: 'Ceinture jaune',
+      });
+      expect(api.updateEvent).not.toHaveBeenCalled();
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'eventForm.saved.duplicate' },
+      ]);
+    });
+  });
+
+  describe('rules', () => {
+    it('blocks a blank title', async () => {
+      const { save, errors } = await render();
+
+      await save();
+
+      expect(errors()).toEqual(['Ce champ est obligatoire.']);
+      expect(api.createEvent).not.toHaveBeenCalled();
+    });
+
+    it('blocks an end before the start, without a duration', async () => {
+      const { type, save, errors, text } = await render({ eventId: 'e1' });
+
+      await type('#event-end', '15:00');
+      expect(text('#event-duration')).toBe('Durée : —');
+      await save();
+
+      expect(errors()).toEqual(['La fin doit être après le début.']);
+      expect(api.updateEvent).not.toHaveBeenCalled();
+    });
+
+    it('blocks an event out of the range', async () => {
+      const { type, save, errors } = await render({ eventId: 'e1' });
+
+      await type('#event-end', '18:30');
+      await save();
+
+      expect(errors()).toEqual(["L'événement doit rester entre 8 h et 18 h."]);
+      expect(api.updateEvent).not.toHaveBeenCalled();
+    });
+
+    it('shows the duration in English', async () => {
+      const { text } = await render({ eventId: 'e1' }, {}, 'en');
+
+      expect(text('#event-duration')).toBe('Durée : 1 h 15 min');
+    });
+  });
+
+  describe('errors', () => {
+    it('puts the validation errors on the fields and stays open', async () => {
+      api.updateEvent.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: {
+                code: 'validation.failed',
+                params: { fields: [{ key: 'title', code: 'validation.title.maxLength' }] },
+              },
+            }),
+        ),
+      );
+      const { save, errors } = await render({ eventId: 'e1' });
+
+      await save();
+
+      expect(errors()).toEqual(['Valeur invalide']);
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('shows the other errors in a toast and stays open', async () => {
+      api.createEvent.mockReturnValue(
+        throwError(
+          () => new HttpErrorResponse({ status: 409, error: { code: 'planning.limit.events' } }),
+        ),
+      );
+      const { save } = await render({}, { from: 'e1' });
+
+      await save();
+
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'api.planning.limit.events' },
+      ]);
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('closes on the close and cancel buttons', async () => {
+      const { element } = await render();
+
+      element.querySelector<HTMLButtonElement>('.dialog__close')!.click();
+      element.querySelector<HTMLButtonElement>('.dialog__actions .btn:not(.btn--primary)')!.click();
+
+      expect(dialogRef.close).toHaveBeenCalledTimes(2);
+    });
+  });
+});

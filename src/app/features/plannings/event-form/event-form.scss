@@ -1,0 +1,17 @@
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--lg);
+  min-height: 0;
+}
+
+.event-form__times {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--xxs);
+}
+
+.event-form__description {
+  padding-block: var(--pla-spacing--sm);
+  resize: vertical;
+}

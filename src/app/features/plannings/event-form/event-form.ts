@@ -1,0 +1,167 @@
+import { DialogRef } from '@angular/cdk/dialog';
+import { afterNextRender, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { finalize, map, startWith } from 'rxjs/operators';
+
+import { PLANNING_LIMITS } from '../../../core/models/planning.constants';
+import {
+  EventDraft,
+  Planning,
+  PlanningEvent,
+  TimeRange,
+} from '../../../core/models/planning.model';
+import { planningDays } from '../../../core/planning/days';
+import { slotAt } from '../../../core/planning/event-rules';
+import { formatDuration, fromTimeInput, toTimeInput } from '../../../core/planning/time';
+import { PlanningApiService } from '../../../core/services/planning-api.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { applyValidationErrors } from '../../../core/utils/api-error';
+import { controlError, requiredText, timeRange, withinRange } from '../../../core/utils/form';
+import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
+import { TimePipe } from '../../../shared/pipes/time.pipe';
+
+type Mode = 'create' | 'edit' | 'duplicate';
+
+@Component({
+  selector: 'app-event-form',
+  imports: [ReactiveFormsModule, TranslocoPipe, TimePipe, CloseIcon],
+  templateUrl: './event-form.html',
+  styleUrl: './event-form.scss',
+  host: { class: 'dialog dialog--wide' },
+})
+export class EventForm {
+  readonly #route = inject(ActivatedRoute);
+  readonly #api = inject(PlanningApiService);
+  readonly #toast = inject(ToastService);
+  readonly #transloco = inject(TranslocoService);
+  readonly #dialogRef = inject(DialogRef);
+  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+
+  // Fresh planning, loaded by the route resolver
+  readonly #planning = this.#route.snapshot.data['planning'] as Planning;
+  readonly #eventId = this.#route.snapshot.paramMap.get('eventId');
+  readonly #from = this.#route.snapshot.queryParamMap.get('from');
+  protected readonly mode: Mode = this.#eventId ? 'edit' : this.#from ? 'duplicate' : 'create';
+
+  protected readonly days = planningDays(this.#planning.firstDay, this.#planning.dayCount);
+  protected readonly categories = this.#planning.categories;
+  protected readonly range: TimeRange = this.#planning;
+  protected readonly controlError = controlError;
+  protected readonly saving = signal(false);
+
+  protected readonly form = new FormGroup(
+    {
+      title: new FormControl('', {
+        nonNullable: true,
+        validators: [requiredText, Validators.maxLength(PLANNING_LIMITS.eventTitleMaxLength)],
+      }),
+      day: new FormControl(this.days[0], { nonNullable: true }),
+      startTime: new FormControl('', { nonNullable: true, validators: Validators.required }),
+      endTime: new FormControl('', { nonNullable: true, validators: Validators.required }),
+      categoryId: new FormControl<string | null>(null),
+      location: new FormControl('', {
+        nonNullable: true,
+        validators: Validators.maxLength(PLANNING_LIMITS.eventLocationMaxLength),
+      }),
+      description: new FormControl('', {
+        nonNullable: true,
+        validators: Validators.maxLength(PLANNING_LIMITS.eventDescriptionMaxLength),
+      }),
+    },
+    { validators: [timeRange, withinRange(this.#planning)] },
+  );
+
+  /** Shown next to the end (spec 5.2); none while the times are invalid. */
+  protected readonly duration = toSignal(
+    this.form.valueChanges.pipe(
+      startWith(null),
+      map(() => {
+        const { startTime, endTime } = this.form.getRawValue();
+        if (!startTime || !endTime || this.form.hasError('timeRange')) {
+          return null;
+        }
+        const minutes = fromTimeInput(endTime, true) - fromTimeInput(startTime);
+        return formatDuration(minutes, this.#transloco.getActiveLang());
+      }),
+    ),
+    { requireSync: true },
+  );
+
+  constructor() {
+    const sourceId = this.#eventId ?? this.#from;
+    const source = this.#planning.events.find((event) => event.id === sourceId);
+    this.form.patchValue(source ? this.#values(source) : this.#slot());
+    afterNextRender(() => this.titleInput()?.nativeElement.focus());
+  }
+
+  protected close(): void {
+    this.#dialogRef.close();
+  }
+
+  protected save(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      return;
+    }
+    const draft = this.#draft();
+    const request = this.#eventId
+      ? this.#api.updateEvent(this.#planning.id, this.#eventId, draft)
+      : this.#api.createEvent(this.#planning.id, draft);
+    this.saving.set(true);
+    request.pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: () => {
+        this.#toast.show(`eventForm.saved.${this.mode}`);
+        this.#dialogRef.close();
+      },
+      error: (error: unknown) => {
+        if (!applyValidationErrors(this.form, error)) {
+          this.#toast.error(error);
+        }
+      },
+    });
+  }
+
+  /** Slot of the clicked cell (spec 6.1); a URL out of the planning falls back to its start. */
+  #slot() {
+    const query = this.#route.snapshot.queryParamMap;
+    const day = Number(query.get('day'));
+    const start = Number(query.get('start'));
+    const inRange =
+      Number.isInteger(start) && start >= this.range.startMinute && start < this.range.endMinute;
+    const { startMinute, endMinute } = slotAt(inRange ? start : this.range.startMinute, this.range);
+    return {
+      day: this.days.includes(day) ? day : this.days[0],
+      startTime: toTimeInput(startMinute),
+      endTime: toTimeInput(endMinute),
+    };
+  }
+
+  #values(event: PlanningEvent) {
+    return {
+      title: event.title,
+      day: event.day,
+      startTime: toTimeInput(event.startMinute),
+      endTime: toTimeInput(event.endMinute),
+      categoryId: event.categoryId,
+      location: event.location ?? '',
+      description: event.description ?? '',
+    };
+  }
+
+  #draft(): EventDraft {
+    const value = this.form.getRawValue();
+    return {
+      title: value.title.trim(),
+      day: value.day,
+      startMinute: fromTimeInput(value.startTime),
+      endMinute: fromTimeInput(value.endTime, true),
+      categoryId: value.categoryId,
+      // Empty optional fields are cleared
+      location: value.location.trim() || null,
+      description: value.description.trim() || null,
+    };
+  }
+}

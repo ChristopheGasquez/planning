@@ -45,7 +45,7 @@ describe('routes', () => {
                 startMinute: 480,
                 endMinute: 1080,
                 categories: [],
-                events: [],
+                events: [{ id: 'e1' }],
               }),
             ),
           },
@@ -83,6 +83,18 @@ describe('routes', () => {
     expect(get).toHaveBeenCalledWith('p1');
   });
 
+  it('links the grid actions to the planning of the URL', async () => {
+    const { harness } = await navigate('/plannings/p1', true);
+
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.btn-menu')!.click();
+    await harness.fixture.whenStable();
+
+    // The menu is rendered in the CDK overlay
+    expect(
+      [...document.querySelectorAll('.menu .menu__item')].map((item) => item.getAttribute('href')),
+    ).toEqual(['/plannings/p1/events/new', '/plannings/p1/edit']);
+  });
+
   it('opens the planning form over the grid, for the planning of the URL', async () => {
     const { harness, url } = await navigate('/plannings/p1/edit', true);
     expect(url).toBe('/plannings/p1/edit');
@@ -92,6 +104,17 @@ describe('routes', () => {
     // The child route reads the :id of its parent
     expect(get.mock.calls).toEqual([['p1'], ['p1']]);
   });
+
+  it.each(['/plannings/p1/events/new?day=1&start=480', '/plannings/p1/events/e1/edit'])(
+    'opens the event form over the grid on %s',
+    async (path) => {
+      const { harness, url } = await navigate(path, true);
+      expect(url).toBe(path);
+      expect(
+        harness.routeNativeElement?.querySelector('app-planning-grid app-routed-dialog'),
+      ).toBeTruthy();
+    },
+  );
 
   it('sends a signed-out user to the welcome page', async () => {
     const { harness, url } = await navigate('/', false);

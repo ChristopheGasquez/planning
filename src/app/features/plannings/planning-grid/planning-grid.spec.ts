@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -65,7 +65,9 @@ describe('PlanningGrid', () => {
               grid: {
                 back: 'Mes plannings',
                 edit: 'Modifier le planning',
-                undefined: 'Non défini',
+                undefined: 'Non définie',
+                actions: 'Actions du planning {{ name }}',
+                newEvent: 'Nouvel événement',
               },
             },
           },
@@ -161,27 +163,29 @@ describe('PlanningGrid', () => {
     expect(columns('Piscine')).toEqual(['0', '1']);
   });
 
-  it('shows the block content in the spec order, with its category tint', async () => {
+  it('shows the title, description, location, then the times and category', async () => {
     const { block, text } = await render();
 
     const school = block('École');
-    expect([...school.querySelectorAll('span')].map(text)).toEqual([
+    expect([...school.querySelectorAll(':scope > span')].map(text)).toEqual([
       'École',
       'Classe de CE2',
       'École Jules Ferry',
-      'École',
-      '8 h 30 – 16 h 30',
+      '8 h 30 – 16 h 30 École',
     ]);
+    // Times on the left, category on the right of the last line
+    expect(text(school.querySelector('.grid__times'))).toBe('8 h 30 – 16 h 30');
+    expect(text(school.querySelector('.grid__category'))).toBe('École');
     expect(school.classList).toContain('cat');
     expect(school.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-3)');
   });
 
-  it('shows "Non défini" without a category or with an unknown one', async () => {
+  it('shows "Non définie" without a category or with an unknown one', async () => {
     const { block, text } = await render();
 
     for (const title of ['Piscine', 'Judo']) {
       expect(block(title).classList).toContain('nd');
-      expect(text(block(title))).toContain('Non défini');
+      expect(text(block(title).querySelector('.grid__category'))).toBe('Non définie');
     }
   });
 
@@ -223,5 +227,51 @@ describe('PlanningGrid', () => {
 
     expect(text(element.querySelector('h1'))).toBe('Planning Lucas');
     expect(TestBed.inject(ToastService).toasts()).toHaveLength(1);
+  });
+
+  it('offers the planning actions in a menu', async () => {
+    const { fixture, element, text } = await render();
+    const trigger = element.querySelector<HTMLButtonElement>('.btn-menu')!;
+    expect(trigger.getAttribute('aria-label')).toBe('Actions du planning Planning Lucas');
+
+    trigger.click();
+    await fixture.whenStable();
+
+    // The menu is rendered in the CDK overlay
+    const items = [...document.querySelectorAll<HTMLAnchorElement>('.menu .menu__item')];
+    expect(items.map(text)).toEqual(['Nouvel événement', 'Modifier le planning']);
+  });
+
+  describe('click on an empty part of a day', () => {
+    function click(target: Element, offsetY: number, currentTarget = target) {
+      // jsdom has no layout: a 500 px high column
+      Object.defineProperty(currentTarget, 'clientHeight', { value: 500, configurable: true });
+      const event = new MouseEvent('click', { bubbles: true });
+      Object.defineProperty(event, 'offsetY', { value: offsetY });
+      target.dispatchEvent(event);
+    }
+
+    it('opens the creation on the clicked day and snapped time', async () => {
+      const { element } = await render();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const monday = element.querySelectorAll('.grid__column')[3];
+
+      // 8 h + 0.27 × 10 h = 10 h 42 → 10 h 30
+      click(monday, 135);
+
+      expect(navigate).toHaveBeenCalledWith(['events', 'new'], {
+        relativeTo: TestBed.inject(ActivatedRoute),
+        queryParams: { day: 1, start: 10 * 60 + 30 },
+      });
+    });
+
+    it('does nothing on a block', async () => {
+      const { block } = await render();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      click(block('Piscine'), 10, block('Piscine').closest('.grid__column')!);
+
+      expect(navigate).not.toHaveBeenCalled();
+    });
   });
 });
