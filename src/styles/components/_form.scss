@@ -23,6 +23,16 @@
   font: inherit;
 }
 
+// iOS: time fields keep a native min width and overflow their column
+.input[type='time'] {
+  min-width: 0;
+  appearance: none;
+
+  &::-webkit-date-and-time-value {
+    text-align: start; // iOS centers it once the native look is gone
+  }
+}
+
 // Native select: our own chevron, drawn like the chevron icon (8 × 4 px, 12 px from the right
 // border) with two diagonal strokes in currentColor, so it follows the theme
 select.input {
