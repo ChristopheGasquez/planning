@@ -180,5 +180,17 @@
       "edit": "Événement enregistré.",
       "duplicate": "Événement dupliqué."
     }
+  },
+  "eventDetail": {
+    "when": "Quand",
+    "actions": "Actions de l'événement {{ title }}",
+    "edit": "Modifier",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer…",
+    "deleteConfirm": {
+      "title": "Supprimer {{ title }} ?",
+      "message": "L'événement sera supprimé définitivement.",
+      "action": "Supprimer"
+    }
   }
 }

@@ -167,7 +167,7 @@ describe('PlanningGrid', () => {
     const { block, text } = await render();
 
     const school = block('École');
-    expect([...school.querySelectorAll(':scope > span')].map(text)).toEqual([
+    expect([...school.querySelectorAll('.grid__link > span')].map(text)).toEqual([
       'École',
       'Classe de CE2',
       'École Jules Ferry',

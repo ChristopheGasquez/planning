@@ -180,5 +180,17 @@
       "edit": "Event saved.",
       "duplicate": "Event duplicated."
     }
+  },
+  "eventDetail": {
+    "when": "When",
+    "actions": "Actions for the event {{ title }}",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete…",
+    "deleteConfirm": {
+      "title": "Delete {{ title }}?",
+      "message": "The event will be permanently deleted.",
+      "action": "Delete"
+    }
   }
 }

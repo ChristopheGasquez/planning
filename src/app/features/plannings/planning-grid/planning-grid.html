@@ -77,21 +77,25 @@
                 [style.height.%]="offset(placed.event.endMinute) - offset(placed.event.startMinute)"
                 [style.--column]="placed.column"
                 [style.--columns]="placed.columns">
-                <span class="grid__title">{{ placed.event.title }}</span>
-                @if (placed.event.description) {
-                  <span class="grid__description">{{ placed.event.description }}</span>
-                }
-                @if (placed.event.location) {
-                  <span>{{ placed.event.location }}</span>
-                }
-                <span class="grid__foot">
-                  <span class="grid__times">
-                    {{ placed.event.startMinute | time }} – {{ placed.event.endMinute | time }}
+                <a
+                  class="grid__link"
+                  [routerLink]="['events', placed.event.id]">
+                  <span class="grid__title">{{ placed.event.title }}</span>
+                  @if (placed.event.description) {
+                    <span class="grid__description">{{ placed.event.description }}</span>
+                  }
+                  @if (placed.event.location) {
+                    <span>{{ placed.event.location }}</span>
+                  }
+                  <span class="grid__foot">
+                    <span class="grid__times">
+                      {{ placed.event.startMinute | time }} – {{ placed.event.endMinute | time }}
+                    </span>
+                    <span class="grid__category">
+                      {{ placed.category?.name ?? ('grid.undefined' | transloco) }}
+                    </span>
                   </span>
-                  <span class="grid__category">
-                    {{ placed.category?.name ?? ('grid.undefined' | transloco) }}
-                  </span>
-                </span>
+                </a>
               </li>
             }
           </ul>

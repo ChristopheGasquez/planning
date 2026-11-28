@@ -13,6 +13,8 @@ const planningFormConfig = { ariaLabelledBy: 'planning-form-title' };
 const eventForm = () =>
   import('./features/plannings/event-form/event-form').then((m) => m.EventForm);
 const eventFormConfig = { ariaLabelledBy: 'event-form-title' };
+const eventDetail = () =>
+  import('./features/plannings/event-detail/event-detail').then((m) => m.EventDetail);
 
 export const routes: Routes = [
   {
@@ -72,6 +74,12 @@ export const routes: Routes = [
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: eventForm, config: eventFormConfig },
+          },
+          {
+            path: 'events/:eventId',
+            component: RoutedDialog,
+            resolve: { planning: planningResolver },
+            data: { dialog: eventDetail, config: { ariaLabelledBy: 'event-detail-title' } },
           },
           {
             path: 'events/:eventId/edit',
