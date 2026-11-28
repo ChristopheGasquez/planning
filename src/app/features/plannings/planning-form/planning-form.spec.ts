@@ -410,4 +410,83 @@ describe('PlanningForm', () => {
       expect(field<HTMLButtonElement>('button[type="submit"]').disabled).toBe(false);
     });
   });
+
+  describe('save alert', () => {
+    // The save alert opens in the CDK overlay
+    const alert = () => document.querySelector<HTMLElement>('app-save-alert');
+    const alertButton = (index: number) =>
+      alert()!.querySelectorAll<HTMLButtonElement>('.dialog__actions button')[index];
+
+    const renderForm = (mode: string, events?: string) => render(mode, 'p1', events);
+
+    it('asks before removing events, and cancel keeps the form', async () => {
+      const form = await renderForm('edit');
+
+      // The Friday event starts at 8:30: a 9:00 start cuts it
+      await form.type('#planning-start', '09:00');
+      await form.save();
+
+      expect(alert()).not.toBeNull();
+      expect(api.update).not.toHaveBeenCalled();
+
+      alertButton(0).click();
+      await form.fixture.whenStable();
+
+      expect(api.update).not.toHaveBeenCalled();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('saves once confirmed', async () => {
+      const form = await renderForm('edit');
+
+      await form.type('#planning-start', '09:00');
+      await form.save();
+      alertButton(1).click();
+      await form.fixture.whenStable();
+
+      expect(api.update).toHaveBeenCalledWith('p1', expect.objectContaining({ startMinute: h(9) }));
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('saves at once when nothing is removed or cut', async () => {
+      const form = await renderForm('edit');
+
+      await form.type('#planning-end', '19:00');
+      await form.save();
+
+      expect(alert()).toBeNull();
+      expect(api.update).toHaveBeenCalled();
+    });
+
+    it('asks before a copy loses events, without the categories', async () => {
+      const form = await renderForm('duplicate', 'true');
+
+      // The copy drops a category and runs Saturday to Thursday: the Friday event is lost
+      form.element.querySelectorAll<HTMLButtonElement>('.category-row__remove')[1].click();
+      await form.fixture.whenStable();
+      const firstDay = form.field<HTMLSelectElement>('#planning-first-day');
+      firstDay.selectedIndex = 5;
+      firstDay.dispatchEvent(new Event('change'));
+      await form.fixture.whenStable();
+      const lastDay = form.field<HTMLSelectElement>('#planning-last-day');
+      lastDay.selectedIndex = 3;
+      lastDay.dispatchEvent(new Event('change'));
+      await form.fixture.whenStable();
+      await form.save();
+
+      expect(alert()?.textContent).toContain('saveAlert.removedDays');
+      expect(alert()?.textContent).not.toContain('saveAlert.removedCategory');
+      expect(api.create).not.toHaveBeenCalled();
+    });
+
+    it('never asks for a copy without events', async () => {
+      const form = await renderForm('duplicate');
+
+      await form.type('#planning-start', '09:00');
+      await form.save();
+
+      expect(alert()).toBeNull();
+      expect(api.create).toHaveBeenCalled();
+    });
+  });
 });

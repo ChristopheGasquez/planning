@@ -52,6 +52,17 @@ export function structureImpacts(planning: Planning, draft: PlanningDraft): Stru
   return impacts;
 }
 
+/** True when saving would remove or cut an event, or remove a category: the alert is needed. */
+export function hasImpacts(impacts: StructureImpacts): boolean {
+  return (
+    impacts.removedByDays.length +
+      impacts.removedByRange.length +
+      impacts.shortened.length +
+      impacts.removedCategories.length >
+    0
+  );
+}
+
 /** POST /plannings body without events: categories are created, so they carry no id. */
 export function createRequest(draft: PlanningDraft): CreatePlanningRequest {
   const { categories, ...structure } = draft;

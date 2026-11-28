@@ -140,5 +140,16 @@
       "edit": "Planning enregistré.",
       "duplicate": "Copie créée."
     }
+  },
+  "saveAlert": {
+    "title": "Confirmer les modifications",
+    "removedDays": "Jours retirés : {{ days }}",
+    "reducedRange": "Plage réduite : {{ start }} – {{ end }}",
+    "removedCategory": "Catégorie supprimée",
+    "removedCategories": "Catégories supprimées",
+    "eventRemoved": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), supprimé",
+    "eventShortened": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), raccourci à {{ newStart }} – {{ newEnd }}",
+    "deleteCategory": "Supprimer la catégorie {{ name }} ?",
+    "confirm": "Valider"
   }
 }
