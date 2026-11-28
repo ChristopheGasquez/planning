@@ -59,6 +59,13 @@
   }
 }
 
+.menu__label {
+  margin: 0;
+  padding: var(--pla-spacing--xs) var(--pla-spacing--md);
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+}
+
 .menu__separator {
   height: var(--pla-border-width);
   margin: var(--pla-spacing--xs) 0;

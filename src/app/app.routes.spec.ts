@@ -86,7 +86,9 @@ describe('routes', () => {
   it('links the grid actions to the planning of the URL', async () => {
     const { harness } = await navigate('/plannings/p1', true);
 
-    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.btn-menu')!.click();
+    harness
+      .routeNativeElement!.querySelector<HTMLButtonElement>('.btn-menu[aria-haspopup]')!
+      .click();
     await harness.fixture.whenStable();
 
     // The menu is rendered in the CDK overlay
@@ -101,6 +103,56 @@ describe('routes', () => {
     expect(harness.routeNativeElement?.querySelector('.grid__link')?.getAttribute('href')).toBe(
       '/plannings/p1/events/e1',
     );
+  });
+
+  describe('grid filters, in the matrix params', () => {
+    const filtered = '/plannings/p1;categories=none';
+    const overlayHrefs = () =>
+      [...document.querySelectorAll('.menu .menu__item[href]')].map((item) =>
+        item.getAttribute('href'),
+      );
+
+    it('does not reload the planning when they change', async () => {
+      await navigate('/plannings/p1', true);
+
+      await TestBed.inject(Router).navigateByUrl(filtered);
+
+      expect(TestBed.inject(Router).url).toBe(filtered);
+      expect(get).toHaveBeenCalledTimes(1);
+    });
+
+    it('are kept by the block links and the grid actions', async () => {
+      const { harness } = await navigate(filtered, true);
+
+      expect(harness.routeNativeElement?.querySelector('.grid__link')?.getAttribute('href')).toBe(
+        `${filtered}/events/e1`,
+      );
+      harness
+        .routeNativeElement!.querySelector<HTMLButtonElement>('.btn-menu[aria-haspopup]')!
+        .click();
+      await harness.fixture.whenStable();
+      expect(overlayHrefs()).toEqual([`${filtered}/events/new`, `${filtered}/edit`]);
+    });
+
+    it('are kept by the event detail actions and when it closes', async () => {
+      const { harness } = await navigate(`${filtered}/events/e1`, true);
+      // The dialog opens once its component is loaded
+      const detail = await vi.waitFor(() => {
+        const element = document.querySelector('app-event-detail');
+        expect(element).not.toBeNull();
+        return element!;
+      });
+
+      detail.querySelector<HTMLButtonElement>('.btn-menu')!.click();
+      await harness.fixture.whenStable();
+      expect(overlayHrefs()).toEqual([
+        `${filtered}/events/e1/edit`,
+        `${filtered}/events/new?from=e1`,
+      ]);
+
+      detail.querySelector<HTMLButtonElement>('.dialog__close')!.click();
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(filtered));
+    });
   });
 
   it('opens the planning form over the grid, for the planning of the URL', async () => {

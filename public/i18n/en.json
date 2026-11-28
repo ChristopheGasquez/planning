@@ -157,7 +157,11 @@
     "edit": "Edit the planning",
     "undefined": "Undefined",
     "actions": "Actions of the planning {{ name }}",
-    "newEvent": "New event"
+    "newEvent": "New event",
+    "filter": "Filter",
+    "filterTitle": "Show categories",
+    "activeFilters": "Active filters:",
+    "removeFilter": "Remove the {{ name }} filter"
   },
   "eventForm": {
     "title": {
