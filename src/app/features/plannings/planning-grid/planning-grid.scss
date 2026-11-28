@@ -42,8 +42,20 @@
 }
 
 .planning-grid__frame {
+  --grid-gutter: 64px;
+  --grid-head: 48px;
+  --grid-hour-min: 40px;
+  // A 1-hour block shows 2 title lines (15 px at line-height 1.15), then description, location,
+  // times and category on one line each (12 px at 1.35): 3 gaps, padding and border included
+  --grid-hour-max: 100px;
+  // Head and body margins around the hours (content box: the border is outside the bounds)
+  --grid-chrome: calc(var(--grid-head) + 2 * var(--pla-spacing--md));
+
   display: flex;
-  flex: 1;
+  // Fills the window between the min and max hour heights; below the min, the main scrolls
+  flex: 1 1 0;
+  min-height: calc(var(--grid-chrome) + var(--hours) * var(--grid-hour-min));
+  max-height: calc(var(--grid-chrome) + var(--hours) * var(--grid-hour-max));
   overflow-x: auto;
   border: var(--pla-border-width) solid var(--pla-color-line);
   border-radius: var(--pla-radius--lg);
@@ -51,9 +63,6 @@
 }
 
 .grid {
-  --grid-gutter: 64px;
-  --grid-hour-min: 40px;
-
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -68,6 +77,8 @@
 }
 
 .grid__head {
+  box-sizing: border-box;
+  height: var(--grid-head); // fixed: the frame bounds are computed from it
   border-bottom: var(--pla-border-width) solid var(--pla-color-line);
 }
 
@@ -108,7 +119,6 @@
 
 .grid__body {
   flex: 1;
-  min-height: calc(var(--hours) * var(--grid-hour-min));
   // Room for the first and last hour labels
   margin-block: var(--pla-spacing--md);
 }
@@ -181,6 +191,13 @@
   }
 }
 
+// Being dragged: above the other blocks
+.grid__event.cdk-drag-dragging {
+  z-index: 2;
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--pla-color-text) 24%, transparent);
+  cursor: grabbing;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grid__event {
     transition: none;
@@ -199,6 +216,7 @@
   padding: var(--pla-spacing--xs) var(--pla-spacing--sm);
   color: inherit;
   text-decoration: none;
+  -webkit-touch-callout: none; // the long press drags, no link preview (iOS)
 
   // The block clips its overflow: the focus ring goes inside
   &:focus-visible {
@@ -221,7 +239,10 @@
   -webkit-line-clamp: 2;
   font-family: var(--pla-font-display);
   font-size: var(--pla-font-size--lg);
-  font-weight: var(--pla-font-weight--semibold);
+  // Stands out from the block text, by theme: each display font has its own weight
+  font-weight: var(--pla-event-title-weight);
+  // Tighter than the block text: the 2 lines read as one title
+  line-height: 1.15;
   white-space: normal;
 }
 

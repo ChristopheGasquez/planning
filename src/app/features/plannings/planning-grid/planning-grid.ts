@@ -1,12 +1,13 @@
+import { CdkDrag, CdkDragEnd, DragConstrainPosition } from '@angular/cdk/drag-drop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, ElementRef, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { Planning } from '../../../core/models/planning.model';
+import { Planning, PlanningEvent } from '../../../core/models/planning.model';
 import { lastDay, planningDays } from '../../../core/planning/days';
-import { slotAt } from '../../../core/planning/event-rules';
+import { dragTo, EventPlace, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -24,6 +25,7 @@ import { TimePipe } from '../../../shared/pipes/time.pipe';
     CdkMenuTrigger,
     CdkMenu,
     CdkMenuItem,
+    CdkDrag,
     BackIcon,
     MoreIcon,
   ],
@@ -39,6 +41,24 @@ export class PlanningGrid {
   // Loaded by the route resolver, reloaded when a dialog closes
   protected readonly planning = linkedSignal(() => this.#data()['planning'] as Planning);
   readonly #today = new Date().getDay() || 7; // ISO day
+  protected readonly dragDelay = { touch: 500, mouse: 0 }; // long press on touch (spec 7.3)
+  /** Landing place of the block being dragged, shown live. */
+  protected readonly dragging = signal<(EventPlace & { id: string }) | null>(null);
+  #justDragged = false;
+
+  constructor() {
+    // A mouse drag ends with a click on the block: it must not open the detail
+    (inject(ElementRef).nativeElement as HTMLElement).addEventListener(
+      'click',
+      (event) => {
+        if (this.#justDragged) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      true,
+    );
+  }
 
   protected readonly days = computed(() => {
     const { firstDay, dayCount, events, categories } = this.planning();
@@ -85,6 +105,55 @@ export class PlanningGrid {
     this.#router.navigate(['events', 'new'], {
       relativeTo: this.#route,
       queryParams: { day, start: slotAt(minute, this.planning()).startMinute },
+    });
+  }
+
+  /** Snaps the dragged block to the day columns and 15-minute steps (spec 6.3). */
+  protected readonly snap: DragConstrainPosition = (point, ref, rect, pickup) => {
+    const event = (ref.data as CdkDrag<PlanningEvent>).data;
+    const column = ref.getRootElement().parentElement!;
+    const { startMinute, endMinute } = this.planning();
+    const grid = {
+      columnWidth: column.getBoundingClientRect().width,
+      minuteHeight: column.clientHeight / (endMinute - startMinute),
+    };
+    const days = this.days().map((item) => item.day);
+    const offset = { x: point.x - pickup.x - rect.left, y: point.y - pickup.y - rect.top };
+    const target = dragTo(event, days, this.planning(), offset, grid);
+    this.dragging.set({ id: event.id, ...target });
+    return {
+      x: rect.left + (days.indexOf(target.day) - days.indexOf(event.day)) * grid.columnWidth,
+      y: rect.top + (target.startMinute - event.startMinute) * grid.minuteHeight,
+    };
+  };
+
+  protected drop({ source }: CdkDragEnd<PlanningEvent>): void {
+    const target = this.dragging();
+    const event = source.data;
+    this.dragging.set(null);
+    // The block is drawn at its new place by the data
+    source.reset();
+    this.#justDragged = true;
+    setTimeout(() => (this.#justDragged = false));
+    if (
+      !target ||
+      (target.day === event.day &&
+        target.startMinute === event.startMinute &&
+        target.endMinute === event.endMinute)
+    ) {
+      return;
+    }
+    const { id, ...changes } = target;
+    this.planning.update((planning) => ({
+      ...planning,
+      events: planning.events.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+    }));
+    this.#api.updateEvent(this.planning().id, id, changes).subscribe({
+      error: (error: unknown) => {
+        this.#toast.error(error);
+        // Back to the saved place
+        this.refresh();
+      },
     });
   }
 

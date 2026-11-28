@@ -26,11 +26,11 @@
     </button>
   </div>
 
-  <div class="planning-grid__frame">
-    <div
-      class="grid"
-      [style.--days]="days().length"
-      [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
+  <div
+    class="planning-grid__frame"
+    [style.--days]="days().length"
+    [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
+    <div class="grid">
       <div class="grid__head">
         @for (column of days(); track column.day; let index = $index) {
           <div
@@ -68,6 +68,11 @@
             @for (placed of column.events; track placed.event.id) {
               <li
                 class="grid__event"
+                cdkDrag
+                [cdkDragData]="placed.event"
+                [cdkDragStartDelay]="dragDelay"
+                [cdkDragConstrainPosition]="snap"
+                (cdkDragEnded)="drop($event)"
                 [class.cat]="placed.category"
                 [class.nd]="!placed.category"
                 [style.--pla-cat]="
@@ -77,6 +82,7 @@
                 [style.height.%]="offset(placed.event.endMinute) - offset(placed.event.startMinute)"
                 [style.--column]="placed.column"
                 [style.--columns]="placed.columns">
+                @let times = dragging()?.id === placed.event.id ? dragging()! : placed.event;
                 <a
                   class="grid__link"
                   [routerLink]="['events', placed.event.id]">
@@ -89,7 +95,7 @@
                   }
                   <span class="grid__foot">
                     <span class="grid__times">
-                      {{ placed.event.startMinute | time }} – {{ placed.event.endMinute | time }}
+                      {{ times.startMinute | time }} – {{ times.endMinute | time }}
                     </span>
                     <span class="grid__category">
                       {{ placed.category?.name ?? ('grid.undefined' | transloco) }}
