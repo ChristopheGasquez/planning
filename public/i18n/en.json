@@ -1,1 +1,12 @@
-{}
+{
+  "header": { "logout": "Log out" },
+  "welcome": {
+    "title": "Welcome to Planning",
+    "intro": "Organise your typical weeks.",
+    "hasAccount": "Already have an account?",
+    "login": "Log in",
+    "noAccount": "To create your first schedule, sign up.",
+    "register": "Sign up"
+  },
+  "home": { "title": "My schedules" }
+}

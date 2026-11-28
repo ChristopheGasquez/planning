@@ -15,16 +15,14 @@ describe('App', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('should create the app', () => {
+  it('renders the router outlet', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).toBeTruthy();
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, planning');
+  it('sets the page language from the browser', () => {
+    TestBed.createComponent(App);
+    // jsdom reports en-US
+    expect(document.documentElement.lang).toBe('en');
   });
 });

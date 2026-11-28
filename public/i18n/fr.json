@@ -1,1 +1,12 @@
-{}
+{
+  "header": { "logout": "Se déconnecter" },
+  "welcome": {
+    "title": "Bienvenue sur Planning",
+    "intro": "Organisez vos semaines types.",
+    "hasAccount": "Vous avez déjà un compte ?",
+    "login": "Se connecter",
+    "noAccount": "Pour créer votre premier planning, inscrivez-vous.",
+    "register": "S'inscrire"
+  },
+  "home": { "title": "Mes plannings" }
+}
