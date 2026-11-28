@@ -1,0 +1,36 @@
+.event-detail__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--pla-spacing--sm);
+  min-width: 0;
+
+  .dialog__title {
+    overflow-wrap: anywhere;
+  }
+}
+
+.event-detail__tools {
+  display: flex;
+  flex: none;
+  gap: var(--pla-spacing--md);
+}
+
+.event-detail__info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--pla-spacing--sm) var(--pla-spacing--md);
+  margin: 0;
+
+  dt {
+    color: var(--pla-color-muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.event-detail__description {
+  white-space: pre-line;
+}

@@ -1,20 +1,64 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {
+  CdkMenu,
+  CdkMenuGroup,
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuTrigger,
+} from '@angular/cdk/menu';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterLink,
+  RouterOutlet,
+} from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { finalize } from 'rxjs/operators';
+import { filter, finalize, map } from 'rxjs/operators';
 
 import { AuthService } from '../../core/services/auth.service';
 import { Theme, ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-private-layout',
-  imports: [RouterOutlet, TranslocoPipe],
+  imports: [
+    RouterLink,
+    RouterOutlet,
+    TranslocoPipe,
+    CdkMenuTrigger,
+    CdkMenu,
+    CdkMenuGroup,
+    CdkMenuItem,
+    CdkMenuItemRadio,
+  ],
   templateUrl: './private-layout.html',
+  styleUrl: './private-layout.scss',
+  host: { class: 'private-layout' },
 })
 export class PrivateLayout {
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
   protected readonly loggingOut = signal(false);
+  // Resolvers and lazy pages: a navigation can take a while
+  protected readonly navigating = toSignal(
+    inject(Router).events.pipe(
+      filter(
+        (event) =>
+          event instanceof NavigationStart ||
+          event instanceof NavigationEnd ||
+          event instanceof NavigationCancel ||
+          event instanceof NavigationError,
+      ),
+      map((event) => event instanceof NavigationStart),
+    ),
+    { initialValue: false },
+  );
+  protected readonly initial = computed(
+    () => this.authService.currentUser()?.name.charAt(0).toUpperCase() ?? '',
+  );
 
   protected logout(): void {
     this.loggingOut.set(true);
@@ -25,7 +69,7 @@ export class PrivateLayout {
       .subscribe({ error: () => undefined });
   }
 
-  protected selectTheme(event: Event): void {
-    this.themeService.theme.set((event.target as HTMLSelectElement).value as Theme);
+  protected selectTheme(theme: Theme): void {
+    this.themeService.theme.set(theme);
   }
 }

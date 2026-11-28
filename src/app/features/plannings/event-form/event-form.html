@@ -1,0 +1,179 @@
+<form
+  class="event-form"
+  [formGroup]="form"
+  (ngSubmit)="save()">
+  <div class="dialog__head dialog__head--separated">
+    <h2
+      id="event-form-title"
+      class="dialog__title">
+      {{ 'eventForm.title.' + mode | transloco }}
+    </h2>
+    <button
+      type="button"
+      class="dialog__close"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="close()">
+      <app-close-icon />
+    </button>
+  </div>
+
+  <div class="dialog__body">
+    <div class="field">
+      <label for="event-title">{{ 'eventForm.eventTitle' | transloco }} *</label>
+      <input
+        #titleInput
+        id="event-title"
+        class="input"
+        formControlName="title" />
+      @if (controlError(form.controls.title); as error) {
+        <p class="field__error">{{ error.key | transloco: error.params }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="event-day">{{ 'eventForm.day' | transloco }} *</label>
+      <select
+        id="event-day"
+        class="input"
+        formControlName="day">
+        @for (day of days; track day) {
+          <option [ngValue]="day">{{ 'days.' + day | transloco }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="event-form__times">
+      <div class="field-row">
+        <div class="field">
+          <label for="event-start">{{ 'eventForm.start' | transloco }} *</label>
+          <input
+            id="event-start"
+            class="input"
+            type="time"
+            formControlName="startTime" />
+        </div>
+        <div class="field">
+          <label for="event-end">{{ 'eventForm.end' | transloco }} *</label>
+          <input
+            id="event-end"
+            class="input"
+            type="time"
+            formControlName="endTime"
+            aria-describedby="event-duration" />
+        </div>
+      </div>
+      <p
+        id="event-duration"
+        class="field__hint"
+        aria-live="polite">
+        {{ 'eventForm.duration' | transloco: { duration: duration() ?? '—' } }}
+      </p>
+      @if (form.touched && form.hasError('timeRange')) {
+        <p class="field__error">{{ 'eventForm.rangeOrder' | transloco }}</p>
+      } @else if (form.touched && form.hasError('outOfRange')) {
+        <p class="field__error">
+          {{
+            'eventForm.outOfRange'
+              | transloco: { start: range.startMinute | time, end: range.endMinute | time }
+          }}
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label
+        id="event-category-label"
+        for="event-category">
+        {{ 'eventForm.category' | transloco }}
+      </label>
+      <!-- A native select cannot show the tint -->
+      <button
+        id="event-category"
+        type="button"
+        class="input category-picker"
+        aria-labelledby="event-category-label event-category"
+        [cdkMenuTriggerFor]="categoryMenu">
+        @let selected = category();
+        <span
+          class="swatch"
+          [class.swatch--nd]="!selected"
+          [style.--pla-cat]="
+            selected ? 'var(--pla-color-cat-' + selected.color + ')' : null
+          "></span>
+        <span class="category-picker__name">
+          {{ selected?.name ?? ('grid.undefined' | transloco) }}
+        </span>
+        <app-chevron-down-icon />
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="event-location">{{ 'eventForm.location' | transloco }}</label>
+      <input
+        id="event-location"
+        class="input"
+        formControlName="location" />
+      @if (controlError(form.controls.location); as error) {
+        <p class="field__error">{{ error.key | transloco: error.params }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="event-description">{{ 'eventForm.description' | transloco }}</label>
+      <textarea
+        id="event-description"
+        class="input event-form__description"
+        rows="4"
+        formControlName="description"></textarea>
+      @if (controlError(form.controls.description); as error) {
+        <p class="field__error">{{ error.key | transloco: error.params }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="dialog__actions dialog__actions--separated">
+    <button
+      type="button"
+      class="btn"
+      (click)="close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      type="submit"
+      class="btn btn--primary"
+      [disabled]="saving()">
+      {{ 'common.save' | transloco }}
+    </button>
+  </div>
+</form>
+
+<ng-template #categoryMenu>
+  <div
+    class="menu"
+    cdkMenu>
+    <div class="menu__items">
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItemRadio
+        [cdkMenuItemChecked]="!category()"
+        (cdkMenuItemTriggered)="setCategory(null)">
+        <span class="swatch swatch--nd"></span>
+        {{ 'grid.undefined' | transloco }}
+      </button>
+      @for (item of categories; track item.id) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="category()?.id === item.id"
+          (cdkMenuItemTriggered)="setCategory(item.id)">
+          <span
+            class="swatch"
+            [style.--pla-cat]="'var(--pla-color-cat-' + item.color + ')'"></span>
+          {{ item.name }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>

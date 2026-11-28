@@ -1,5 +1,38 @@
 {
-  "header": { "logout": "Se déconnecter" },
+  "header": {
+    "title": "Plannings",
+    "account": "Compte : {{ name }}",
+    "profile": "Mon profil",
+    "logout": "Se déconnecter"
+  },
+  "plannings": {
+    "title": "Mes plannings",
+    "new": "Nouveau planning",
+    "sorted": "Triés du plus récent au plus ancien",
+    "actions": "Actions pour {{ name }}",
+    "edit": "Modifier",
+    "duplicateWithEvents": "Dupliquer avec les événements",
+    "duplicateWithoutEvents": "Dupliquer sans les événements",
+    "clear": "Vider…",
+    "delete": "Supprimer…",
+    "clearConfirm": {
+      "title": "Vider {{ name }} ?",
+      "message": "Tous les événements seront supprimés. Le nom, les jours, la plage horaire et les catégories sont conservés.",
+      "action": "Vider"
+    },
+    "deleteConfirm": {
+      "title": "Supprimer {{ name }} ?",
+      "message": "Le planning et tous ses événements seront supprimés définitivement.",
+      "action": "Supprimer"
+    },
+    "empty": {
+      "title": "Vous n'avez pas encore de planning",
+      "text": "Créez un planning pour organiser une semaine type : école, travail, activités…",
+      "create": "Créer mon premier planning"
+    },
+    "loadError": "Impossible de charger vos plannings.",
+    "retry": "Réessayer"
+  },
   "welcome": {
     "title": "Bienvenue sur Planning",
     "intro": "Organisez vos semaines types.",
@@ -8,12 +41,156 @@
     "noAccount": "Pour créer votre premier planning, inscrivez-vous.",
     "register": "S'inscrire"
   },
-  "home": { "title": "Mes plannings" },
   "theme": {
     "label": "Thème",
     "system": "Automatique",
     "elegant-light": "Élégant clair",
     "elegant-dark": "Élégant sombre",
     "kids": "Enfant"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "loading": "Chargement…",
+    "close": "Fermer",
+    "save": "Enregistrer"
+  },
+  "api": {
+    "network": "Connexion impossible. Vérifiez votre réseau et réessayez.",
+    "unknown": "Une erreur est survenue. Réessayez.",
+    "origin": {
+      "not_allowed": "Application non autorisée par le serveur."
+    },
+    "throttle": {
+      "too_many_requests": "Trop de requêtes. Réessayez dans {{ retryAfter }} s."
+    },
+    "auth": {
+      "permission": {
+        "denied": "Vous n'avez pas accès à cette application."
+      }
+    },
+    "validation": {
+      "failed": "Certaines valeurs sont invalides.",
+      "field": "Valeur invalide"
+    },
+    "planning": {
+      "not_found": "Ce planning n'existe pas ou a été supprimé.",
+      "invalid_time_range": "La fin de la plage horaire doit être après son début.",
+      "deleted": "Planning supprimé.",
+      "cleared": "Planning vidé : {{ count }} événement(s) supprimé(s).",
+      "limit": {
+        "plannings": "Vous avez atteint la limite de {{ max }} plannings.",
+        "events": "Ce planning a atteint la limite de {{ max }} événements."
+      },
+      "category": {
+        "not_in_planning": "Une catégorie ne fait pas partie de ce planning."
+      },
+      "event": {
+        "not_found": "Cet événement n'existe pas ou a été supprimé.",
+        "invalid_time_range": "L'heure de fin doit être après l'heure de début.",
+        "out_of_range": "L'événement sort de la plage horaire du planning.",
+        "outside_days": "Le jour ne fait pas partie du planning.",
+        "deleted": "Événement supprimé."
+      }
+    }
+  },
+  "days": {
+    "1": "Lundi",
+    "2": "Mardi",
+    "3": "Mercredi",
+    "4": "Jeudi",
+    "5": "Vendredi",
+    "6": "Samedi",
+    "7": "Dimanche"
+  },
+  "form": {
+    "required": "Ce champ est obligatoire.",
+    "maxLength": "{{ max }} caractères maximum."
+  },
+  "planningForm": {
+    "title": {
+      "create": "Nouveau planning",
+      "edit": "Modifier le planning",
+      "duplicate": "Dupliquer le planning"
+    },
+    "name": "Nom",
+    "copyName": "Copie de {{ name }}",
+    "days": "Jours affichés",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "daysHint": "Jours consécutifs, 7 au maximum. Un dernier jour avant le premier fait passer la suite par le dimanche.",
+    "timeRange": "Plage horaire",
+    "start": "Début",
+    "end": "Fin",
+    "endHint": "Une fin à 00:00 correspond à minuit.",
+    "rangeOrder": "La fin doit être après le début.",
+    "categories": "Catégories",
+    "categoryName": "Nom de la catégorie",
+    "color": "Couleur de {{ name }}",
+    "removeCategory": "Supprimer la catégorie {{ name }}",
+    "addCategory": "Ajouter une catégorie",
+    "colors": {
+      "1": "Vert",
+      "2": "Orange",
+      "3": "Bleu",
+      "4": "Violet",
+      "5": "Jaune"
+    },
+    "saved": {
+      "create": "Planning créé.",
+      "edit": "Planning enregistré.",
+      "duplicate": "Copie créée."
+    }
+  },
+  "saveAlert": {
+    "title": "Confirmer les modifications",
+    "removedDays": "Jours retirés : {{ days }}",
+    "reducedRange": "Plage réduite : {{ start }} – {{ end }}",
+    "removedCategory": "Catégorie supprimée",
+    "removedCategories": "Catégories supprimées",
+    "eventRemoved": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), supprimé",
+    "eventShortened": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), raccourci à {{ newStart }} – {{ newEnd }}",
+    "deleteCategory": "Supprimer la catégorie {{ name }} ?",
+    "confirm": "Valider"
+  },
+  "grid": {
+    "back": "Mes plannings",
+    "edit": "Modifier le planning",
+    "undefined": "Non définie",
+    "actions": "Actions du planning {{ name }}",
+    "newEvent": "Nouvel événement"
+  },
+  "eventForm": {
+    "title": {
+      "create": "Nouvel événement",
+      "edit": "Modifier l'événement",
+      "duplicate": "Dupliquer l'événement"
+    },
+    "eventTitle": "Titre",
+    "day": "Jour",
+    "start": "Début",
+    "end": "Fin",
+    "duration": "Durée : {{ duration }}",
+    "rangeOrder": "La fin doit être après le début.",
+    "outOfRange": "L'événement doit rester entre {{ start }} et {{ end }}.",
+    "category": "Catégorie",
+    "location": "Lieu",
+    "description": "Description",
+    "saved": {
+      "create": "Événement créé.",
+      "edit": "Événement enregistré.",
+      "duplicate": "Événement dupliqué."
+    }
+  },
+  "eventDetail": {
+    "when": "Quand",
+    "actions": "Actions de l'événement {{ title }}",
+    "edit": "Modifier",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer…",
+    "deleteConfirm": {
+      "title": "Supprimer {{ title }} ?",
+      "message": "L'événement sera supprimé définitivement.",
+      "action": "Supprimer"
+    }
   }
 }

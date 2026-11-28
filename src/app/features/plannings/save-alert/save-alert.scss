@@ -1,0 +1,17 @@
+.save-alert__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--xs);
+
+  h3 {
+    font-size: var(--pla-font-size--lg);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pla-spacing--xxs);
+    margin: 0;
+    padding-inline-start: var(--pla-spacing--md);
+  }
+}

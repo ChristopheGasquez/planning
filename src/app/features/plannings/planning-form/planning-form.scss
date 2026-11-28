@@ -1,0 +1,42 @@
+.planning-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--lg);
+  min-height: 0; // lets the dialog body scroll
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pla-spacing--xs);
+}
+
+.category-row__color,
+.category-row__remove {
+  width: var(--pla-tap-size);
+  height: var(--pla-tap-size);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--md);
+  cursor: pointer;
+}
+
+.category-row__color {
+  background-color: var(--pla-cat);
+}
+
+.category-row__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+}
+
+.category-row__error {
+  grid-column: 2;
+}
+
+.planning-form__add {
+  align-self: flex-start;
+}

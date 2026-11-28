@@ -1,0 +1,129 @@
+<div class="planning-grid">
+  <div class="planning-grid__head">
+    <div class="planning-grid__heading">
+      <a
+        class="planning-grid__back"
+        routerLink="/">
+        <app-back-icon />
+        {{ 'grid.back' | transloco }}
+      </a>
+      <h1>{{ planning().name }}</h1>
+      <!-- The grid shows it already; the hour labels are hidden from screen readers -->
+      <p class="cdk-visually-hidden">
+        {{ 'days.' + planning().firstDay | transloco }}
+        @if (planning().dayCount > 1) {
+          – {{ 'days.' + lastDay() | transloco }}
+        }
+        · {{ planning().startMinute | time }} – {{ planning().endMinute | time }}
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn-menu"
+      [cdkMenuTriggerFor]="actions"
+      [attr.aria-label]="'grid.actions' | transloco: { name: planning().name }">
+      <app-more-icon />
+    </button>
+  </div>
+
+  <div class="planning-grid__frame">
+    <div
+      class="grid"
+      [style.--days]="days().length"
+      [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
+      <div class="grid__head">
+        @for (column of days(); track column.day; let index = $index) {
+          <div
+            class="grid__day"
+            [style.grid-column]="index + 2"
+            [class.grid__day--today]="column.today">
+            {{ 'days.' + column.day | transloco }}
+          </div>
+        }
+      </div>
+
+      <div class="grid__body">
+        <div
+          class="grid__hours"
+          aria-hidden="true">
+          @for (minute of hours(); track minute) {
+            <span [style.top.%]="offset(minute)">{{ minute | time }}</span>
+          }
+        </div>
+        <div
+          class="grid__lines"
+          aria-hidden="true">
+          @for (minute of hours(); track minute) {
+            <span [style.top.%]="offset(minute)"></span>
+          }
+        </div>
+        @for (column of days(); track column.day; let index = $index) {
+          <!-- Mouse shortcut of spec 6.1: the keyboard creates from the actions menu -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+          <ul
+            class="grid__column"
+            (click)="createAt($event, column.day)"
+            [style.grid-column]="index + 2"
+            [attr.aria-label]="'days.' + column.day | transloco">
+            @for (placed of column.events; track placed.event.id) {
+              <li
+                class="grid__event"
+                [class.cat]="placed.category"
+                [class.nd]="!placed.category"
+                [style.--pla-cat]="
+                  placed.category ? 'var(--pla-color-cat-' + placed.category.color + ')' : null
+                "
+                [style.top.%]="offset(placed.event.startMinute)"
+                [style.height.%]="offset(placed.event.endMinute) - offset(placed.event.startMinute)"
+                [style.--column]="placed.column"
+                [style.--columns]="placed.columns">
+                <a
+                  class="grid__link"
+                  [routerLink]="['events', placed.event.id]">
+                  <span class="grid__title">{{ placed.event.title }}</span>
+                  @if (placed.event.description) {
+                    <span class="grid__description">{{ placed.event.description }}</span>
+                  }
+                  @if (placed.event.location) {
+                    <span>{{ placed.event.location }}</span>
+                  }
+                  <span class="grid__foot">
+                    <span class="grid__times">
+                      {{ placed.event.startMinute | time }} – {{ placed.event.endMinute | time }}
+                    </span>
+                    <span class="grid__category">
+                      {{ placed.category?.name ?? ('grid.undefined' | transloco) }}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<router-outlet (deactivate)="refresh()" />
+
+<ng-template #actions>
+  <div
+    class="menu"
+    cdkMenu>
+    <div class="menu__items">
+      <a
+        class="menu__item"
+        cdkMenuItem
+        routerLink="events/new">
+        {{ 'grid.newEvent' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        routerLink="edit">
+        {{ 'grid.edit' | transloco }}
+      </a>
+    </div>
+  </div>
+</ng-template>

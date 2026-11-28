@@ -71,4 +71,8 @@ export class AuthService {
   get registerUrl(): string {
     return `${this.#config.adminUrl}/auth/register`;
   }
+
+  get profileUrl(): string {
+    return `${this.#config.adminUrl}/me`;
+  }
 }

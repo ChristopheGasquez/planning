@@ -1,0 +1,33 @@
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--lg);
+  min-height: 0;
+}
+
+.event-form__times {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--xxs);
+}
+
+.event-form__description {
+  padding-block: var(--pla-spacing--sm);
+  resize: vertical;
+}
+
+.category-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--pla-spacing--sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.category-picker__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

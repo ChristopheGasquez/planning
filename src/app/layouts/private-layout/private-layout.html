@@ -1,25 +1,74 @@
-<header>
-  <span>Planning</span>
-  <span>{{ authService.currentUser()?.name }}</span>
-  <label>
-    {{ 'theme.label' | transloco }}
-    <select (change)="selectTheme($event)">
-      @for (theme of themeService.themes; track theme) {
-        <option
-          [value]="theme"
-          [selected]="theme === themeService.theme()">
-          {{ 'theme.' + theme | transloco }}
-        </option>
-      }
-    </select>
-  </label>
+<header class="private-layout__header">
+  <a
+    class="private-layout__brand"
+    routerLink="/">
+    {{ 'header.title' | transloco }}
+  </a>
   <button
     type="button"
-    [disabled]="loggingOut()"
-    (click)="logout()">
-    {{ 'header.logout' | transloco }}
+    class="private-layout__avatar"
+    [cdkMenuTriggerFor]="accountMenu"
+    [attr.aria-label]="'header.account' | transloco: { name: authService.currentUser()?.name }">
+    {{ initial() }}
   </button>
 </header>
-<main>
-  <router-outlet />
+
+@if (navigating()) {
+  <div
+    class="private-layout__progress"
+    role="progressbar"
+    [attr.aria-label]="'common.loading' | transloco"></div>
+}
+
+<ng-template #accountMenu>
+  <div
+    class="menu account-menu"
+    cdkMenu>
+    <div class="menu__items">
+      <div class="account-menu__user">
+        <span class="account-menu__name">{{ authService.currentUser()?.name }}</span>
+        <span class="account-menu__email">{{ authService.currentUser()?.email }}</span>
+      </div>
+      <div
+        class="account-menu__group"
+        cdkMenuGroup
+        [attr.aria-label]="'theme.label' | transloco">
+        <span
+          class="account-menu__label"
+          aria-hidden="true">
+          {{ 'theme.label' | transloco }}
+        </span>
+        @for (theme of themeService.themes; track theme) {
+          <button
+            type="button"
+            class="menu__item"
+            cdkMenuItemRadio
+            [cdkMenuItemChecked]="theme === themeService.theme()"
+            (cdkMenuItemTriggered)="selectTheme(theme)">
+            {{ 'theme.' + theme | transloco }}
+          </button>
+        }
+      </div>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [href]="authService.profileUrl">
+        {{ 'header.profile' | transloco }}
+      </a>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="loggingOut()"
+        (cdkMenuItemTriggered)="logout()">
+        {{ 'header.logout' | transloco }}
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<main class="private-layout__main">
+  <div class="private-layout__content">
+    <router-outlet />
+  </div>
 </main>

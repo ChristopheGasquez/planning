@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, throwError } from 'rxjs';
+
+@Component({ template: '' })
+class Page {}
 
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -10,34 +14,65 @@ import { PrivateLayout } from './private-layout';
 
 describe('PrivateLayout', () => {
   const logout = vi.fn();
+  // Holds a navigation until released
+  let gate: Promise<boolean>;
+  let release: (allowed: boolean) => void;
 
   async function render() {
     await TestBed.configureTestingModule({
       imports: [
         PrivateLayout,
         TranslocoTestingModule.forRoot({
-          langs: { fr: { header: { logout: 'Se déconnecter' } } },
+          langs: {
+            fr: {
+              header: {
+                title: 'Plannings',
+                account: 'Compte : {{ name }}',
+                profile: 'Mon profil',
+                logout: 'Se déconnecter',
+              },
+              theme: { label: 'Thème', system: 'Automatique', kids: 'Enfant' },
+            },
+          },
           translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
         }),
       ],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'slow', canActivate: [() => gate], component: Page }]),
         {
           provide: AuthService,
-          useValue: { currentUser: () => ({ name: 'Alice' }) as MeResponse, logout },
+          useValue: {
+            currentUser: () => ({ name: 'alice', email: 'alice@example.com' }) as MeResponse,
+            profileUrl: 'https://admin.test/me',
+            logout,
+          },
         },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(PrivateLayout);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    return {
-      fixture,
-      element,
-      button: element.querySelector('button')!,
-      select: element.querySelector('select')!,
-    };
+    const avatar = element.querySelector<HTMLButtonElement>('.private-layout__avatar')!;
+
+    // The menu is rendered in the CDK overlay, outside the component
+    async function openMenu() {
+      avatar.click();
+      await fixture.whenStable();
+      const menu = document.querySelector<HTMLElement>('.account-menu')!;
+      return {
+        menu,
+        themeItems: [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')],
+        profileLink: menu.querySelector<HTMLAnchorElement>('a.menu__item')!,
+        logoutItem: menu.querySelector<HTMLButtonElement>('.menu__items > button.menu__item')!,
+      };
+    }
+
+    return { fixture, element, avatar, openMenu };
   }
+
+  beforeEach(() => {
+    gate = new Promise((resolve) => (release = resolve));
+  });
 
   afterEach(() => {
     vi.resetAllMocks();
@@ -45,59 +80,99 @@ describe('PrivateLayout', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('shows the user name and the logout button', async () => {
-    const { element, button } = await render();
+  it('shows the app name and the user initial', async () => {
+    const { element, avatar } = await render();
 
-    expect(element.querySelector('header')?.textContent).toContain('Alice');
-    expect(button.textContent).toContain('Se déconnecter');
+    expect(element.querySelector('.private-layout__brand')?.textContent).toContain('Plannings');
+    expect(avatar.textContent?.trim()).toBe('A');
+    expect(avatar.getAttribute('aria-label')).toBe('Compte : alice');
   });
 
-  it('disables the button while logging out', async () => {
-    const response = new Subject<void>();
-    logout.mockReturnValue(response);
-    const { fixture, button } = await render();
+  it('opens the account menu with the user name and email', async () => {
+    const { openMenu } = await render();
 
-    button.click();
-    await fixture.whenStable();
-    expect(logout).toHaveBeenCalled();
-    expect(button.disabled).toBe(true);
+    const { menu } = await openMenu();
 
-    response.complete();
-    await fixture.whenStable();
-    expect(button.disabled).toBe(false);
+    expect(menu.textContent).toContain('alice');
+    expect(menu.textContent).toContain('alice@example.com');
   });
 
-  it('lets the user retry when the logout fails', async () => {
-    logout.mockReturnValue(throwError(() => new Error('network')));
-    const { fixture, button } = await render();
+  it('links to the admin profile', async () => {
+    const { openMenu } = await render();
 
-    button.click();
-    await fixture.whenStable();
+    const { profileLink } = await openMenu();
 
-    expect(button.disabled).toBe(false);
+    expect(profileLink.textContent).toContain('Mon profil');
+    expect(profileLink.getAttribute('href')).toBe('https://admin.test/me');
   });
 
-  it('lists every theme and selects the current one', async () => {
+  it('lists every theme and checks the current one', async () => {
     localStorage.setItem('theme', 'kids');
-    const { select } = await render();
+    const { openMenu } = await render();
 
-    expect([...select.options].map((option) => option.value)).toEqual([
-      'system',
-      'elegant-light',
-      'elegant-dark',
-      'kids',
+    const { themeItems } = await openMenu();
+
+    expect(themeItems).toHaveLength(4);
+    expect(themeItems.map((item) => item.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'false',
+      'false',
+      'true',
     ]);
-    expect(select.value).toBe('kids');
   });
 
-  it('switches the theme on change', async () => {
-    const { fixture, select } = await render();
+  it('switches the theme from the menu', async () => {
+    const { fixture, openMenu } = await render();
 
-    select.value = 'elegant-dark';
-    select.dispatchEvent(new Event('change'));
+    const { themeItems } = await openMenu();
+    themeItems[2].click();
     await fixture.whenStable();
 
     expect(TestBed.inject(ThemeService).theme()).toBe('elegant-dark');
     expect(document.documentElement.getAttribute('data-theme')).toBe('elegant-dark');
+  });
+
+  it('disables the logout item while logging out', async () => {
+    const response = new Subject<void>();
+    logout.mockReturnValue(response);
+    const { fixture, openMenu } = await render();
+
+    (await openMenu()).logoutItem.click();
+    await fixture.whenStable();
+    expect(logout).toHaveBeenCalled();
+    const { logoutItem } = await openMenu();
+    expect(logoutItem.getAttribute('aria-disabled')).toBe('true');
+
+    response.complete();
+    await fixture.whenStable();
+    expect(logoutItem.getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('lets the user retry when the logout fails', async () => {
+    logout.mockReturnValue(throwError(() => new Error('network')));
+    const { fixture, openMenu } = await render();
+
+    (await openMenu()).logoutItem.click();
+    await fixture.whenStable();
+
+    expect((await openMenu()).logoutItem.getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('shows a progress bar while navigating', async () => {
+    const { fixture, element } = await render();
+    const progress = () => element.querySelector('[role="progressbar"]');
+    expect(progress()).toBeNull();
+
+    // The navigation is pending: whenStable() would wait for its end
+    const navigation = TestBed.inject(Router).navigateByUrl('/slow');
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(progress()).not.toBeNull();
+    });
+
+    release(true);
+    await navigation;
+    await fixture.whenStable();
+    expect(progress()).toBeNull();
   });
 });

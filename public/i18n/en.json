@@ -1,5 +1,38 @@
 {
-  "header": { "logout": "Log out" },
+  "header": {
+    "title": "Plannings",
+    "account": "Account: {{ name }}",
+    "profile": "My profile",
+    "logout": "Log out"
+  },
+  "plannings": {
+    "title": "My plannings",
+    "new": "New planning",
+    "sorted": "Newest first",
+    "actions": "Actions for {{ name }}",
+    "edit": "Edit",
+    "duplicateWithEvents": "Duplicate with events",
+    "duplicateWithoutEvents": "Duplicate without events",
+    "clear": "Clear…",
+    "delete": "Delete…",
+    "clearConfirm": {
+      "title": "Clear {{ name }}?",
+      "message": "Every event will be deleted. The name, days, time range and categories are kept.",
+      "action": "Clear"
+    },
+    "deleteConfirm": {
+      "title": "Delete {{ name }}?",
+      "message": "The planning and all its events will be permanently deleted.",
+      "action": "Delete"
+    },
+    "empty": {
+      "title": "You don't have any planning yet",
+      "text": "Create a planning to organize a typical week: school, work, activities…",
+      "create": "Create my first planning"
+    },
+    "loadError": "Unable to load your plannings.",
+    "retry": "Try again"
+  },
   "welcome": {
     "title": "Welcome to Planning",
     "intro": "Organise your typical weeks.",
@@ -8,12 +41,156 @@
     "noAccount": "To create your first schedule, sign up.",
     "register": "Sign up"
   },
-  "home": { "title": "My schedules" },
   "theme": {
     "label": "Theme",
     "system": "Automatic",
     "elegant-light": "Elegant light",
     "elegant-dark": "Elegant dark",
     "kids": "Kids"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "close": "Close",
+    "save": "Save"
+  },
+  "api": {
+    "network": "Unable to connect. Check your network and try again.",
+    "unknown": "Something went wrong. Try again.",
+    "origin": {
+      "not_allowed": "Application not allowed by the server."
+    },
+    "throttle": {
+      "too_many_requests": "Too many requests. Try again in {{ retryAfter }} s."
+    },
+    "auth": {
+      "permission": {
+        "denied": "You do not have access to this application."
+      }
+    },
+    "validation": {
+      "failed": "Some values are invalid.",
+      "field": "Invalid value"
+    },
+    "planning": {
+      "not_found": "This planning does not exist or was deleted.",
+      "invalid_time_range": "The end of the time range must be after its start.",
+      "deleted": "Planning deleted.",
+      "cleared": "Planning cleared: {{ count }} event(s) deleted.",
+      "limit": {
+        "plannings": "You have reached the limit of {{ max }} plannings.",
+        "events": "This planning has reached the limit of {{ max }} events."
+      },
+      "category": {
+        "not_in_planning": "A category does not belong to this planning."
+      },
+      "event": {
+        "not_found": "This event does not exist or was deleted.",
+        "invalid_time_range": "The end time must be after the start time.",
+        "out_of_range": "The event is outside the planning time range.",
+        "outside_days": "The day is not part of the planning.",
+        "deleted": "Event deleted."
+      }
+    }
+  },
+  "days": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "form": {
+    "required": "This field is required.",
+    "maxLength": "{{ max }} characters maximum."
+  },
+  "planningForm": {
+    "title": {
+      "create": "New planning",
+      "edit": "Edit the planning",
+      "duplicate": "Duplicate the planning"
+    },
+    "name": "Name",
+    "copyName": "Copy of {{ name }}",
+    "days": "Displayed days",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "daysHint": "Consecutive days, 7 at most. A last day before the first one wraps past Sunday.",
+    "timeRange": "Time range",
+    "start": "Start",
+    "end": "End",
+    "endHint": "An end at 00:00 means midnight.",
+    "rangeOrder": "The end must be after the start.",
+    "categories": "Categories",
+    "categoryName": "Category name",
+    "color": "Color of {{ name }}",
+    "removeCategory": "Delete the category {{ name }}",
+    "addCategory": "Add a category",
+    "colors": {
+      "1": "Green",
+      "2": "Orange",
+      "3": "Blue",
+      "4": "Purple",
+      "5": "Yellow"
+    },
+    "saved": {
+      "create": "Planning created.",
+      "edit": "Planning saved.",
+      "duplicate": "Copy created."
+    }
+  },
+  "saveAlert": {
+    "title": "Confirm the changes",
+    "removedDays": "Removed days: {{ days }}",
+    "reducedRange": "Reduced time range: {{ start }} – {{ end }}",
+    "removedCategory": "Deleted category",
+    "removedCategories": "Deleted categories",
+    "eventRemoved": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), deleted",
+    "eventShortened": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), cut to {{ newStart }} – {{ newEnd }}",
+    "deleteCategory": "Delete the category {{ name }}?",
+    "confirm": "Confirm"
+  },
+  "grid": {
+    "back": "My plannings",
+    "edit": "Edit the planning",
+    "undefined": "Undefined",
+    "actions": "Actions of the planning {{ name }}",
+    "newEvent": "New event"
+  },
+  "eventForm": {
+    "title": {
+      "create": "New event",
+      "edit": "Edit the event",
+      "duplicate": "Duplicate the event"
+    },
+    "eventTitle": "Title",
+    "day": "Day",
+    "start": "Start",
+    "end": "End",
+    "duration": "Duration: {{ duration }}",
+    "rangeOrder": "The end must be after the start.",
+    "outOfRange": "The event must stay between {{ start }} and {{ end }}.",
+    "category": "Category",
+    "location": "Location",
+    "description": "Description",
+    "saved": {
+      "create": "Event created.",
+      "edit": "Event saved.",
+      "duplicate": "Event duplicated."
+    }
+  },
+  "eventDetail": {
+    "when": "When",
+    "actions": "Actions for the event {{ title }}",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete…",
+    "deleteConfirm": {
+      "title": "Delete {{ title }}?",
+      "message": "The event will be permanently deleted.",
+      "action": "Delete"
+    }
   }
 }

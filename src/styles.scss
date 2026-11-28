@@ -1,3 +1,7 @@
+//// VENDORS ////
+@use '@angular/cdk/overlay-prebuilt.css';
+@use '@angular/cdk/a11y-prebuilt.css';
+
 //// VARIABLES ////
 @use 'styles/variables/containers';
 @use 'styles/variables/spaces';
@@ -11,3 +15,7 @@
 //// COMPONENTS ////
 @use 'styles/components/heading';
 @use 'styles/components/category';
+@use 'styles/components/button';
+@use 'styles/components/dialog';
+@use 'styles/components/menu';
+@use 'styles/components/form';

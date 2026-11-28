@@ -1,0 +1,39 @@
+.toasts {
+  position: fixed;
+  bottom: var(--pla-spacing--lg);
+  left: 50%;
+  z-index: 1100; // above the CDK overlays (1000)
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--xs);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--pla-spacing--md));
+  transform: translateX(-50%);
+}
+
+// Inverted colors: readable in every theme without a dedicated color
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--pla-spacing--sm);
+  padding: var(--pla-spacing--xxs) var(--pla-spacing--xxs) var(--pla-spacing--xxs)
+    var(--pla-spacing--md);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-text);
+  color: var(--pla-color-surface);
+}
+
+.toast__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pla-tap-size);
+  height: var(--pla-tap-size);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,13 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
+import { PlanningApiService } from './core/services/planning-api.service';
 
 describe('routes', () => {
+  const get = vi.fn();
+
+  afterEach(() => vi.resetAllMocks());
+
   async function navigate(url: string, signedIn: boolean) {
     TestBed.configureTestingModule({
       imports: [
@@ -17,7 +22,7 @@ describe('routes', () => {
         }),
       ],
       providers: [
-        provideRouter(routes),
+        provideRouter(routes, withRouterConfig({ paramsInheritanceStrategy: 'always' })),
         {
           provide: AuthService,
           useValue: {
@@ -27,6 +32,24 @@ describe('routes', () => {
             registerUrl: '',
           },
         },
+        {
+          provide: PlanningApiService,
+          useValue: {
+            list: () => of([]),
+            get: get.mockReturnValue(
+              of({
+                id: 'p1',
+                name: 'Planning',
+                firstDay: 1,
+                dayCount: 5,
+                startMinute: 480,
+                endMinute: 1080,
+                categories: [],
+                events: [{ id: 'e1', day: 1, startMinute: 480, endMinute: 540, title: 'Judo' }],
+              }),
+            ),
+          },
+        },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -34,10 +57,72 @@ describe('routes', () => {
     return { harness, url: TestBed.inject(Router).url };
   }
 
-  it('shows the home page to a signed-in user', async () => {
+  it('shows the planning list to a signed-in user', async () => {
     const { harness, url } = await navigate('/', true);
     expect(url).toBe('/');
-    expect(harness.routeNativeElement?.querySelector('app-private-layout app-home')).toBeTruthy();
+    expect(
+      harness.routeNativeElement?.querySelector('app-private-layout app-planning-list'),
+    ).toBeTruthy();
+  });
+
+  it.each(['/new', '/p1/edit', '/p1/duplicate?events=true'])(
+    'opens the planning form over the list on %s',
+    async (path) => {
+      const { harness, url } = await navigate(path, true);
+      expect(url).toBe(path);
+      expect(
+        harness.routeNativeElement?.querySelector('app-planning-list app-routed-dialog'),
+      ).toBeTruthy();
+    },
+  );
+
+  it('shows the planning grid', async () => {
+    const { harness, url } = await navigate('/plannings/p1', true);
+    expect(url).toBe('/plannings/p1');
+    expect(harness.routeNativeElement?.querySelector('app-planning-grid')).toBeTruthy();
+    expect(get).toHaveBeenCalledWith('p1');
+  });
+
+  it('links the grid actions to the planning of the URL', async () => {
+    const { harness } = await navigate('/plannings/p1', true);
+
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.btn-menu')!.click();
+    await harness.fixture.whenStable();
+
+    // The menu is rendered in the CDK overlay
+    expect(
+      [...document.querySelectorAll('.menu .menu__item')].map((item) => item.getAttribute('href')),
+    ).toEqual(['/plannings/p1/events/new', '/plannings/p1/edit']);
+  });
+
+  it('links each block of the grid to its detail', async () => {
+    const { harness } = await navigate('/plannings/p1', true);
+
+    expect(harness.routeNativeElement?.querySelector('.grid__link')?.getAttribute('href')).toBe(
+      '/plannings/p1/events/e1',
+    );
+  });
+
+  it('opens the planning form over the grid, for the planning of the URL', async () => {
+    const { harness, url } = await navigate('/plannings/p1/edit', true);
+    expect(url).toBe('/plannings/p1/edit');
+    expect(
+      harness.routeNativeElement?.querySelector('app-planning-grid app-routed-dialog'),
+    ).toBeTruthy();
+    // The child route reads the :id of its parent
+    expect(get.mock.calls).toEqual([['p1'], ['p1']]);
+  });
+
+  it.each([
+    '/plannings/p1/events/new?day=1&start=480',
+    '/plannings/p1/events/e1',
+    '/plannings/p1/events/e1/edit',
+  ])('opens the event dialog over the grid on %s', async (path) => {
+    const { harness, url } = await navigate(path, true);
+    expect(url).toBe(path);
+    expect(
+      harness.routeNativeElement?.querySelector('app-planning-grid app-routed-dialog'),
+    ).toBeTruthy();
   });
 
   it('sends a signed-out user to the welcome page', async () => {

@@ -1,0 +1,80 @@
+<div class="dialog__head">
+  <div class="event-detail__heading">
+    <span
+      class="swatch"
+      [class.swatch--nd]="!category"
+      [style.--pla-cat]="category ? 'var(--pla-color-cat-' + category.color + ')' : null"></span>
+    <h2
+      id="event-detail-title"
+      class="dialog__title">
+      {{ event.title }}
+    </h2>
+  </div>
+  <div class="event-detail__tools">
+    <button
+      type="button"
+      class="btn-menu"
+      [cdkMenuTriggerFor]="actions"
+      [attr.aria-label]="'eventDetail.actions' | transloco: { title: event.title }">
+      <app-more-icon />
+    </button>
+    <button
+      type="button"
+      class="dialog__close"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="close()">
+      <app-close-icon />
+    </button>
+  </div>
+</div>
+
+<dl class="event-detail__info">
+  <dt>{{ 'eventDetail.when' | transloco }}</dt>
+  <dd>
+    {{ 'days.' + event.day | transloco }}, {{ event.startMinute | time }} –
+    {{ event.endMinute | time }} ({{ duration }})
+  </dd>
+  <dt>{{ 'eventForm.category' | transloco }}</dt>
+  <dd>{{ category?.name ?? ('grid.undefined' | transloco) }}</dd>
+  @if (event.location) {
+    <dt>{{ 'eventForm.location' | transloco }}</dt>
+    <dd>{{ event.location }}</dd>
+  }
+  @if (event.description) {
+    <dt>{{ 'eventForm.description' | transloco }}</dt>
+    <dd class="event-detail__description">{{ event.description }}</dd>
+  }
+</dl>
+
+<!-- Absolute links: `..` would only drop one segment of `events/:eventId` -->
+<ng-template #actions>
+  <div
+    class="menu"
+    cdkMenu>
+    <div class="menu__items">
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/plannings', planning.id, 'events', event.id, 'edit']">
+        {{ 'eventDetail.edit' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/plannings', planning.id, 'events', 'new']"
+        [queryParams]="{ from: event.id }">
+        {{ 'eventDetail.duplicate' | transloco }}
+      </a>
+      <div
+        class="menu__separator"
+        role="separator"></div>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="delete()">
+        {{ 'eventDetail.delete' | transloco }}
+      </button>
+    </div>
+  </div>
+</ng-template>

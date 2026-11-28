@@ -1,0 +1,113 @@
+<div class="planning-list">
+  <div class="planning-list__head">
+    <h1>{{ 'plannings.title' | transloco }}</h1>
+    @if (plannings.hasValue() && plannings.value().length) {
+      <a
+        class="btn btn--primary"
+        routerLink="/new">
+        <app-plus-icon />
+        {{ 'plannings.new' | transloco }}
+      </a>
+    }
+  </div>
+
+  @if (plannings.error()) {
+    <div
+      class="planning-list__error"
+      role="alert">
+      <p>{{ 'plannings.loadError' | transloco }}</p>
+      <button
+        type="button"
+        class="btn"
+        (click)="plannings.reload()">
+        {{ 'plannings.retry' | transloco }}
+      </button>
+    </div>
+  } @else if (plannings.hasValue()) {
+    @if (plannings.value().length) {
+      <p class="planning-list__sort">{{ 'plannings.sorted' | transloco }}</p>
+      <ul class="planning-list__items">
+        @for (planning of plannings.value(); track planning.id) {
+          <li class="planning-card">
+            <a
+              class="planning-card__link"
+              [routerLink]="['/plannings', planning.id]">
+              <span class="planning-card__name">{{ planning.name }}</span>
+              <span class="planning-card__range">
+                {{ planning.startMinute | time }} – {{ planning.endMinute | time }}
+              </span>
+            </a>
+            <button
+              type="button"
+              class="btn-menu planning-card__actions"
+              [cdkMenuTriggerFor]="actions"
+              [cdkMenuTriggerData]="{ $implicit: planning }"
+              [attr.aria-label]="'plannings.actions' | transloco: { name: planning.name }">
+              <app-more-icon />
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="planning-list__empty">
+        <p class="planning-list__empty-title">{{ 'plannings.empty.title' | transloco }}</p>
+        <p class="planning-list__empty-text">{{ 'plannings.empty.text' | transloco }}</p>
+        <a
+          class="btn btn--primary"
+          routerLink="/new">
+          {{ 'plannings.empty.create' | transloco }}
+        </a>
+      </div>
+    }
+  }
+</div>
+
+<!-- Planning form dialogs: reload when one closes -->
+<router-outlet (deactivate)="plannings.reload()" />
+
+<ng-template
+  #actions
+  let-planning>
+  <div
+    class="menu"
+    cdkMenu>
+    <div class="menu__items">
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/', planning.id, 'edit']">
+        {{ 'plannings.edit' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/', planning.id, 'duplicate']"
+        [queryParams]="{ events: true }">
+        {{ 'plannings.duplicateWithEvents' | transloco }}
+      </a>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [routerLink]="['/', planning.id, 'duplicate']">
+        {{ 'plannings.duplicateWithoutEvents' | transloco }}
+      </a>
+      <div
+        class="menu__separator"
+        role="separator"></div>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="clear(planning)">
+        {{ 'plannings.clear' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="delete(planning)">
+        {{ 'plannings.delete' | transloco }}
+      </button>
+    </div>
+  </div>
+</ng-template>
