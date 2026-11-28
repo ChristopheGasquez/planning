@@ -80,6 +80,13 @@ describe('PrivateLayout', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
+  it('lays itself out as a full-height column', async () => {
+    const { fixture } = await render();
+
+    // Styled from its own stylesheet: the host class alone would never match
+    expect(getComputedStyle(fixture.nativeElement as HTMLElement).display).toBe('flex');
+  });
+
   it('shows the app name and the user initial', async () => {
     const { element, avatar } = await render();
 

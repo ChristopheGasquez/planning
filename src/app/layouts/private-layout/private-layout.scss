@@ -1,6 +1,7 @@
 @use 'styles/variables/breakpoints';
 
-.private-layout {
+// The host carries the layout: `.private-layout` would get the content attribute, never on the host
+:host {
   display: flex;
   flex-direction: column;
   height: 100dvh;

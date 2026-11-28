@@ -26,11 +26,11 @@
     </button>
   </div>
 
-  <div class="planning-grid__frame">
-    <div
-      class="grid"
-      [style.--days]="days().length"
-      [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
+  <div
+    class="planning-grid__frame"
+    [style.--days]="days().length"
+    [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
+    <div class="grid">
       <div class="grid__head">
         @for (column of days(); track column.day; let index = $index) {
           <div
