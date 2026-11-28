@@ -5,6 +5,34 @@
     "profile": "My profile",
     "logout": "Log out"
   },
+  "plannings": {
+    "title": "My plannings",
+    "new": "New planning",
+    "sorted": "Newest first",
+    "actions": "Actions for {{ name }}",
+    "edit": "Edit",
+    "duplicateWithEvents": "Duplicate with events",
+    "duplicateWithoutEvents": "Duplicate without events",
+    "clear": "Clear…",
+    "delete": "Delete…",
+    "clearConfirm": {
+      "title": "Clear {{ name }}?",
+      "message": "Every event will be deleted. The name, days, time range and categories are kept.",
+      "action": "Clear"
+    },
+    "deleteConfirm": {
+      "title": "Delete {{ name }}?",
+      "message": "The planning and all its events will be permanently deleted.",
+      "action": "Delete"
+    },
+    "empty": {
+      "title": "You don't have any planning yet",
+      "text": "Create a planning to organize a typical week: school, work, activities…",
+      "create": "Create my first planning"
+    },
+    "loadError": "Unable to load your plannings.",
+    "retry": "Try again"
+  },
   "welcome": {
     "title": "Welcome to Planning",
     "intro": "Organise your typical weeks.",
@@ -13,7 +41,6 @@
     "noAccount": "To create your first schedule, sign up.",
     "register": "Sign up"
   },
-  "home": { "title": "My schedules" },
   "theme": {
     "label": "Theme",
     "system": "Automatic",

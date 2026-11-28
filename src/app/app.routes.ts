@@ -22,7 +22,11 @@ export const routes: Routes = [
     component: PrivateLayout,
     canActivate: [authGuard],
     children: [
-      { path: '', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/plannings/planning-list/planning-list').then((m) => m.PlanningList),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

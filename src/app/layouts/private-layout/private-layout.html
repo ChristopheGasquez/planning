@@ -15,7 +15,7 @@
 
 <ng-template #accountMenu>
   <div
-    class="account-menu"
+    class="menu account-menu"
     cdkMenu>
     <div class="account-menu__user">
       <span class="account-menu__name">{{ authService.currentUser()?.name }}</span>
@@ -33,7 +33,7 @@
       @for (theme of themeService.themes; track theme) {
         <button
           type="button"
-          class="account-menu__item"
+          class="menu__item"
           cdkMenuItemRadio
           [cdkMenuItemChecked]="theme === themeService.theme()"
           (cdkMenuItemTriggered)="selectTheme(theme)">
@@ -42,14 +42,14 @@
       }
     </div>
     <a
-      class="account-menu__item"
+      class="menu__item"
       cdkMenuItem
       [href]="authService.profileUrl">
       {{ 'header.profile' | transloco }}
     </a>
     <button
       type="button"
-      class="account-menu__item"
+      class="menu__item"
       cdkMenuItem
       [cdkMenuItemDisabled]="loggingOut()"
       (cdkMenuItemTriggered)="logout()">
