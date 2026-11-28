@@ -50,6 +50,7 @@
   },
   "common": {
     "cancel": "Cancel",
+    "loading": "Loading…",
     "close": "Close"
   },
   "api": {
@@ -89,6 +90,55 @@
         "outside_days": "The day is not part of the planning.",
         "deleted": "Event deleted."
       }
+    }
+  },
+  "days": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "form": {
+    "required": "This field is required.",
+    "maxLength": "{{ max }} characters maximum."
+  },
+  "planningForm": {
+    "title": {
+      "create": "New planning",
+      "edit": "Edit the planning",
+      "duplicate": "Duplicate the planning"
+    },
+    "name": "Name",
+    "copyName": "Copy of {{ name }}",
+    "days": "Displayed days",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "daysHint": "Consecutive days, 7 at most. A last day before the first one wraps past Sunday.",
+    "timeRange": "Time range",
+    "start": "Start",
+    "end": "End",
+    "endHint": "An end at 00:00 means midnight.",
+    "rangeOrder": "The end must be after the start.",
+    "categories": "Categories",
+    "categoryName": "Category name",
+    "color": "Color of {{ name }}",
+    "removeCategory": "Delete the category {{ name }}",
+    "addCategory": "Add a category",
+    "colors": {
+      "1": "Green",
+      "2": "Orange",
+      "3": "Blue",
+      "4": "Purple",
+      "5": "Yellow"
+    },
+    "save": "Save",
+    "saved": {
+      "create": "Planning created.",
+      "edit": "Planning saved.",
+      "duplicate": "Copy created."
     }
   }
 }

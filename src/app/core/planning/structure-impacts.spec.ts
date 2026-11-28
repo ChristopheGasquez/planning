@@ -1,5 +1,5 @@
 import { Planning, PlanningDraft, PlanningEvent } from '../models/planning.model';
-import { copyRequest, structureImpacts } from './structure-impacts';
+import { copyRequest, createRequest, structureImpacts } from './structure-impacts';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
@@ -121,6 +121,16 @@ describe('structureImpacts', () => {
     expect(impacts.removedCategories.map((category) => category.id)).toEqual([
       'cat-sport',
       'cat-music',
+    ]);
+  });
+});
+
+describe('createRequest', () => {
+  it('creates the categories without their id', () => {
+    expect(createRequest(unchanged).categories).toEqual([
+      { name: 'École', color: 3 },
+      { name: 'Sport', color: 1 },
+      { name: 'Musique', color: 4 },
     ]);
   });
 });

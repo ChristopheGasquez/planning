@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, throwError } from 'rxjs';
+
+@Component({ template: '' })
+class Page {}
 
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -10,6 +14,9 @@ import { PrivateLayout } from './private-layout';
 
 describe('PrivateLayout', () => {
   const logout = vi.fn();
+  // Holds a navigation until released
+  let gate: Promise<boolean>;
+  let release: (allowed: boolean) => void;
 
   async function render() {
     await TestBed.configureTestingModule({
@@ -31,7 +38,7 @@ describe('PrivateLayout', () => {
         }),
       ],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'slow', canActivate: [() => gate], component: Page }]),
         {
           provide: AuthService,
           useValue: {
@@ -62,6 +69,10 @@ describe('PrivateLayout', () => {
 
     return { fixture, element, avatar, openMenu };
   }
+
+  beforeEach(() => {
+    gate = new Promise((resolve) => (release = resolve));
+  });
 
   afterEach(() => {
     vi.resetAllMocks();
@@ -145,5 +156,23 @@ describe('PrivateLayout', () => {
     await fixture.whenStable();
 
     expect((await openMenu()).logoutItem.getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('shows a progress bar while navigating', async () => {
+    const { fixture, element } = await render();
+    const progress = () => element.querySelector('[role="progressbar"]');
+    expect(progress()).toBeNull();
+
+    // The navigation is pending: whenStable() would wait for its end
+    const navigation = TestBed.inject(Router).navigateByUrl('/slow');
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(progress()).not.toBeNull();
+    });
+
+    release(true);
+    await navigation;
+    await fixture.whenStable();
+    expect(progress()).toBeNull();
   });
 });

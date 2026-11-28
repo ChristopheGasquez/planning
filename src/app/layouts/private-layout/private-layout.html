@@ -13,6 +13,13 @@
   </button>
 </header>
 
+@if (navigating()) {
+  <div
+    class="private-layout__progress"
+    role="progressbar"
+    [attr.aria-label]="'common.loading' | transloco"></div>
+}
+
 <ng-template #accountMenu>
   <div
     class="menu account-menu"

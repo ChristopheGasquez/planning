@@ -1,3 +1,5 @@
+import { PLANNING_LIMITS } from '../models/planning.constants';
+
 export const SNAP_MINUTES = 15;
 
 /** Minutes since midnight as a clock time: "8 h 30" in French, "8:30" (24-hour) otherwise. */
@@ -13,4 +15,17 @@ export function formatTime(minute: number, lang: string): string {
 /** Start of the 15-minute step containing the minute (8:32 → 8:30). */
 export function snapDown(minute: number): number {
   return minute - (minute % SNAP_MINUTES);
+}
+
+/** "08:30" → 510; as an end, "00:00" is midnight at the end of the day (1440). */
+export function fromTimeInput(value: string, isEnd = false): number {
+  const [hours, minutes] = value.split(':').map(Number);
+  const minute = hours * 60 + minutes;
+  return isEnd && minute === 0 ? PLANNING_LIMITS.minutesPerDay : minute;
+}
+
+/** 510 → "08:30"; 1440 → "00:00" (the input has no 24:00). */
+export function toTimeInput(minute: number): string {
+  const time = minute % PLANNING_LIMITS.minutesPerDay;
+  return `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
 }

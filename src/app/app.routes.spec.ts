@@ -28,7 +28,23 @@ describe('routes', () => {
             registerUrl: '',
           },
         },
-        { provide: PlanningApiService, useValue: { list: () => of([]) } },
+        {
+          provide: PlanningApiService,
+          useValue: {
+            list: () => of([]),
+            get: () =>
+              of({
+                id: 'p1',
+                name: 'Planning',
+                firstDay: 1,
+                dayCount: 5,
+                startMinute: 480,
+                endMinute: 1080,
+                categories: [],
+                events: [],
+              }),
+          },
+        },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -43,6 +59,17 @@ describe('routes', () => {
       harness.routeNativeElement?.querySelector('app-private-layout app-planning-list'),
     ).toBeTruthy();
   });
+
+  it.each(['/new', '/p1/edit', '/p1/duplicate?events=true'])(
+    'opens the planning form over the list on %s',
+    async (path) => {
+      const { harness, url } = await navigate(path, true);
+      expect(url).toBe(path);
+      expect(
+        harness.routeNativeElement?.querySelector('app-planning-list app-routed-dialog'),
+      ).toBeTruthy();
+    },
+  );
 
   it('sends a signed-out user to the welcome page', async () => {
     const { harness, url } = await navigate('/', false);

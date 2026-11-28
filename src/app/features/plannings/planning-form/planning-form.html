@@ -1,0 +1,184 @@
+<form
+  class="planning-form"
+  [formGroup]="form"
+  (ngSubmit)="save()">
+  <div class="dialog__head dialog__head--separated">
+    <h2
+      id="planning-form-title"
+      class="dialog__title">
+      {{ 'planningForm.title.' + mode | transloco }}
+    </h2>
+    <button
+      type="button"
+      class="dialog__close"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="close()">
+      <app-close-icon />
+    </button>
+  </div>
+
+  @if (ready()) {
+    <div class="dialog__body">
+      <div class="field">
+        <label for="planning-name">{{ 'planningForm.name' | transloco }} *</label>
+        <input
+          #nameInput
+          id="planning-name"
+          class="input"
+          formControlName="name" />
+        @if (controlError(form.controls.name); as error) {
+          <p class="field__error">{{ error.key | transloco: error.params }}</p>
+        }
+      </div>
+
+      <fieldset class="fieldset">
+        <legend>{{ 'planningForm.days' | transloco }}</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="planning-first-day">{{ 'planningForm.firstDay' | transloco }}</label>
+            <select
+              id="planning-first-day"
+              class="input"
+              formControlName="firstDay">
+              @for (day of days; track day) {
+                <option [ngValue]="day">{{ 'days.' + day | transloco }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="planning-last-day">{{ 'planningForm.lastDay' | transloco }}</label>
+            <select
+              id="planning-last-day"
+              class="input"
+              formControlName="lastDay">
+              @for (day of days; track day) {
+                <option [ngValue]="day">{{ 'days.' + day | transloco }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <p class="field__hint">{{ 'planningForm.daysHint' | transloco }}</p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>{{ 'planningForm.timeRange' | transloco }}</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="planning-start">{{ 'planningForm.start' | transloco }}</label>
+            <input
+              id="planning-start"
+              class="input"
+              type="time"
+              formControlName="startTime" />
+          </div>
+          <div class="field">
+            <label for="planning-end">{{ 'planningForm.end' | transloco }}</label>
+            <input
+              id="planning-end"
+              class="input"
+              type="time"
+              formControlName="endTime" />
+          </div>
+        </div>
+        <p class="field__hint">{{ 'planningForm.endHint' | transloco }}</p>
+        @if (form.errors?.['timeRange'] && form.controls.endTime.touched) {
+          <p class="field__error">{{ 'planningForm.rangeOrder' | transloco }}</p>
+        }
+      </fieldset>
+
+      <fieldset
+        class="fieldset"
+        formArrayName="categories">
+        <legend>{{ 'planningForm.categories' | transloco }}</legend>
+        @for (category of categories.controls; track category; let index = $index) {
+          <div
+            class="category-row"
+            [formGroupName]="index">
+            <button
+              type="button"
+              class="category-row__color"
+              [style.--pla-cat]="'var(--pla-color-cat-' + category.controls.color.value + ')'"
+              [cdkMenuTriggerFor]="colorMenu"
+              [cdkMenuTriggerData]="{ $implicit: index }"
+              [attr.aria-label]="
+                'planningForm.color' | transloco: { name: category.controls.name.value }
+              "></button>
+            <input
+              #categoryNameInput
+              class="input"
+              formControlName="name"
+              [attr.aria-label]="'planningForm.categoryName' | transloco" />
+            <button
+              type="button"
+              class="category-row__remove"
+              [attr.aria-label]="
+                'planningForm.removeCategory' | transloco: { name: category.controls.name.value }
+              "
+              (click)="removeCategory(index)">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6">
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+              </svg>
+            </button>
+            @if (controlError(category.controls.name); as error) {
+              <p class="field__error category-row__error">
+                {{ error.key | transloco: error.params }}
+              </p>
+            }
+          </div>
+        }
+        <button
+          #addCategoryButton
+          type="button"
+          class="btn btn--dashed planning-form__add"
+          [disabled]="categories.length >= maxCategories"
+          (click)="addCategory()">
+          + {{ 'planningForm.addCategory' | transloco }}
+        </button>
+      </fieldset>
+    </div>
+
+    <div class="dialog__actions dialog__actions--separated">
+      <button
+        type="button"
+        class="btn"
+        (click)="close()">
+        {{ 'common.cancel' | transloco }}
+      </button>
+      <button
+        type="submit"
+        class="btn btn--primary"
+        [disabled]="saving()">
+        {{ 'planningForm.save' | transloco }}
+      </button>
+    </div>
+  }
+</form>
+
+<ng-template
+  #colorMenu
+  let-index>
+  <div
+    class="menu"
+    cdkMenu>
+    @for (color of colors; track color) {
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItemRadio
+        [cdkMenuItemChecked]="categories.at(index).controls.color.value === color"
+        (cdkMenuItemTriggered)="setColor(index, color)">
+        <span
+          class="swatch"
+          [style.--pla-cat]="'var(--pla-color-cat-' + color + ')'"></span>
+        {{ 'planningForm.colors.' + color | transloco }}
+      </button>
+    }
+  </div>
+</ng-template>

@@ -2,8 +2,14 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { planningResolver } from './core/resolvers/planning.resolver';
 import { PrivateLayout } from './layouts/private-layout/private-layout';
 import { PublicLayout } from './layouts/public-layout/public-layout';
+import { RoutedDialog } from './shared/components/routed-dialog/routed-dialog';
+
+const planningForm = () =>
+  import('./features/plannings/planning-form/planning-form').then((m) => m.PlanningForm);
+const planningFormConfig = { ariaLabelledBy: 'planning-form-title' };
 
 export const routes: Routes = [
   {
@@ -26,6 +32,25 @@ export const routes: Routes = [
         path: '',
         loadComponent: () =>
           import('./features/plannings/planning-list/planning-list').then((m) => m.PlanningList),
+        children: [
+          {
+            path: 'new',
+            component: RoutedDialog,
+            data: { dialog: planningForm, config: planningFormConfig, mode: 'create' },
+          },
+          {
+            path: ':id/edit',
+            component: RoutedDialog,
+            resolve: { planning: planningResolver },
+            data: { dialog: planningForm, config: planningFormConfig, mode: 'edit' },
+          },
+          {
+            path: ':id/duplicate',
+            component: RoutedDialog,
+            resolve: { planning: planningResolver },
+            data: { dialog: planningForm, config: planningFormConfig, mode: 'duplicate' },
+          },
+        ],
       },
     ],
   },

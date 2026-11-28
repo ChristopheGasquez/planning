@@ -10,7 +10,7 @@
         class="toast__close"
         [attr.aria-label]="'common.close' | transloco"
         (click)="toastService.dismiss(toast.id)">
-        ×
+        <app-close-icon />
       </button>
     </div>
   }

@@ -5,15 +5,55 @@
   gap: var(--pla-spacing--md);
   box-sizing: border-box;
   width: min(400px, calc(100vw - 2 * var(--pla-spacing--md)));
+  max-height: calc(100dvh - 2 * var(--pla-spacing--lg));
+  overflow: hidden; // the rounded box never scrolls, its body does
   padding: var(--pla-spacing--lg);
   border: var(--pla-border-width) solid var(--pla-color-line);
   border-radius: var(--pla-radius--lg);
-  background-color: var(--pla-color-surface);
+  // Same as the page: the backdrop already sets the dialog apart
+  background-color: var(--pla-color-bg);
   color: var(--pla-color-text);
 
   p {
     margin: 0;
   }
+}
+
+.dialog--wide {
+  width: min(560px, calc(100vw - 2 * var(--pla-spacing--md)));
+}
+
+// Scrolling part of a dialog, between the fixed head and actions
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--lg);
+  min-height: 0;
+  margin-inline: calc(-1 * var(--pla-spacing--lg));
+  padding-inline: var(--pla-spacing--lg);
+  overflow-y: auto;
+}
+
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pla-spacing--md);
+}
+
+.dialog__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pla-tap-size);
+  height: var(--pla-tap-size);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+  font: inherit;
+  cursor: pointer;
 }
 
 .dialog__title {
@@ -26,4 +66,14 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--pla-spacing--xs);
+}
+
+.dialog__actions--separated {
+  padding-top: var(--pla-spacing--md);
+  border-top: var(--pla-border-width) solid var(--pla-color-line-soft);
+}
+
+.dialog__head--separated {
+  padding-bottom: var(--pla-spacing--md);
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line-soft);
 }

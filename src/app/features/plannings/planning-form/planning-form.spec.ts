@@ -1,0 +1,413 @@
+import { DialogRef } from '@angular/cdk/dialog';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of, throwError } from 'rxjs';
+
+import { Planning } from '../../../core/models/planning.model';
+import { PlanningApiService } from '../../../core/services/planning-api.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { PlanningForm } from './planning-form';
+
+const h = (hours: number, minutes = 0) => hours * 60 + minutes;
+
+// Friday to Monday, 8 h – 18 h
+const planning: Planning = {
+  id: 'p1',
+  name: 'Planning Lucas',
+  firstDay: 5,
+  dayCount: 4,
+  startMinute: h(8),
+  endMinute: h(18),
+  createdAt: '',
+  updatedAt: '',
+  categories: [
+    { id: 'c1', name: 'École', color: 3, position: 0 },
+    { id: 'c2', name: 'Sport', color: 1, position: 1 },
+  ],
+  events: [
+    {
+      id: 'e1',
+      day: 5,
+      startMinute: h(8, 30),
+      endMinute: h(16, 30),
+      title: 'École',
+      categoryId: 'c2',
+      location: null,
+      description: null,
+      createdAt: '',
+      updatedAt: '',
+    },
+  ],
+};
+
+describe('PlanningForm', () => {
+  const api = { create: vi.fn(), update: vi.fn() };
+  const dialogRef = { close: vi.fn() };
+
+  async function render(mode: string, id?: string, events?: string) {
+    await TestBed.configureTestingModule({
+      imports: [
+        PlanningForm,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            fr: {
+              days: { 1: 'Lundi', 5: 'Vendredi' },
+              form: { required: 'Ce champ est obligatoire.' },
+              api: { validation: { field: 'Valeur invalide' } },
+              planningForm: {
+                copyName: 'Copie de {{ name }}',
+                rangeOrder: 'La fin doit être après le début.',
+                colors: { 1: 'Vert', 2: 'Orange', 3: 'Bleu', 4: 'Violet', 5: 'Jaune' },
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
+        }),
+      ],
+      providers: [
+        { provide: PlanningApiService, useValue: api },
+        { provide: DialogRef, useValue: dialogRef },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              data: { mode, planning: id ? planning : undefined },
+              paramMap: convertToParamMap(id ? { id } : {}),
+              queryParamMap: convertToParamMap(events ? { events } : {}),
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PlanningForm);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const field = <T extends HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
+    async function type(selector: string, value: string) {
+      const input = field<HTMLInputElement>(selector);
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    }
+    async function save() {
+      field<HTMLFormElement>('form').dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+    }
+    const categoryNames = () =>
+      [...element.querySelectorAll<HTMLInputElement>('.category-row .input')].map(
+        (input) => input.value,
+      );
+
+    return {
+      fixture,
+      element,
+      field,
+      type,
+      save,
+      categoryNames,
+      toast: TestBed.inject(ToastService),
+    };
+  }
+
+  beforeEach(() => {
+    api.create.mockReturnValue(of({ id: 'p2' }));
+    api.update.mockReturnValue(of(planning));
+  });
+
+  afterEach(() => vi.resetAllMocks());
+
+  describe('creation', () => {
+    it('focuses the name on opening', async () => {
+      const { field } = await render('create');
+
+      expect(document.activeElement).toBe(field('#planning-name'));
+    });
+
+    it('proposes one default category per tint', async () => {
+      const { categoryNames } = await render('create');
+
+      expect(categoryNames()).toEqual(['Vert', 'Orange', 'Bleu', 'Violet', 'Jaune']);
+    });
+
+    it('creates the planning from the form', async () => {
+      const { type, save, toast } = await render('create');
+
+      await type('#planning-name', '  Planning Lucas ');
+      await type('#planning-start', '20:00');
+      await type('#planning-end', '00:00');
+      await save();
+
+      expect(api.create).toHaveBeenCalledWith({
+        name: 'Planning Lucas',
+        firstDay: 1,
+        dayCount: 5,
+        startMinute: h(20),
+        endMinute: h(24),
+        categories: [
+          { name: 'Vert', color: 1 },
+          { name: 'Orange', color: 2 },
+          { name: 'Bleu', color: 3 },
+          { name: 'Violet', color: 4 },
+          { name: 'Jaune', color: 5 },
+        ],
+      });
+      expect(toast.toasts()).toMatchObject([{ key: 'planningForm.saved.create' }]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('edition', () => {
+    it('fills the form with the planning', async () => {
+      const { field, categoryNames } = await render('edit', 'p1');
+
+      expect(field<HTMLInputElement>('#planning-name').value).toBe('Planning Lucas');
+      expect(field<HTMLSelectElement>('#planning-first-day').selectedIndex).toBe(4);
+      expect(field<HTMLSelectElement>('#planning-last-day').selectedIndex).toBe(0);
+      expect(field<HTMLInputElement>('#planning-start').value).toBe('08:00');
+      expect(field<HTMLInputElement>('#planning-end').value).toBe('18:00');
+      expect(categoryNames()).toEqual(['École', 'Sport']);
+    });
+
+    it('saves the draft and keeps the category ids', async () => {
+      const { field, fixture, save, toast } = await render('edit', 'p1');
+
+      const lastDay = field<HTMLSelectElement>('#planning-last-day');
+      lastDay.selectedIndex = 6;
+      lastDay.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      await save();
+
+      expect(api.update).toHaveBeenCalledWith('p1', {
+        name: 'Planning Lucas',
+        firstDay: 5,
+        dayCount: 3,
+        startMinute: h(8),
+        endMinute: h(18),
+        categories: [
+          { id: 'c1', name: 'École', color: 3 },
+          { id: 'c2', name: 'Sport', color: 1 },
+        ],
+      });
+      expect(toast.toasts()).toMatchObject([{ key: 'planningForm.saved.edit' }]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('closes without saving on the close and cancel buttons', async () => {
+      const { field, fixture } = await render('edit', 'p1');
+
+      field<HTMLButtonElement>('.dialog__close').click();
+      field<HTMLButtonElement>('.dialog__actions .btn:not(.btn--primary)').click();
+      await fixture.whenStable();
+
+      expect(dialogRef.close).toHaveBeenCalledTimes(2);
+      expect(api.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('duplication', () => {
+    it('copies the structure without events', async () => {
+      const { field, save } = await render('duplicate', 'p1');
+
+      expect(field<HTMLInputElement>('#planning-name').value).toBe('Copie de Planning Lucas');
+      await save();
+
+      expect(api.create).toHaveBeenCalledWith({
+        name: 'Copie de Planning Lucas',
+        firstDay: 5,
+        dayCount: 4,
+        startMinute: h(8),
+        endMinute: h(18),
+        categories: [
+          { name: 'École', color: 3 },
+          { name: 'Sport', color: 1 },
+        ],
+      });
+    });
+
+    it('copies the events with their category index', async () => {
+      const { save, toast } = await render('duplicate', 'p1', 'true');
+
+      await save();
+
+      expect(api.create.mock.calls[0][0].events).toEqual([
+        {
+          day: 5,
+          startMinute: h(8, 30),
+          endMinute: h(16, 30),
+          title: 'École',
+          categoryIndex: 1,
+          location: null,
+          description: null,
+        },
+      ]);
+      expect(toast.toasts()).toMatchObject([{ key: 'planningForm.saved.duplicate' }]);
+    });
+  });
+
+  describe('input', () => {
+    it('blocks a blank name', async () => {
+      const { element, type, save } = await render('create');
+
+      await type('#planning-name', '   ');
+      await save();
+
+      expect(api.create).not.toHaveBeenCalled();
+      expect(element.querySelector('.field__error')?.textContent).toContain(
+        'Ce champ est obligatoire.',
+      );
+    });
+
+    it('blocks an end before the start', async () => {
+      const { element, type, save } = await render('create');
+
+      await type('#planning-name', 'Planning Lucas');
+      await type('#planning-end', '07:00');
+      await save();
+
+      expect(api.create).not.toHaveBeenCalled();
+      expect(element.textContent).toContain('La fin doit être après le début.');
+    });
+
+    it('adds and removes categories', async () => {
+      const { element, fixture, field, categoryNames } = await render('create');
+
+      field<HTMLButtonElement>('.planning-form__add').click();
+      await fixture.whenStable();
+      expect(categoryNames()).toEqual(['Vert', 'Orange', 'Bleu', 'Violet', 'Jaune', '']);
+      // The new category takes the next tint
+      expect(
+        element
+          .querySelectorAll<HTMLElement>('.category-row__color')[5]
+          .style.getPropertyValue('--pla-cat'),
+      ).toBe('var(--pla-color-cat-1)');
+
+      element.querySelectorAll<HTMLButtonElement>('.category-row__remove')[1].click();
+      await fixture.whenStable();
+      expect(categoryNames()).toEqual(['Vert', 'Bleu', 'Violet', 'Jaune', '']);
+    });
+
+    it('focuses the new category and keeps the add button in view', async () => {
+      const scrollIntoView = vi.fn();
+      // jsdom does not scroll
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const { element, fixture, field } = await render('create');
+      const add = field<HTMLButtonElement>('.planning-form__add');
+
+      add.click();
+      await fixture.whenStable();
+
+      const names = element.querySelectorAll<HTMLInputElement>('.category-row .input');
+      expect(document.activeElement).toBe(names[names.length - 1]);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scrollIntoView.mock.contexts[0]).toBe(add);
+    });
+
+    it('gives a new category the least used tint', async () => {
+      const { element, fixture, field } = await render('create');
+      const colors = () =>
+        [...element.querySelectorAll<HTMLElement>('.category-row__color')].map((color) =>
+          color.style.getPropertyValue('--pla-cat').replace(/\D/g, ''),
+        );
+
+      // Remove Orange then add: Orange is the only free tint
+      element.querySelectorAll<HTMLButtonElement>('.category-row__remove')[1].click();
+      await fixture.whenStable();
+      field<HTMLButtonElement>('.planning-form__add').click();
+      await fixture.whenStable();
+      expect(colors()).toEqual(['1', '3', '4', '5', '2']);
+
+      // Every tint used: back to the first one
+      field<HTMLButtonElement>('.planning-form__add').click();
+      await fixture.whenStable();
+      expect(colors()).toEqual(['1', '3', '4', '5', '2', '1']);
+    });
+
+    it('stops adding categories at the limit', async () => {
+      const { fixture, field, categoryNames } = await render('create');
+      const add = field<HTMLButtonElement>('.planning-form__add');
+
+      for (let count = 5; count < 20; count++) {
+        add.click();
+      }
+      await fixture.whenStable();
+
+      expect(categoryNames()).toHaveLength(20);
+      expect(add.disabled).toBe(true);
+    });
+
+    it('changes a category tint from the menu', async () => {
+      const { element, fixture } = await render('create');
+      const color = element.querySelector<HTMLButtonElement>('.category-row__color')!;
+
+      color.click();
+      await fixture.whenStable();
+      const options = [
+        ...document.querySelectorAll<HTMLButtonElement>('.menu [role="menuitemradio"]'),
+      ];
+      expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual([
+        'true',
+        'false',
+        'false',
+        'false',
+        'false',
+      ]);
+      options[2].click();
+      await fixture.whenStable();
+
+      expect(color.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-3)');
+    });
+  });
+
+  describe('API errors', () => {
+    it('puts the validation errors on the fields and stays open', async () => {
+      api.update.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: {
+                code: 'validation.failed',
+                params: {
+                  fields: [{ key: 'categories.0.name', code: 'validation.name.maxLength' }],
+                },
+              },
+            }),
+        ),
+      );
+      const { element, save, toast } = await render('edit', 'p1');
+
+      await save();
+
+      expect(element.querySelector('.category-row__error')?.textContent).toContain(
+        'Valeur invalide',
+      );
+      expect(toast.toasts()).toEqual([]);
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('shows the other errors in a toast and stays open', async () => {
+      api.create.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 409,
+              error: { code: 'planning.limit.plannings', params: { max: 50 } },
+            }),
+        ),
+      );
+      const { type, save, field, toast } = await render('create');
+
+      await type('#planning-name', 'Planning Lucas');
+      await save();
+
+      expect(toast.toasts()).toMatchObject([
+        { key: 'api.planning.limit.plannings', params: { max: 50 } },
+      ]);
+      expect(dialogRef.close).not.toHaveBeenCalled();
+      expect(field<HTMLButtonElement>('button[type="submit"]').disabled).toBe(false);
+    });
+  });
+});

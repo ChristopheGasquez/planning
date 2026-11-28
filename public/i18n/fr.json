@@ -50,6 +50,7 @@
   },
   "common": {
     "cancel": "Annuler",
+    "loading": "Chargement…",
     "close": "Fermer"
   },
   "api": {
@@ -89,6 +90,55 @@
         "outside_days": "Le jour ne fait pas partie du planning.",
         "deleted": "Événement supprimé."
       }
+    }
+  },
+  "days": {
+    "1": "Lundi",
+    "2": "Mardi",
+    "3": "Mercredi",
+    "4": "Jeudi",
+    "5": "Vendredi",
+    "6": "Samedi",
+    "7": "Dimanche"
+  },
+  "form": {
+    "required": "Ce champ est obligatoire.",
+    "maxLength": "{{ max }} caractères maximum."
+  },
+  "planningForm": {
+    "title": {
+      "create": "Nouveau planning",
+      "edit": "Modifier le planning",
+      "duplicate": "Dupliquer le planning"
+    },
+    "name": "Nom",
+    "copyName": "Copie de {{ name }}",
+    "days": "Jours affichés",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "daysHint": "Jours consécutifs, 7 au maximum. Un dernier jour avant le premier fait passer la suite par le dimanche.",
+    "timeRange": "Plage horaire",
+    "start": "Début",
+    "end": "Fin",
+    "endHint": "Une fin à 00:00 correspond à minuit.",
+    "rangeOrder": "La fin doit être après le début.",
+    "categories": "Catégories",
+    "categoryName": "Nom de la catégorie",
+    "color": "Couleur de {{ name }}",
+    "removeCategory": "Supprimer la catégorie {{ name }}",
+    "addCategory": "Ajouter une catégorie",
+    "colors": {
+      "1": "Vert",
+      "2": "Orange",
+      "3": "Bleu",
+      "4": "Violet",
+      "5": "Jaune"
+    },
+    "save": "Enregistrer",
+    "saved": {
+      "create": "Planning créé.",
+      "edit": "Planning enregistré.",
+      "duplicate": "Copie créée."
     }
   }
 }
