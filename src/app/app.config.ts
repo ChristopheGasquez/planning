@@ -6,7 +6,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import { getBrowserLang, provideTransloco } from '@jsverse/transloco';
 
 import { routes } from './app.routes';
@@ -23,7 +23,8 @@ const lang = browserLang && availableLangs.includes(browserLang) ? browserLang :
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // Child routes (edit, events) read the planning :id of their parent
+    provideRouter(routes, withRouterConfig({ paramsInheritanceStrategy: 'always' })),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideTransloco({
       config: {

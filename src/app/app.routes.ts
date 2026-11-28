@@ -52,6 +52,20 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'plannings/:id',
+        loadComponent: () =>
+          import('./features/plannings/planning-grid/planning-grid').then((m) => m.PlanningGrid),
+        resolve: { planning: planningResolver },
+        children: [
+          {
+            path: 'edit',
+            component: RoutedDialog,
+            resolve: { planning: planningResolver },
+            data: { dialog: planningForm, config: planningFormConfig, mode: 'edit' },
+          },
+        ],
+      },
     ],
   },
   { path: '**', redirectTo: '' },

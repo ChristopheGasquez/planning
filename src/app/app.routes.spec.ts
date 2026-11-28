@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
@@ -9,6 +9,10 @@ import { AuthService } from './core/services/auth.service';
 import { PlanningApiService } from './core/services/planning-api.service';
 
 describe('routes', () => {
+  const get = vi.fn();
+
+  afterEach(() => vi.resetAllMocks());
+
   async function navigate(url: string, signedIn: boolean) {
     TestBed.configureTestingModule({
       imports: [
@@ -18,7 +22,7 @@ describe('routes', () => {
         }),
       ],
       providers: [
-        provideRouter(routes),
+        provideRouter(routes, withRouterConfig({ paramsInheritanceStrategy: 'always' })),
         {
           provide: AuthService,
           useValue: {
@@ -32,7 +36,7 @@ describe('routes', () => {
           provide: PlanningApiService,
           useValue: {
             list: () => of([]),
-            get: () =>
+            get: get.mockReturnValue(
               of({
                 id: 'p1',
                 name: 'Planning',
@@ -43,6 +47,7 @@ describe('routes', () => {
                 categories: [],
                 events: [],
               }),
+            ),
           },
         },
       ],
@@ -70,6 +75,23 @@ describe('routes', () => {
       ).toBeTruthy();
     },
   );
+
+  it('shows the planning grid', async () => {
+    const { harness, url } = await navigate('/plannings/p1', true);
+    expect(url).toBe('/plannings/p1');
+    expect(harness.routeNativeElement?.querySelector('app-planning-grid')).toBeTruthy();
+    expect(get).toHaveBeenCalledWith('p1');
+  });
+
+  it('opens the planning form over the grid, for the planning of the URL', async () => {
+    const { harness, url } = await navigate('/plannings/p1/edit', true);
+    expect(url).toBe('/plannings/p1/edit');
+    expect(
+      harness.routeNativeElement?.querySelector('app-planning-grid app-routed-dialog'),
+    ).toBeTruthy();
+    // The child route reads the :id of its parent
+    expect(get.mock.calls).toEqual([['p1'], ['p1']]);
+  });
 
   it('sends a signed-out user to the welcome page', async () => {
     const { harness, url } = await navigate('/', false);
