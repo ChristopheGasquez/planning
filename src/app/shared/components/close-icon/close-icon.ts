@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 // Cross of the close buttons; the button carries the accessible name
 @Component({
@@ -6,8 +6,8 @@ import { Component } from '@angular/core';
   template: `
     <svg
       aria-hidden="true"
-      width="20"
-      height="20"
+      [attr.width]="size()"
+      [attr.height]="size()"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -18,4 +18,7 @@ import { Component } from '@angular/core';
   `,
   host: { class: 'close-icon' },
 })
-export class CloseIcon {}
+export class CloseIcon {
+  /** 20 px in icon-only buttons, 14 px in small ones (tags). */
+  readonly size = input(20);
+}

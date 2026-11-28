@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  ParamMap,
+  provideRouter,
+  Router,
+} from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -53,9 +59,11 @@ describe('PlanningGrid', () => {
   const get = vi.fn();
   const updateEvent = vi.fn();
   let data: BehaviorSubject<{ planning: Planning }>;
+  let params: BehaviorSubject<ParamMap>;
 
-  async function render(value = planning) {
+  async function render(value = planning, matrix: Record<string, string> = {}) {
     data = new BehaviorSubject({ planning: value });
+    params = new BehaviorSubject(convertToParamMap({ id: value.id, ...matrix }));
     await TestBed.configureTestingModule({
       imports: [
         PlanningGrid,
@@ -69,6 +77,10 @@ describe('PlanningGrid', () => {
                 undefined: 'Non définie',
                 actions: 'Actions du planning {{ name }}',
                 newEvent: 'Nouvel événement',
+                filter: 'Filtrer',
+                filterTitle: 'Afficher les catégories',
+                activeFilters: 'Filtres actifs :',
+                removeFilter: 'Retirer le filtre {{ name }}',
               },
             },
           },
@@ -78,7 +90,7 @@ describe('PlanningGrid', () => {
       ],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { data } },
+        { provide: ActivatedRoute, useValue: { data, paramMap: params } },
         { provide: PlanningApiService, useValue: { get, updateEvent } },
       ],
     }).compileComponents();
@@ -232,7 +244,7 @@ describe('PlanningGrid', () => {
 
   it('offers the planning actions in a menu', async () => {
     const { fixture, element, text } = await render();
-    const trigger = element.querySelector<HTMLButtonElement>('.btn-menu')!;
+    const trigger = element.querySelector<HTMLButtonElement>('.btn-menu[aria-haspopup]')!;
     expect(trigger.getAttribute('aria-label')).toBe('Actions du planning Planning Lucas');
 
     trigger.click();
@@ -365,6 +377,118 @@ describe('PlanningGrid', () => {
       await new Promise((resolve) => setTimeout(resolve));
       click();
       expect(navigate).toHaveBeenCalled();
+    });
+  });
+
+  describe('filters', () => {
+    const titles = (element: HTMLElement, text: (node: Element | null) => string | undefined) =>
+      [...element.querySelectorAll('.grid__title')].map(text);
+    const tags = (element: HTMLElement, text: (node: Element | null) => string | undefined) =>
+      [...element.querySelectorAll('.tag')].map(text);
+
+    it('shows everything, without tags, when none is active', async () => {
+      const { element, text } = await render();
+
+      expect(titles(element, text)).toEqual(['École', 'Judo', 'Piscine']);
+      expect(element.querySelector('.planning-grid__filters')).toBeNull();
+    });
+
+    it('shows only the categories of the URL, unknown keys left out', async () => {
+      const { element, text } = await render(planning, { categories: 'c1,gone' });
+
+      expect(titles(element, text)).toEqual(['École']);
+      expect(tags(element, text)).toEqual(['École']);
+    });
+
+    it('treats an unknown category as "Non définie", and gives the room back', async () => {
+      const { element, text, block } = await render(planning, { categories: 'none' });
+
+      expect(titles(element, text)).toEqual(['Judo', 'Piscine']);
+      expect(tags(element, text)).toEqual(['Non définie']);
+      // Judo no longer shares Friday with École
+      expect(block('Judo').style.getPropertyValue('--columns')).toBe('1');
+    });
+
+    it('follows the URL', async () => {
+      const { fixture, element, text } = await render();
+
+      params.next(convertToParamMap({ id: 'p1', categories: 'c1,none' }));
+      await fixture.whenStable();
+
+      expect(tags(element, text)).toEqual(['École', 'Non définie']);
+    });
+
+    describe('panel', () => {
+      async function open(matrix: Record<string, string> = {}) {
+        const rendered = await render(planning, matrix);
+        const button = rendered.element.querySelector<HTMLButtonElement>(
+          '[aria-controls="grid-filters"]',
+        )!;
+        button.click();
+        await rendered.fixture.whenStable();
+        const panel = document.querySelector<HTMLElement>('#grid-filters')!;
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        const box = (name: string) =>
+          [...panel.querySelectorAll('label')]
+            .find((label) => rendered.text(label) === name)!
+            .querySelector('input')!;
+        return { ...rendered, button, panel, navigate, box };
+      }
+
+      it('lists the categories, then "Non définie", the active ones checked', async () => {
+        const { button, panel, text, box } = await open({ categories: 'none' });
+
+        expect(button.getAttribute('aria-expanded')).toBe('true');
+        expect(text(panel.querySelector('#grid-filters-title'))).toBe('Afficher les catégories');
+        expect([...panel.querySelectorAll('label')].map(text)).toEqual(['École', 'Non définie']);
+        expect([box('École').checked, box('Non définie').checked]).toEqual([false, true]);
+      });
+
+      it('puts the checked categories in the URL, in the list order, without history entry', async () => {
+        const { navigate, box } = await open({ categories: 'none' });
+
+        box('École').click();
+
+        expect(navigate).toHaveBeenCalledWith(['.', { categories: 'c1,none' }], {
+          relativeTo: TestBed.inject(ActivatedRoute),
+          replaceUrl: true,
+        });
+      });
+
+      it('clears the URL when the last one is unchecked', async () => {
+        const { navigate, box } = await open({ categories: 'none' });
+
+        box('Non définie').click();
+
+        expect(navigate).toHaveBeenCalledWith(['.', {}], expect.anything());
+      });
+
+      it('closes on Escape, the focus back on its button', async () => {
+        const { fixture, button, panel } = await open();
+
+        panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await fixture.whenStable();
+
+        expect(document.querySelector('#grid-filters')).toBeNull();
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(button);
+      });
+    });
+
+    it('removes a filter with the cross of its tag, the focus back on the filter button', async () => {
+      const { fixture, element } = await render(planning, { categories: 'c1,none' });
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const remove = element.querySelector<HTMLButtonElement>(
+        '[aria-label="Retirer le filtre Non définie"]',
+      )!;
+
+      remove.click();
+      // The URL change removes the tag
+      params.next(convertToParamMap({ id: 'p1', categories: 'c1' }));
+      await fixture.whenStable();
+
+      expect(navigate).toHaveBeenCalledWith(['.', { categories: 'c1' }], expect.anything());
+      expect(document.activeElement).toBe(element.querySelector('[aria-controls="grid-filters"]'));
     });
   });
 });

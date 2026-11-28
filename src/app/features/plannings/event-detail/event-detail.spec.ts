@@ -154,12 +154,8 @@ describe('EventDetail', () => {
 
     const items = await openMenu();
 
+    // Their hrefs, relative to the real route tree, are checked in the routes spec
     expect(items.map(text)).toEqual(['Modifier', 'Dupliquer', 'Supprimer…']);
-    expect(items.map((item) => item.getAttribute('href'))).toEqual([
-      '/plannings/p1/events/e1/edit',
-      '/plannings/p1/events/new?from=e1',
-      null,
-    ]);
   });
 
   it('deletes the event once confirmed, then closes', async () => {

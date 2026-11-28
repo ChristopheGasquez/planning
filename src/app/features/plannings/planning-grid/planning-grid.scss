@@ -35,6 +35,30 @@
   gap: var(--pla-spacing--lg);
 }
 
+.planning-grid__tools {
+  display: flex;
+  gap: var(--pla-spacing--sm);
+}
+
+// Active filters, above the grid (spec 8)
+.planning-grid__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pla-spacing--sm);
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pla-spacing--xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
 .planning-grid__heading {
   display: flex;
   flex-direction: column;
