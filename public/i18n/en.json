@@ -151,5 +151,10 @@
     "eventShortened": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), cut to {{ newStart }} – {{ newEnd }}",
     "deleteCategory": "Delete the category {{ name }}?",
     "confirm": "Confirm"
+  },
+  "grid": {
+    "back": "My plannings",
+    "edit": "Edit the planning",
+    "undefined": "Undefined"
   }
 }

@@ -1,7 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
 
@@ -45,6 +45,7 @@ const planning: Planning = {
 describe('PlanningForm', () => {
   const api = { create: vi.fn(), update: vi.fn() };
   const dialogRef = { close: vi.fn() };
+  const router = { navigate: vi.fn() };
 
   async function render(mode: string, id?: string, events?: string) {
     await TestBed.configureTestingModule({
@@ -69,6 +70,7 @@ describe('PlanningForm', () => {
       providers: [
         { provide: PlanningApiService, useValue: api },
         { provide: DialogRef, useValue: dialogRef },
+        { provide: Router, useValue: router },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -155,7 +157,9 @@ describe('PlanningForm', () => {
         ],
       });
       expect(toast.toasts()).toMatchObject([{ key: 'planningForm.saved.create' }]);
-      expect(dialogRef.close).toHaveBeenCalled();
+      // Opens the new planning: leaving the list closes the dialog
+      expect(router.navigate).toHaveBeenCalledWith(['/plannings', 'p2']);
+      expect(dialogRef.close).not.toHaveBeenCalled();
     });
   });
 
@@ -244,6 +248,9 @@ describe('PlanningForm', () => {
         },
       ]);
       expect(toast.toasts()).toMatchObject([{ key: 'planningForm.saved.duplicate' }]);
+      // The copy shows in the list
+      expect(dialogRef.close).toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
     });
   });
 

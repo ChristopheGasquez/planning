@@ -87,8 +87,12 @@
 }
 
 .private-layout__content {
+  // Lets a page fill the main height (the grid)
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: 100%;
+  min-height: 100%;
   max-width: var(--pla-container-width--xl);
   margin: 0 auto;
   padding: var(--pla-spacing--xl) var(--pla-spacing--xxxl);

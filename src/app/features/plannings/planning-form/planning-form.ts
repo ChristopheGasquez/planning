@@ -11,7 +11,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { filter, finalize, map, switchMap, take } from 'rxjs/operators';
@@ -69,6 +69,7 @@ export class PlanningForm {
   readonly #transloco = inject(TranslocoService);
   readonly #dialogRef = inject(DialogRef);
   readonly #dialog = inject(Dialog);
+  readonly #router = inject(Router);
   readonly #injector = inject(Injector);
   private readonly addCategoryButton =
     viewChild<ElementRef<HTMLButtonElement>>('addCategoryButton');
@@ -168,9 +169,14 @@ export class PlanningForm {
         }),
       )
       .subscribe({
-        next: () => {
+        next: (saved) => {
           this.#toast.show(`planningForm.saved.${this.mode}`);
-          this.#dialogRef.close();
+          if (this.mode === 'create') {
+            // Leaving the list route closes the dialog
+            this.#router.navigate(['/plannings', saved.id]);
+          } else {
+            this.#dialogRef.close();
+          }
         },
         error: (error: unknown) => {
           if (!applyValidationErrors(this.form, error)) {
@@ -203,7 +209,7 @@ export class PlanningForm {
       .closed.pipe(map((confirmed) => confirmed === true));
   }
 
-  #request(draft: PlanningDraft): Observable<unknown> {
+  #request(draft: PlanningDraft): Observable<Planning> {
     if (this.mode === 'edit') {
       return this.#api.update(this.#id!, draft);
     }

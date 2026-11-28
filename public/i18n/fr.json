@@ -151,5 +151,10 @@
     "eventShortened": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), raccourci à {{ newStart }} – {{ newEnd }}",
     "deleteCategory": "Supprimer la catégorie {{ name }} ?",
     "confirm": "Valider"
+  },
+  "grid": {
+    "back": "Mes plannings",
+    "edit": "Modifier le planning",
+    "undefined": "Non défini"
   }
 }

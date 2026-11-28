@@ -1,0 +1,179 @@
+// Fills the main height: the whole range fits the window
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  // Less room above than the list: the back link already sits over the title
+  margin-top: calc(-1 * var(--pla-spacing--md));
+}
+
+.planning-grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pla-spacing--lg);
+}
+
+.planning-grid__back {
+  align-self: flex-start;
+  margin-bottom: var(--pla-spacing--xxs);
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+  letter-spacing: var(--pla-letter-spacing--label);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.planning-grid__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pla-spacing--lg);
+}
+
+.planning-grid__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--xs);
+}
+
+.planning-grid__frame {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  background-color: var(--pla-color-surface);
+}
+
+.grid {
+  --grid-gutter: 64px;
+  --grid-hour-min: 40px;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  // Until the tablet and mobile views (lot 12)
+  min-width: calc(var(--grid-gutter) + var(--days) * 120px);
+}
+
+.grid__head,
+.grid__body {
+  display: grid;
+  grid-template-columns: var(--grid-gutter) repeat(var(--days), minmax(0, 1fr));
+}
+
+.grid__head {
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line);
+}
+
+.grid__day {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pla-spacing--xs);
+  padding: var(--pla-spacing--md) var(--pla-spacing--md) var(--pla-spacing--sm);
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+  font-weight: var(--pla-font-weight--semibold);
+  letter-spacing: var(--pla-letter-spacing--label);
+  text-transform: uppercase;
+
+  &::after {
+    content: '';
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+  }
+}
+
+// Separators on the right: the last day has the frame border
+.grid__day:not(:last-child),
+.grid__column:not(:last-child) {
+  border-right: var(--pla-border-width) solid var(--pla-color-line-soft);
+}
+
+.grid__day--today {
+  color: var(--pla-color-accent);
+
+  &::after {
+    background-color: var(--pla-color-accent);
+  }
+}
+
+.grid__body {
+  flex: 1;
+  min-height: calc(var(--hours) * var(--grid-hour-min));
+  // Room for the first and last hour labels
+  margin-block: var(--pla-spacing--md);
+}
+
+// Labels, lines and day columns share the single row
+.grid__hours,
+.grid__lines,
+.grid__column {
+  position: relative;
+  grid-row: 1;
+}
+
+.grid__hours {
+  grid-column: 1;
+
+  span {
+    position: absolute;
+    right: var(--pla-spacing--md);
+    color: var(--pla-color-muted);
+    font-size: var(--pla-font-size--xs);
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-50%);
+  }
+}
+
+.grid__lines {
+  grid-column: 2 / -1;
+
+  span {
+    position: absolute;
+    inset-inline: 0;
+    border-top: var(--pla-border-width) solid var(--pla-color-line-soft);
+  }
+}
+
+.grid__column {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid__event {
+  position: absolute;
+  left: calc(4px + var(--column) * (100% - 8px) / var(--columns));
+  box-sizing: border-box;
+  width: calc((100% - 8px) / var(--columns) - 2px);
+  // Wrapping column: a line that does not fit goes to a clipped second column
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: var(--pla-spacing--xxs);
+  padding: var(--pla-spacing--xs) var(--pla-spacing--sm);
+  overflow: hidden;
+  border: var(--pla-border-width) solid;
+  border-radius: var(--pla-radius--md);
+  font-size: var(--pla-font-size--sm);
+  line-height: 1.35;
+
+  > span {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.grid__title {
+  font-family: var(--pla-font-display);
+  font-size: var(--pla-font-size--lg);
+  font-weight: var(--pla-font-weight--semibold);
+}
