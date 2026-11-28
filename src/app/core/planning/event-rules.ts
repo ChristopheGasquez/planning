@@ -1,4 +1,4 @@
-import { TimeRange } from '../models/planning.model';
+import { PlanningEvent, TimeRange } from '../models/planning.model';
 import { SNAP_MINUTES, snapDown } from './time';
 
 const DEFAULT_DURATION = 60;
@@ -11,19 +11,40 @@ export function slotAt(minute: number, range: TimeRange): TimeRange {
 
 /**
  * Times after a drag of `steps` 15-minute steps (spec 6.3): exact minutes are kept; the event stops at
- * the range start, and at the range end its duration is cut for good.
+ * the range start; at the range end its duration is cut for good, down to 15 minutes at most.
  */
 export function moveBy(event: TimeRange, steps: number, range: TimeRange): TimeRange {
+  const duration = event.endMinute - event.startMinute;
   let startMinute = event.startMinute + steps * SNAP_MINUTES;
   while (startMinute < range.startMinute) {
     startMinute += SNAP_MINUTES;
   }
-  // Keep at least a minute inside the range
-  while (startMinute >= range.endMinute) {
+  // Cut at the range end, never under 15 minutes (or its own duration when shorter)
+  while (startMinute > range.endMinute - Math.min(duration, SNAP_MINUTES)) {
     startMinute -= SNAP_MINUTES;
   }
-  const duration = event.endMinute - event.startMinute;
   return { startMinute, endMinute: Math.min(startMinute + duration, range.endMinute) };
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export type EventPlace = Pick<PlanningEvent, 'day' | 'startMinute' | 'endMinute'>;
+
+/** Where a block dragged by `offset` px lands (spec 6.3): nearest day column, 15-minute steps. */
+export function dragTo(
+  event: EventPlace,
+  days: number[],
+  range: TimeRange,
+  offset: Point,
+  grid: { columnWidth: number; minuteHeight: number },
+): EventPlace {
+  const from = days.indexOf(event.day);
+  const to = Math.min(Math.max(from + Math.round(offset.x / grid.columnWidth), 0), days.length - 1);
+  const steps = Math.round(offset.y / (grid.minuteHeight * SNAP_MINUTES));
+  return { day: days[to], ...moveBy(event, steps, range) };
 }
 
 export type EventError = 'titleRequired' | 'endNotAfterStart' | 'outOfRange' | 'outsideDays';
