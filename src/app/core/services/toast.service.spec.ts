@@ -28,8 +28,17 @@ describe('ToastService', () => {
     expect(service.toasts().map((toast) => toast.key)).toEqual(['second']);
   });
 
-  it('hides a message after 5 seconds', () => {
+  it('hides a message after 3 seconds', () => {
     service.show('api.planning.deleted');
+
+    vi.advanceTimersByTime(2999);
+    expect(service.toasts()).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(service.toasts()).toEqual([]);
+  });
+
+  it('keeps an error for 5 seconds', () => {
+    service.error(new HttpErrorResponse({ status: 500 }));
 
     vi.advanceTimersByTime(4999);
     expect(service.toasts()).toHaveLength(1);
