@@ -51,6 +51,7 @@ const planning: Planning = {
 
 describe('PlanningGrid', () => {
   const get = vi.fn();
+  const updateEvent = vi.fn();
   let data: BehaviorSubject<{ planning: Planning }>;
 
   async function render(value = planning) {
@@ -78,7 +79,7 @@ describe('PlanningGrid', () => {
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { data } },
-        { provide: PlanningApiService, useValue: { get } },
+        { provide: PlanningApiService, useValue: { get, updateEvent } },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(PlanningGrid);
@@ -272,6 +273,98 @@ describe('PlanningGrid', () => {
       click(block('Piscine'), 10, block('Piscine').closest('.grid__column')!);
 
       expect(navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('drag and drop', () => {
+    // jsdom has no layout: 100 px wide days, 600 px for 8 h – 18 h (1 px per minute)
+    async function drag(title: string, x: number, y: number) {
+      const rendered = await render();
+      const { fixture, block } = rendered;
+      const item = block(title);
+      const column = item.closest<HTMLElement>('.grid__column')!;
+      vi.spyOn(column, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
+      Object.defineProperty(column, 'clientHeight', { value: 600, configurable: true });
+      const event = fixture.componentInstance['planning']().events.find((e) => e.title === title)!;
+      const ref = { data: { data: event }, getRootElement: () => item };
+      const rect = { left: 300, top: 200 } as DOMRect;
+      // The pointer picked the block 10 px inside it
+      const position = fixture.componentInstance['snap'](
+        { x: 310 + x, y: 210 + y },
+        ref as never,
+        rect,
+        { x: 10, y: 10 },
+      );
+      await fixture.whenStable();
+      const reset = vi.fn();
+      const drop = async () => {
+        fixture.componentInstance['drop']({ source: { data: event, reset } } as never);
+        await fixture.whenStable();
+      };
+      return { ...rendered, position, drop, reset };
+    }
+
+    it('snaps the block to the days and steps, with its new times', async () => {
+      const { position, block, text } = await drag('Judo', 140, 20);
+
+      // One day right, one 15-minute step down
+      expect(position).toEqual({ x: 400, y: 215 });
+      expect(text(block('Judo').querySelector('.grid__times'))).toBe('16 h – 17 h 15');
+    });
+
+    it('moves the event on drop and saves its day and times', async () => {
+      updateEvent.mockReturnValue(of({}));
+      const { drop, reset, block, text } = await drag('Judo', 140, 20);
+
+      await drop();
+
+      expect(reset).toHaveBeenCalled();
+      expect(updateEvent).toHaveBeenCalledWith('p1', 'Judo', {
+        day: 6,
+        startMinute: h(16),
+        endMinute: h(17, 15),
+      });
+      expect(block('Judo').closest('.grid__column')?.getAttribute('aria-label')).toBe('Samedi');
+      expect(text(block('Judo').querySelector('.grid__times'))).toBe('16 h – 17 h 15');
+    });
+
+    it('saves nothing when dropped in place', async () => {
+      const { drop } = await drag('Judo', 30, 5);
+
+      await drop();
+
+      expect(updateEvent).not.toHaveBeenCalled();
+    });
+
+    it('puts the event back with a toast when the save fails', async () => {
+      updateEvent.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      get.mockReturnValue(of(planning));
+      const { drop, block } = await drag('Judo', 140, 20);
+
+      await drop();
+
+      expect(get).toHaveBeenCalledWith('p1');
+      expect(TestBed.inject(ToastService).toasts()).toHaveLength(1);
+      expect(block('Judo').closest('.grid__column')?.getAttribute('aria-label')).toBe('Vendredi');
+    });
+
+    it('does not open the detail on the click that ends a drag', async () => {
+      const { drop, block } = await drag('Judo', 30, 5);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      const click = () => {
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+        block('Judo').querySelector('a')!.dispatchEvent(event);
+        return event;
+      };
+
+      await drop();
+      expect(click().defaultPrevented).toBe(true);
+      expect(navigate).not.toHaveBeenCalled();
+
+      // A later click opens it
+      await new Promise((resolve) => setTimeout(resolve));
+      click();
+      expect(navigate).toHaveBeenCalled();
     });
   });
 });
