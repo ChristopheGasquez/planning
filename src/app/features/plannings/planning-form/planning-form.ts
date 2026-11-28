@@ -1,5 +1,5 @@
 import { CdkMenu, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
-import { DialogRef } from '@angular/cdk/dialog';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
   afterNextRender,
   Component,
@@ -13,7 +13,8 @@ import {
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { finalize, take } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { filter, finalize, map, switchMap, take } from 'rxjs/operators';
 
 import { PLANNING_LIMITS } from '../../../core/models/planning.constants';
 import {
@@ -23,13 +24,19 @@ import {
   PlanningDraft,
 } from '../../../core/models/planning.model';
 import { dayCountBetween, lastDay } from '../../../core/planning/days';
-import { copyRequest, createRequest } from '../../../core/planning/structure-impacts';
+import {
+  copyRequest,
+  createRequest,
+  hasImpacts,
+  structureImpacts,
+} from '../../../core/planning/structure-impacts';
 import { fromTimeInput, toTimeInput } from '../../../core/planning/time';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange } from '../../../core/utils/form';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
+import { SaveAlert, SaveAlertData } from '../save-alert/save-alert';
 
 type Mode = 'create' | 'edit' | 'duplicate';
 
@@ -61,6 +68,7 @@ export class PlanningForm {
   readonly #toast = inject(ToastService);
   readonly #transloco = inject(TranslocoService);
   readonly #dialogRef = inject(DialogRef);
+  readonly #dialog = inject(Dialog);
   readonly #injector = inject(Injector);
   private readonly addCategoryButton =
     viewChild<ElementRef<HTMLButtonElement>>('addCategoryButton');
@@ -151,26 +159,59 @@ export class PlanningForm {
       return;
     }
     const draft = this.#draft();
-    const request =
-      this.mode === 'edit'
-        ? this.#api.update(this.#id!, draft)
-        : this.#api.create(
-            this.mode === 'duplicate'
-              ? copyRequest(this.#source!, draft, this.#withEvents)
-              : createRequest(draft),
-          );
-    this.saving.set(true);
-    request.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: () => {
-        this.#toast.show(`planningForm.saved.${this.mode}`);
-        this.#dialogRef.close();
-      },
-      error: (error: unknown) => {
-        if (!applyValidationErrors(this.form, error)) {
-          this.#toast.error(error);
-        }
-      },
-    });
+    this.#confirmImpacts(draft)
+      .pipe(
+        filter(Boolean),
+        switchMap(() => {
+          this.saving.set(true);
+          return this.#request(draft).pipe(finalize(() => this.saving.set(false)));
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.#toast.show(`planningForm.saved.${this.mode}`);
+          this.#dialogRef.close();
+        },
+        error: (error: unknown) => {
+          if (!applyValidationErrors(this.form, error)) {
+            this.#toast.error(error);
+          }
+        },
+      });
+  }
+
+  /** Save alert (spec 2.6): only when the save removes or cuts something. */
+  #confirmImpacts(draft: PlanningDraft): Observable<boolean> {
+    const source = this.#source;
+    if (!source || (this.mode === 'duplicate' && !this.#withEvents)) {
+      return of(true);
+    }
+    const impacts = structureImpacts(source, draft);
+    // A copy leaves the original categories untouched: nothing to confirm about them
+    if (this.mode === 'duplicate') {
+      impacts.removedCategories = [];
+    }
+    if (!hasImpacts(impacts)) {
+      return of(true);
+    }
+    return this.#dialog
+      .open<boolean>(SaveAlert, {
+        data: { impacts, draft } satisfies SaveAlertData,
+        role: 'alertdialog',
+        ariaLabelledBy: 'save-alert-title',
+      })
+      .closed.pipe(map((confirmed) => confirmed === true));
+  }
+
+  #request(draft: PlanningDraft): Observable<unknown> {
+    if (this.mode === 'edit') {
+      return this.#api.update(this.#id!, draft);
+    }
+    return this.#api.create(
+      this.mode === 'duplicate'
+        ? copyRequest(this.#source!, draft, this.#withEvents)
+        : createRequest(draft),
+    );
   }
 
   #fill(planning: Planning): void {

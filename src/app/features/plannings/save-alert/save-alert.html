@@ -1,0 +1,105 @@
+<h2
+  id="save-alert-title"
+  class="dialog__title dialog__head--separated">
+  {{ 'saveAlert.title' | transloco }}
+</h2>
+
+<div class="dialog__body">
+  @if (data.impacts.removedByDays.length) {
+    <section class="save-alert__section">
+      <h3>{{ 'saveAlert.removedDays' | transloco: { days: removedDays } }}</h3>
+      <ul>
+        @for (event of data.impacts.removedByDays; track event.id) {
+          <li>
+            {{
+              'saveAlert.eventRemoved'
+                | transloco
+                  : {
+                      title: event.title,
+                      day: 'days.' + event.day | transloco,
+                      start: event.startMinute | time,
+                      end: event.endMinute | time,
+                    }
+            }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (data.impacts.shortened.length || data.impacts.removedByRange.length) {
+    <section class="save-alert__section">
+      <h3>
+        {{
+          'saveAlert.reducedRange'
+            | transloco: { start: data.draft.startMinute | time, end: data.draft.endMinute | time }
+        }}
+      </h3>
+      <ul>
+        @for (cut of data.impacts.shortened; track cut.event.id) {
+          <li>
+            {{
+              'saveAlert.eventShortened'
+                | transloco
+                  : {
+                      title: cut.event.title,
+                      day: 'days.' + cut.event.day | transloco,
+                      start: cut.event.startMinute | time,
+                      end: cut.event.endMinute | time,
+                      newStart: cut.startMinute | time,
+                      newEnd: cut.endMinute | time,
+                    }
+            }}
+          </li>
+        }
+        @for (event of data.impacts.removedByRange; track event.id) {
+          <li>
+            {{
+              'saveAlert.eventRemoved'
+                | transloco
+                  : {
+                      title: event.title,
+                      day: 'days.' + event.day | transloco,
+                      start: event.startMinute | time,
+                      end: event.endMinute | time,
+                    }
+            }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (data.impacts.removedCategories.length) {
+    <section class="save-alert__section">
+      <h3>
+        {{
+          (data.impacts.removedCategories.length > 1
+            ? 'saveAlert.removedCategories'
+            : 'saveAlert.removedCategory'
+          ) | transloco
+        }}
+      </h3>
+      <ul>
+        @for (category of data.impacts.removedCategories; track category.id) {
+          <li>{{ 'saveAlert.deleteCategory' | transloco: { name: category.name } }}</li>
+        }
+      </ul>
+    </section>
+  }
+</div>
+
+<div class="dialog__actions dialog__actions--separated">
+  <button
+    type="button"
+    class="btn"
+    (click)="dialogRef.close(false)">
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button
+    type="button"
+    class="btn btn--primary"
+    (click)="dialogRef.close(true)">
+    {{ 'saveAlert.confirm' | transloco }}
+  </button>
+</div>

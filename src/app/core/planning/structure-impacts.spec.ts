@@ -1,5 +1,5 @@
 import { Planning, PlanningDraft, PlanningEvent } from '../models/planning.model';
-import { copyRequest, createRequest, structureImpacts } from './structure-impacts';
+import { copyRequest, createRequest, hasImpacts, structureImpacts } from './structure-impacts';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
@@ -122,6 +122,27 @@ describe('structureImpacts', () => {
       'cat-sport',
       'cat-music',
     ]);
+  });
+});
+
+describe('hasImpacts', () => {
+  it('needs no alert when nothing is removed or cut', () => {
+    expect(hasImpacts(structureImpacts(planning, unchanged))).toBe(false);
+  });
+
+  it.each([
+    { change: 'a removed day', draft: { ...unchanged, dayCount: 4 } },
+    { change: 'a reduced range', draft: { ...unchanged, endMinute: h(17) } },
+    { change: 'a later start', draft: { ...unchanged, startMinute: h(9) } },
+    { change: 'a removed category', draft: { ...unchanged, categories: [] } },
+  ])('needs the alert for $change', ({ draft }) => {
+    expect(hasImpacts(structureImpacts(planning, draft))).toBe(true);
+  });
+
+  it('needs no alert for a removed day without events', () => {
+    expect(
+      hasImpacts(structureImpacts({ ...planning, events: [] }, { ...unchanged, dayCount: 4 })),
+    ).toBe(false);
   });
 });
 

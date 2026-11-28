@@ -140,5 +140,16 @@
       "edit": "Planning saved.",
       "duplicate": "Copy created."
     }
+  },
+  "saveAlert": {
+    "title": "Confirm the changes",
+    "removedDays": "Removed days: {{ days }}",
+    "reducedRange": "Reduced time range: {{ start }} – {{ end }}",
+    "removedCategory": "Deleted category",
+    "removedCategories": "Deleted categories",
+    "eventRemoved": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), deleted",
+    "eventShortened": "{{ title }} ({{ day }}, {{ start }} – {{ end }}), cut to {{ newStart }} – {{ newEnd }}",
+    "deleteCategory": "Delete the category {{ name }}?",
+    "confirm": "Confirm"
   }
 }
