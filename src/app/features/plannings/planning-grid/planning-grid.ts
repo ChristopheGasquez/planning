@@ -8,11 +8,12 @@ import { lastDay, planningDays } from '../../../core/planning/days';
 import { layoutDay } from '../../../core/planning/overlap';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { BackIcon } from '../../../shared/components/back-icon/back-icon';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 
 @Component({
   selector: 'app-planning-grid',
-  imports: [RouterLink, RouterOutlet, TranslocoPipe, TimePipe],
+  imports: [RouterLink, RouterOutlet, TranslocoPipe, TimePipe, BackIcon],
   templateUrl: './planning-grid.html',
   styleUrl: './planning-grid.scss',
 })

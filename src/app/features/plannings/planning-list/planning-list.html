@@ -5,7 +5,8 @@
       <a
         class="btn btn--primary"
         routerLink="/new">
-        + {{ 'plannings.new' | transloco }}
+        <app-plus-icon />
+        {{ 'plannings.new' | transloco }}
       </a>
     }
   </div>
@@ -42,7 +43,7 @@
               [cdkMenuTriggerFor]="actions"
               [cdkMenuTriggerData]="{ $implicit: planning }"
               [attr.aria-label]="'plannings.actions' | transloco: { name: planning.name }">
-              ⋯
+              <app-more-icon />
             </button>
           </li>
         }

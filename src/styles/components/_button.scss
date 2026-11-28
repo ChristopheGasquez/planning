@@ -34,6 +34,8 @@
   border-style: dashed;
 }
 
-.close-icon {
+// Icons sit on the text line of their button or link
+.close-icon,
+.btn-icon {
   display: inline-flex;
 }

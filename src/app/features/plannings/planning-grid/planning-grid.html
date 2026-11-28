@@ -4,7 +4,8 @@
       <a
         class="planning-grid__back"
         routerLink="/">
-        ← {{ 'grid.back' | transloco }}
+        <app-back-icon />
+        {{ 'grid.back' | transloco }}
       </a>
       <h1>{{ planning().name }}</h1>
       <!-- The grid shows it already; the hour labels are hidden from screen readers -->
