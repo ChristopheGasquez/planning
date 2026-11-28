@@ -39,3 +39,19 @@
 .btn-icon {
   display: inline-flex;
 }
+
+// Square button opening an action menu
+.btn-menu {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pla-tap-size);
+  height: var(--pla-tap-size);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+  font: inherit;
+  cursor: pointer;
+}

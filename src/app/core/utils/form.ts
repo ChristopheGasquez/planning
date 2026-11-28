@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+import { TimeRange } from '../models/planning.model';
 import { fromTimeInput } from '../planning/time';
 import { Translatable } from './api-error';
 
@@ -15,6 +16,20 @@ export const timeRange: ValidatorFn = (group): ValidationErrors | null => {
   }
   return fromTimeInput(endTime, true) > fromTimeInput(startTime) ? null : { timeRange: true };
 };
+
+/** Group validator: the event stays within the planning range (spec 5.3). */
+export function withinRange(range: TimeRange): ValidatorFn {
+  return (group) => {
+    const { startTime, endTime } = group.value as { startTime: string; endTime: string };
+    if (!startTime || !endTime) {
+      return null;
+    }
+    return fromTimeInput(startTime) >= range.startMinute &&
+      fromTimeInput(endTime, true) <= range.endMinute
+      ? null
+      : { outOfRange: true };
+  };
+}
 
 /** Message of the first error of a touched control. */
 export function controlError(control: AbstractControl): Translatable | null {

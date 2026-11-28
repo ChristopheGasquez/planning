@@ -1,26 +1,41 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Planning } from '../../../core/models/planning.model';
 import { lastDay, planningDays } from '../../../core/planning/days';
+import { slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { BackIcon } from '../../../shared/components/back-icon/back-icon';
+import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 
 @Component({
   selector: 'app-planning-grid',
-  imports: [RouterLink, RouterOutlet, TranslocoPipe, TimePipe, BackIcon],
+  imports: [
+    RouterLink,
+    RouterOutlet,
+    TranslocoPipe,
+    TimePipe,
+    CdkMenuTrigger,
+    CdkMenu,
+    CdkMenuItem,
+    BackIcon,
+    MoreIcon,
+  ],
   templateUrl: './planning-grid.html',
   styleUrl: './planning-grid.scss',
 })
 export class PlanningGrid {
   readonly #api = inject(PlanningApiService);
   readonly #toast = inject(ToastService);
-  readonly #data = toSignal(inject(ActivatedRoute).data, { requireSync: true });
+  readonly #router = inject(Router);
+  readonly #route = inject(ActivatedRoute);
+  readonly #data = toSignal(this.#route.data, { requireSync: true });
   // Loaded by the route resolver, reloaded when a dialog closes
   protected readonly planning = linkedSignal(() => this.#data()['planning'] as Planning);
   readonly #today = new Date().getDay() || 7; // ISO day
@@ -57,6 +72,20 @@ export class PlanningGrid {
   protected offset(minute: number): number {
     const { startMinute, endMinute } = this.planning();
     return ((minute - startMinute) / (endMinute - startMinute)) * 100;
+  }
+
+  /** Click on an empty part of a day (spec 6.1); a click on a block is not one. */
+  protected createAt(event: MouseEvent, day: number): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    const column = event.currentTarget as HTMLElement;
+    const { startMinute, endMinute } = this.planning();
+    const minute = startMinute + (event.offsetY / column.clientHeight) * (endMinute - startMinute);
+    this.#router.navigate(['events', 'new'], {
+      relativeTo: this.#route,
+      queryParams: { day, start: slotAt(minute, this.planning()).startMinute },
+    });
   }
 
   protected refresh(): void {

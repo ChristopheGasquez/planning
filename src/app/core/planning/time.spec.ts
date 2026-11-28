@@ -1,4 +1,4 @@
-import { formatTime, fromTimeInput, snapDown, toTimeInput } from './time';
+import { formatDuration, formatTime, fromTimeInput, snapDown, toTimeInput } from './time';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
@@ -46,5 +46,18 @@ describe('toTimeInput', () => {
     { minute: h(24), value: '00:00' },
   ])('writes $minute minutes as $value', ({ minute, value }) => {
     expect(toTimeInput(minute)).toBe(value);
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [45, 'fr', '45 min'],
+    [120, 'fr', '2 h'],
+    [75, 'fr', '1 h 15'],
+    [65, 'fr', '1 h 05'],
+    [75, 'en', '1 h 15 min'],
+    [120, 'en', '2 h'],
+  ])('shows %i minutes in %s as %s', (minutes, lang, text) => {
+    expect(formatDuration(minutes, lang)).toBe(text);
   });
 });

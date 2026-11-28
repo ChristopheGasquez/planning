@@ -17,11 +17,13 @@
         · {{ planning().startMinute | time }} – {{ planning().endMinute | time }}
       </p>
     </div>
-    <a
-      class="btn"
-      routerLink="edit">
-      {{ 'grid.edit' | transloco }}
-    </a>
+    <button
+      type="button"
+      class="btn-menu"
+      [cdkMenuTriggerFor]="actions"
+      [attr.aria-label]="'grid.actions' | transloco: { name: planning().name }">
+      <app-more-icon />
+    </button>
   </div>
 
   <div class="planning-grid__frame">
@@ -56,8 +58,11 @@
           }
         </div>
         @for (column of days(); track column.day; let index = $index) {
+          <!-- Mouse shortcut of spec 6.1: the keyboard creates from the actions menu -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
           <ul
             class="grid__column"
+            (click)="createAt($event, column.day)"
             [style.grid-column]="index + 2"
             [attr.aria-label]="'days.' + column.day | transloco">
             @for (placed of column.events; track placed.event.id) {
@@ -74,14 +79,18 @@
                 [style.--columns]="placed.columns">
                 <span class="grid__title">{{ placed.event.title }}</span>
                 @if (placed.event.description) {
-                  <span>{{ placed.event.description }}</span>
+                  <span class="grid__description">{{ placed.event.description }}</span>
                 }
                 @if (placed.event.location) {
                   <span>{{ placed.event.location }}</span>
                 }
-                <span>{{ placed.category?.name ?? ('grid.undefined' | transloco) }}</span>
-                <span>
-                  {{ placed.event.startMinute | time }} – {{ placed.event.endMinute | time }}
+                <span class="grid__foot">
+                  <span class="grid__times">
+                    {{ placed.event.startMinute | time }} – {{ placed.event.endMinute | time }}
+                  </span>
+                  <span class="grid__category">
+                    {{ placed.category?.name ?? ('grid.undefined' | transloco) }}
+                  </span>
                 </span>
               </li>
             }
@@ -93,3 +102,22 @@
 </div>
 
 <router-outlet (deactivate)="refresh()" />
+
+<ng-template #actions>
+  <div
+    class="menu"
+    cdkMenu>
+    <a
+      class="menu__item"
+      cdkMenuItem
+      routerLink="events/new">
+      {{ 'grid.newEvent' | transloco }}
+    </a>
+    <a
+      class="menu__item"
+      cdkMenuItem
+      routerLink="edit">
+      {{ 'grid.edit' | transloco }}
+    </a>
+  </div>
+</ng-template>

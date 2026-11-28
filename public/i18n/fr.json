@@ -51,7 +51,8 @@
   "common": {
     "cancel": "Annuler",
     "loading": "Chargement…",
-    "close": "Fermer"
+    "close": "Fermer",
+    "save": "Enregistrer"
   },
   "api": {
     "network": "Connexion impossible. Vérifiez votre réseau et réessayez.",
@@ -134,7 +135,6 @@
       "4": "Violet",
       "5": "Jaune"
     },
-    "save": "Enregistrer",
     "saved": {
       "create": "Planning créé.",
       "edit": "Planning enregistré.",
@@ -155,6 +155,30 @@
   "grid": {
     "back": "Mes plannings",
     "edit": "Modifier le planning",
-    "undefined": "Non défini"
+    "undefined": "Non définie",
+    "actions": "Actions du planning {{ name }}",
+    "newEvent": "Nouvel événement"
+  },
+  "eventForm": {
+    "title": {
+      "create": "Nouvel événement",
+      "edit": "Modifier l'événement",
+      "duplicate": "Dupliquer l'événement"
+    },
+    "eventTitle": "Titre",
+    "day": "Jour",
+    "start": "Début",
+    "end": "Fin",
+    "duration": "Durée : {{ duration }}",
+    "rangeOrder": "La fin doit être après le début.",
+    "outOfRange": "L'événement doit rester entre {{ start }} et {{ end }}.",
+    "category": "Catégorie",
+    "location": "Lieu",
+    "description": "Description",
+    "saved": {
+      "create": "Événement créé.",
+      "edit": "Événement enregistré.",
+      "duplicate": "Événement dupliqué."
+    }
   }
 }

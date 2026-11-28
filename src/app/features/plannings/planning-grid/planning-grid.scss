@@ -148,6 +148,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  cursor: pointer;
 }
 
 .grid__event {
@@ -155,11 +156,12 @@
   left: calc(4px + var(--column) * (100% - 8px) / var(--columns));
   box-sizing: border-box;
   width: calc((100% - 8px) / var(--columns) - 2px);
-  // Wrapping column: a line that does not fit goes to a clipped second column
+  // Wrapping column: a line that does not fit goes to a second column, pushed out of the block by
+  // a gap wider than the padding
   display: flex;
   flex-flow: column wrap;
   align-content: flex-start;
-  gap: var(--pla-spacing--xxs);
+  gap: var(--pla-spacing--xxs) calc(2 * var(--pla-spacing--sm));
   padding: var(--pla-spacing--xs) var(--pla-spacing--sm);
   overflow: hidden;
   border: var(--pla-border-width) solid;
@@ -175,8 +177,41 @@
   }
 }
 
-.grid__title {
+.grid__event > .grid__title {
+  // Two lines at most, the ellipsis at the end
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-family: var(--pla-font-display);
   font-size: var(--pla-font-size--lg);
   font-weight: var(--pla-font-weight--semibold);
+  white-space: normal;
+}
+
+// Takes the free space, from one line up: location and times go to the bottom
+.grid__event > .grid__description {
+  flex: 1 1 1lh;
+  white-space: normal;
+}
+
+// Times on the left, category on the right; the category gives way first
+.grid__event > .grid__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pla-spacing--sm);
+}
+
+.grid__times {
+  flex: none;
+}
+
+.grid__category {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// "Non défini" has no tint: the grid background hides the hour lines
+.grid__event.nd {
+  background-color: var(--pla-color-surface);
 }

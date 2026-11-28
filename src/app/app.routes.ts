@@ -10,6 +10,9 @@ import { RoutedDialog } from './shared/components/routed-dialog/routed-dialog';
 const planningForm = () =>
   import('./features/plannings/planning-form/planning-form').then((m) => m.PlanningForm);
 const planningFormConfig = { ariaLabelledBy: 'planning-form-title' };
+const eventForm = () =>
+  import('./features/plannings/event-form/event-form').then((m) => m.EventForm);
+const eventFormConfig = { ariaLabelledBy: 'event-form-title' };
 
 export const routes: Routes = [
   {
@@ -63,6 +66,18 @@ export const routes: Routes = [
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: planningForm, config: planningFormConfig, mode: 'edit' },
+          },
+          {
+            path: 'events/new',
+            component: RoutedDialog,
+            resolve: { planning: planningResolver },
+            data: { dialog: eventForm, config: eventFormConfig },
+          },
+          {
+            path: 'events/:eventId/edit',
+            component: RoutedDialog,
+            resolve: { planning: planningResolver },
+            data: { dialog: eventForm, config: eventFormConfig },
           },
         ],
       },

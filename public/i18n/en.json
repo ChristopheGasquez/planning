@@ -51,7 +51,8 @@
   "common": {
     "cancel": "Cancel",
     "loading": "Loading…",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save"
   },
   "api": {
     "network": "Unable to connect. Check your network and try again.",
@@ -134,7 +135,6 @@
       "4": "Purple",
       "5": "Yellow"
     },
-    "save": "Save",
     "saved": {
       "create": "Planning created.",
       "edit": "Planning saved.",
@@ -155,6 +155,30 @@
   "grid": {
     "back": "My plannings",
     "edit": "Edit the planning",
-    "undefined": "Undefined"
+    "undefined": "Undefined",
+    "actions": "Actions of the planning {{ name }}",
+    "newEvent": "New event"
+  },
+  "eventForm": {
+    "title": {
+      "create": "New event",
+      "edit": "Edit the event",
+      "duplicate": "Duplicate the event"
+    },
+    "eventTitle": "Title",
+    "day": "Day",
+    "start": "Start",
+    "end": "End",
+    "duration": "Duration: {{ duration }}",
+    "rangeOrder": "The end must be after the start.",
+    "outOfRange": "The event must stay between {{ start }} and {{ end }}.",
+    "category": "Category",
+    "location": "Location",
+    "description": "Description",
+    "saved": {
+      "create": "Event created.",
+      "edit": "Event saved.",
+      "duplicate": "Event duplicated."
+    }
   }
 }
