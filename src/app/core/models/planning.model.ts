@@ -39,3 +39,31 @@ export interface Planning extends PlanningSummary {
   categories: PlanningCategory[];
   events: PlanningEvent[];
 }
+
+// Planning form value = PUT /plannings/:id body; a category without id is created
+export interface CategoryDraft {
+  id?: string;
+  name: string;
+  color: CategoryColor;
+}
+
+export interface PlanningDraft extends TimeRange {
+  name: string;
+  firstDay: number;
+  dayCount: number;
+  categories: CategoryDraft[];
+}
+
+// Event sent with POST /plannings: its category is an index in the request categories
+export interface InitialEvent extends TimeRange {
+  day: number;
+  title: string;
+  categoryIndex: number | null;
+  location: string | null;
+  description: string | null;
+}
+
+export interface CreatePlanningRequest extends Omit<PlanningDraft, 'categories'> {
+  categories: Omit<CategoryDraft, 'id'>[];
+  events?: InitialEvent[];
+}
