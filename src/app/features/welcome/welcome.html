@@ -1,0 +1,10 @@
+<h1>{{ 'welcome.title' | transloco }}</h1>
+<p>{{ 'welcome.intro' | transloco }}</p>
+<p>
+  {{ 'welcome.hasAccount' | transloco }}
+  <a [href]="authService.loginUrl">{{ 'welcome.login' | transloco }}</a>
+</p>
+<p>
+  {{ 'welcome.noAccount' | transloco }}
+  <a [href]="authService.registerUrl">{{ 'welcome.register' | transloco }}</a>
+</p>

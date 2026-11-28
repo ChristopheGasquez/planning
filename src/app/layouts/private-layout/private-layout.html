@@ -1,0 +1,13 @@
+<header>
+  <span>Planning</span>
+  <span>{{ authService.currentUser()?.name }}</span>
+  <button
+    type="button"
+    [disabled]="loggingOut()"
+    (click)="logout()">
+    {{ 'header.logout' | transloco }}
+  </button>
+</header>
+<main>
+  <router-outlet />
+</main>
