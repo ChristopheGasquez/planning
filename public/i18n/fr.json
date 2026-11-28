@@ -20,5 +20,48 @@
     "elegant-light": "Élégant clair",
     "elegant-dark": "Élégant sombre",
     "kids": "Enfant"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer"
+  },
+  "api": {
+    "network": "Connexion impossible. Vérifiez votre réseau et réessayez.",
+    "unknown": "Une erreur est survenue. Réessayez.",
+    "origin": {
+      "not_allowed": "Application non autorisée par le serveur."
+    },
+    "throttle": {
+      "too_many_requests": "Trop de requêtes. Réessayez dans {{ retryAfter }} s."
+    },
+    "auth": {
+      "permission": {
+        "denied": "Vous n'avez pas accès à cette application."
+      }
+    },
+    "validation": {
+      "failed": "Certaines valeurs sont invalides.",
+      "field": "Valeur invalide"
+    },
+    "planning": {
+      "not_found": "Ce planning n'existe pas ou a été supprimé.",
+      "invalid_time_range": "La fin de la plage horaire doit être après son début.",
+      "deleted": "Planning supprimé.",
+      "cleared": "Planning vidé : {{ count }} événement(s) supprimé(s).",
+      "limit": {
+        "plannings": "Vous avez atteint la limite de {{ max }} plannings.",
+        "events": "Ce planning a atteint la limite de {{ max }} événements."
+      },
+      "category": {
+        "not_in_planning": "Une catégorie ne fait pas partie de ce planning."
+      },
+      "event": {
+        "not_found": "Cet événement n'existe pas ou a été supprimé.",
+        "invalid_time_range": "L'heure de fin doit être après l'heure de début.",
+        "out_of_range": "L'événement sort de la plage horaire du planning.",
+        "outside_days": "Le jour ne fait pas partie du planning.",
+        "deleted": "Événement supprimé."
+      }
+    }
   }
 }

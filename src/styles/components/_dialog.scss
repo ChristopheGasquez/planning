@@ -1,0 +1,29 @@
+// Host class of every dialog component, rendered in the CDK overlay
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--md);
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 2 * var(--pla-spacing--md)));
+  padding: var(--pla-spacing--lg);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+
+  p {
+    margin: 0;
+  }
+}
+
+.dialog__title {
+  font-size: var(--pla-font-size--xl);
+  line-height: var(--pla-line-height--tight);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pla-spacing--xs);
+}
