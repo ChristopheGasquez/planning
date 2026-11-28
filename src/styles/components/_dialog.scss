@@ -29,8 +29,9 @@
   flex-direction: column;
   gap: var(--pla-spacing--lg);
   min-height: 0;
-  margin-inline: calc(-1 * var(--pla-spacing--lg));
-  padding-inline: var(--pla-spacing--lg);
+  // Room for the focus ring of the first and last fields, which the scroll would clip
+  margin: calc(-1 * var(--pla-spacing--xs)) calc(-1 * var(--pla-spacing--lg));
+  padding: var(--pla-spacing--xs) var(--pla-spacing--lg);
   overflow-y: auto;
 }
 
@@ -65,7 +66,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--pla-spacing--xs);
+  gap: var(--pla-spacing--md);
 }
 
 .dialog__actions--separated {

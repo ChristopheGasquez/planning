@@ -156,18 +156,55 @@
   left: calc(4px + var(--column) * (100% - 8px) / var(--columns));
   box-sizing: border-box;
   width: calc((100% - 8px) / var(--columns) - 2px);
-  // Wrapping column: a line that does not fit goes to a second column, pushed out of the block by
-  // a gap wider than the padding
-  display: flex;
-  flex-flow: column wrap;
-  align-content: flex-start;
-  gap: var(--pla-spacing--xxs) calc(2 * var(--pla-spacing--sm));
-  padding: var(--pla-spacing--xs) var(--pla-spacing--sm);
   overflow: hidden;
   border: var(--pla-border-width) solid;
   border-radius: var(--pla-radius--md);
   font-size: var(--pla-font-size--sm);
   line-height: 1.35;
+  transition: box-shadow 120ms ease-out;
+
+  // The whole day is clickable: the block under the pointer has to stand out
+  &:hover,
+  &:focus-within {
+    z-index: 1;
+    box-shadow: 0 4px 12px color-mix(in oklab, var(--pla-color-text) 20%, transparent);
+  }
+
+  &.cat:hover,
+  &.cat:focus-within {
+    border-color: var(--pla-cat);
+  }
+
+  &.nd:hover,
+  &.nd:focus-within {
+    border-color: var(--pla-color-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid__event {
+    transition: none;
+  }
+}
+
+// Wrapping column: a line that does not fit goes to a second column, pushed out of the block by
+// a gap wider than the padding
+.grid__link {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: var(--pla-spacing--xxs) calc(2 * var(--pla-spacing--sm));
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--pla-spacing--xs) var(--pla-spacing--sm);
+  color: inherit;
+  text-decoration: none;
+
+  // The block clips its overflow: the focus ring goes inside
+  &:focus-visible {
+    border-radius: inherit;
+    outline-offset: -2px;
+  }
 
   > span {
     width: 100%;
@@ -177,7 +214,7 @@
   }
 }
 
-.grid__event > .grid__title {
+.grid__link > .grid__title {
   // Two lines at most, the ellipsis at the end
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -189,13 +226,13 @@
 }
 
 // Takes the free space, from one line up: location and times go to the bottom
-.grid__event > .grid__description {
+.grid__link > .grid__description {
   flex: 1 1 1lh;
   white-space: normal;
 }
 
 // Times on the left, category on the right; the category gives way first
-.grid__event > .grid__foot {
+.grid__link > .grid__foot {
   display: flex;
   justify-content: space-between;
   gap: var(--pla-spacing--sm);
