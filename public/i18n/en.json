@@ -8,5 +8,12 @@
     "noAccount": "To create your first schedule, sign up.",
     "register": "Sign up"
   },
-  "home": { "title": "My schedules" }
+  "home": { "title": "My schedules" },
+  "theme": {
+    "label": "Theme",
+    "system": "Automatic",
+    "elegant-light": "Elegant light",
+    "elegant-dark": "Elegant dark",
+    "kids": "Kids"
+  }
 }

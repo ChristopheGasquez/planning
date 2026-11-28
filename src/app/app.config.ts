@@ -12,6 +12,7 @@ import { getBrowserLang, provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AppConfigService } from './core/services/app-config.service';
+import { ThemeService } from './core/services/theme.service';
 import { TranslocoHttpLoader } from './core/services/transloco-loader.service';
 
 const availableLangs = ['fr', 'en'];
@@ -35,6 +36,9 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       document.documentElement.lang = lang;
+    }),
+    provideAppInitializer(() => {
+      inject(ThemeService);
     }),
     provideAppInitializer(() => inject(AppConfigService).load()),
   ],

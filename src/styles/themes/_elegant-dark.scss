@@ -1,0 +1,17 @@
+@mixin theme {
+  color-scheme: dark;
+  --pla-font-display: 'Cormorant Garamond Variable', serif;
+  --pla-font-body: 'Inter Variable', system-ui, sans-serif;
+  --pla-color-bg: #13110e;
+  --pla-color-surface: #1a1814;
+  --pla-color-line: #322d26;
+  --pla-color-text: #ede6da;
+  --pla-color-muted: #a89f92;
+  --pla-color-accent: #cfb07a;
+  --pla-color-on-accent: #1a1814;
+  --pla-color-cat-1: #8ba881;
+  --pla-color-cat-2: #c98a6b;
+  --pla-color-cat-3: #86a0be;
+  --pla-color-cat-4: #b78fa6;
+  --pla-color-cat-5: #c9a35e;
+}

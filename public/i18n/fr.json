@@ -8,5 +8,12 @@
     "noAccount": "Pour créer votre premier planning, inscrivez-vous.",
     "register": "S'inscrire"
   },
-  "home": { "title": "Mes plannings" }
+  "home": { "title": "Mes plannings" },
+  "theme": {
+    "label": "Thème",
+    "system": "Automatique",
+    "elegant-light": "Élégant clair",
+    "elegant-dark": "Élégant sombre",
+    "kids": "Enfant"
+  }
 }

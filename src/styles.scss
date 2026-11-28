@@ -1,1 +1,13 @@
-/* You can add global styles to this file, and also import other style files */
+//// VARIABLES ////
+@use 'styles/variables/containers';
+@use 'styles/variables/spaces';
+@use 'styles/variables/shapes';
+@use 'styles/variables/typography';
+
+//// THEMES ////
+@use 'styles/themes/fonts';
+@use 'styles/themes/theme';
+
+//// COMPONENTS ////
+@use 'styles/components/heading';
+@use 'styles/components/category';

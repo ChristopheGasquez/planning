@@ -5,6 +5,7 @@ import { Subject, throwError } from 'rxjs';
 
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { PrivateLayout } from './private-layout';
 
 describe('PrivateLayout', () => {
@@ -30,10 +31,19 @@ describe('PrivateLayout', () => {
     const fixture = TestBed.createComponent(PrivateLayout);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    return { fixture, element, button: element.querySelector('button')! };
+    return {
+      fixture,
+      element,
+      button: element.querySelector('button')!,
+      select: element.querySelector('select')!,
+    };
   }
 
-  afterEach(() => vi.resetAllMocks());
+  afterEach(() => {
+    vi.resetAllMocks();
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+  });
 
   it('shows the user name and the logout button', async () => {
     const { element, button } = await render();
@@ -65,5 +75,29 @@ describe('PrivateLayout', () => {
     await fixture.whenStable();
 
     expect(button.disabled).toBe(false);
+  });
+
+  it('lists every theme and selects the current one', async () => {
+    localStorage.setItem('theme', 'kids');
+    const { select } = await render();
+
+    expect([...select.options].map((option) => option.value)).toEqual([
+      'system',
+      'elegant-light',
+      'elegant-dark',
+      'kids',
+    ]);
+    expect(select.value).toBe('kids');
+  });
+
+  it('switches the theme on change', async () => {
+    const { fixture, select } = await render();
+
+    select.value = 'elegant-dark';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(TestBed.inject(ThemeService).theme()).toBe('elegant-dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('elegant-dark');
   });
 });
