@@ -52,6 +52,12 @@ export function structureImpacts(planning: Planning, draft: PlanningDraft): Stru
   return impacts;
 }
 
+/** POST /plannings body without events: categories are created, so they carry no id. */
+export function createRequest(draft: PlanningDraft): CreatePlanningRequest {
+  const { categories, ...structure } = draft;
+  return { ...structure, categories: categories.map(({ name, color }) => ({ name, color })) };
+}
+
 /**
  * POST /plannings body for a copy (spec 2.3, 2.6): the back has no duplication logic, so the copy
  * applies the save rules itself; events of a removed category become "Non défini".
@@ -61,11 +67,7 @@ export function copyRequest(
   draft: PlanningDraft,
   withEvents: boolean,
 ): CreatePlanningRequest {
-  const { categories, ...structure } = draft;
-  const request: CreatePlanningRequest = {
-    ...structure,
-    categories: categories.map(({ name, color }) => ({ name, color })),
-  };
+  const request = createRequest(draft);
   if (!withEvents) {
     return request;
   }
@@ -77,7 +79,9 @@ export function copyRequest(
     .filter((event) => !removed.has(event))
     .map((event) => {
       const times = shortened.get(event) ?? event;
-      const categoryIndex = categories.findIndex((category) => category.id === event.categoryId);
+      const categoryIndex = draft.categories.findIndex(
+        (category) => category.id === event.categoryId,
+      );
       return {
         day: event.day,
         startMinute: times.startMinute,

@@ -1,7 +1,7 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, switchMap } from 'rxjs/operators';
 
@@ -13,7 +13,15 @@ import { TimePipe } from '../../../shared/pipes/time.pipe';
 
 @Component({
   selector: 'app-planning-list',
-  imports: [RouterLink, TranslocoPipe, TimePipe, CdkMenuTrigger, CdkMenu, CdkMenuItem],
+  imports: [
+    RouterLink,
+    RouterOutlet,
+    TranslocoPipe,
+    TimePipe,
+    CdkMenuTrigger,
+    CdkMenu,
+    CdkMenuItem,
+  ],
   templateUrl: './planning-list.html',
   styleUrl: './planning-list.scss',
 })

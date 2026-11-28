@@ -1,0 +1,62 @@
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pla-spacing--xxs);
+  min-width: 0;
+
+  label {
+    font-size: var(--pla-font-size--sm);
+    font-weight: var(--pla-font-weight--semibold);
+  }
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--pla-tap-size);
+  padding: 0 var(--pla-spacing--sm);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+  font: inherit;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--pla-spacing--xs);
+    padding: 0;
+    font-weight: var(--pla-font-weight--semibold);
+  }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pla-spacing--sm);
+}
+
+.field__hint,
+.field__error {
+  margin: 0;
+  font-size: var(--pla-font-size--sm);
+}
+
+.field__hint {
+  color: var(--pla-color-muted);
+}
+
+// Themes have no error color: the accent stays readable, the text carries the meaning
+.field__error {
+  color: var(--pla-color-accent);
+  font-weight: var(--pla-font-weight--semibold);
+}

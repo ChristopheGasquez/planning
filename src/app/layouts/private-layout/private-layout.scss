@@ -39,6 +39,46 @@
   cursor: pointer;
 }
 
+.private-layout__progress {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 3px;
+  margin-bottom: -3px; // over the main: no layout shift
+  overflow: hidden;
+
+  // Hidden for 150ms: a fast navigation shows nothing
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background-color: var(--pla-color-accent);
+    opacity: 0;
+    animation: private-layout-progress 1.2s ease-in-out 150ms infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      width: 100%;
+      animation: none;
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes private-layout-progress {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(250%);
+  }
+}
+
 // The main scrolls, not the page: the header stays visible
 .private-layout__main {
   flex: 1;

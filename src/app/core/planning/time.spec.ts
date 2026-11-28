@@ -1,4 +1,4 @@
-import { formatTime, snapDown } from './time';
+import { formatTime, fromTimeInput, snapDown, toTimeInput } from './time';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
@@ -23,5 +23,28 @@ describe('snapDown', () => {
     { minute: h(17, 45), snapped: h(17, 45) },
   ])('snaps $minute to $snapped', ({ minute, snapped }) => {
     expect(snapDown(minute)).toBe(snapped);
+  });
+});
+
+describe('fromTimeInput', () => {
+  it('reads the input value in minutes', () => {
+    expect(fromTimeInput('08:30')).toBe(h(8, 30));
+    expect(fromTimeInput('00:00')).toBe(0);
+  });
+
+  it('reads 00:00 as midnight at the end of the day for an end', () => {
+    expect(fromTimeInput('00:00', true)).toBe(h(24));
+    expect(fromTimeInput('18:00', true)).toBe(h(18));
+  });
+});
+
+describe('toTimeInput', () => {
+  it.each([
+    { minute: h(8, 30), value: '08:30' },
+    { minute: h(17, 5), value: '17:05' },
+    { minute: 0, value: '00:00' },
+    { minute: h(24), value: '00:00' },
+  ])('writes $minute minutes as $value', ({ minute, value }) => {
+    expect(toTimeInput(minute)).toBe(value);
   });
 });
