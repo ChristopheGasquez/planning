@@ -70,7 +70,7 @@ At startup, `docker-entrypoint.sh` sets the nginx port from `$PORT`, injects `AP
 | `API_URL`   | `https://linked-me-api.gasquez.fr`   |
 | `ADMIN_URL` | `https://linked-me-admin.gasquez.fr` |
 
-The CSP is currently `Content-Security-Policy-Report-Only`.
+The CSP is enforced (`Content-Security-Policy`).
 
 ## Git flow
 

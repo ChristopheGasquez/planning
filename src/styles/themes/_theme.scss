@@ -2,6 +2,9 @@
 @use 'elegant-dark';
 @use 'kids';
 
+// Categories store a tint slot: a slot keeps the same hue family in every theme
+// (1 green, 2 orange, 3 blue, 4 violet, 5 yellow)
+
 // No stored choice: follow the system, live
 :root {
   @include elegant-light.theme;
