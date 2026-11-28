@@ -20,6 +20,11 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).toBeTruthy();
   });
 
+  it('renders the toasts', () => {
+    const fixture = TestBed.createComponent(App);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-toasts')).toBeTruthy();
+  });
+
   it('sets the page language from the browser', () => {
     TestBed.createComponent(App);
     // jsdom reports en-US

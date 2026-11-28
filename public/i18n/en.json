@@ -20,5 +20,48 @@
     "elegant-light": "Elegant light",
     "elegant-dark": "Elegant dark",
     "kids": "Kids"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "api": {
+    "network": "Unable to connect. Check your network and try again.",
+    "unknown": "Something went wrong. Try again.",
+    "origin": {
+      "not_allowed": "Application not allowed by the server."
+    },
+    "throttle": {
+      "too_many_requests": "Too many requests. Try again in {{ retryAfter }} s."
+    },
+    "auth": {
+      "permission": {
+        "denied": "You do not have access to this application."
+      }
+    },
+    "validation": {
+      "failed": "Some values are invalid.",
+      "field": "Invalid value"
+    },
+    "planning": {
+      "not_found": "This planning does not exist or was deleted.",
+      "invalid_time_range": "The end of the time range must be after its start.",
+      "deleted": "Planning deleted.",
+      "cleared": "Planning cleared: {{ count }} event(s) deleted.",
+      "limit": {
+        "plannings": "You have reached the limit of {{ max }} plannings.",
+        "events": "This planning has reached the limit of {{ max }} events."
+      },
+      "category": {
+        "not_in_planning": "A category does not belong to this planning."
+      },
+      "event": {
+        "not_found": "This event does not exist or was deleted.",
+        "invalid_time_range": "The end time must be after the start time.",
+        "out_of_range": "The event is outside the planning time range.",
+        "outside_days": "The day is not part of the planning.",
+        "deleted": "Event deleted."
+      }
+    }
   }
 }

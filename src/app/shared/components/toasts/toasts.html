@@ -1,0 +1,17 @@
+<div
+  class="toasts"
+  role="status"
+  aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast">
+      <span>{{ toast.key | transloco: toast.params }}</span>
+      <button
+        type="button"
+        class="toast__close"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="toastService.dismiss(toast.id)">
+        ×
+      </button>
+    </div>
+  }
+</div>
