@@ -36,6 +36,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange } from '../../../core/utils/form';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
+import { PlusIcon } from '../../../shared/components/plus-icon/plus-icon';
 import { SaveAlert, SaveAlertData } from '../save-alert/save-alert';
 
 type Mode = 'create' | 'edit' | 'duplicate';
@@ -57,6 +58,7 @@ const COLORS: CategoryColor[] = [1, 2, 3, 4, 5];
     CdkMenu,
     CdkMenuItemRadio,
     CloseIcon,
+    PlusIcon,
   ],
   templateUrl: './planning-form.html',
   styleUrl: './planning-form.scss',

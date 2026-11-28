@@ -139,7 +139,8 @@
           class="btn btn--dashed planning-form__add"
           [disabled]="categories.length >= maxCategories"
           (click)="addCategory()">
-          + {{ 'planningForm.addCategory' | transloco }}
+          <app-plus-icon />
+          {{ 'planningForm.addCategory' | transloco }}
         </button>
       </fieldset>
     </div>

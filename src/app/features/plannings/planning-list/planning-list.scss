@@ -69,7 +69,10 @@
 }
 
 .planning-card__actions {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   width: var(--pla-tap-size);
   height: var(--pla-tap-size);
   border: var(--pla-border-width) solid var(--pla-color-line);
@@ -77,7 +80,6 @@
   background-color: var(--pla-color-surface);
   color: var(--pla-color-text);
   font: inherit;
-  font-size: var(--pla-font-size--lg);
   cursor: pointer;
 }
 

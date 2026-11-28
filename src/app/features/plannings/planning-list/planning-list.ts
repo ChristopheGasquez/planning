@@ -9,12 +9,16 @@ import { PlanningSummary } from '../../../core/models/planning.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
+import { PlusIcon } from '../../../shared/components/plus-icon/plus-icon';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 
 @Component({
   selector: 'app-planning-list',
   imports: [
     RouterLink,
+    PlusIcon,
+    MoreIcon,
     RouterOutlet,
     TranslocoPipe,
     TimePipe,
