@@ -1,5 +1,10 @@
 {
-  "header": { "logout": "Log out" },
+  "header": {
+    "title": "Plannings",
+    "account": "Account: {{ name }}",
+    "profile": "My profile",
+    "logout": "Log out"
+  },
   "welcome": {
     "title": "Welcome to Planning",
     "intro": "Organise your typical weeks.",

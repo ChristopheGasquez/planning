@@ -1,0 +1,135 @@
+@use 'styles/variables/breakpoints';
+
+.private-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.private-layout__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--pla-spacing--md) var(--pla-spacing--xxxl);
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line);
+
+  @media (width < breakpoints.$mobile) {
+    padding: var(--pla-spacing--sm) var(--pla-spacing--md);
+  }
+}
+
+.private-layout__brand {
+  font-family: var(--pla-font-display);
+  font-size: var(--pla-font-size--xl);
+  font-weight: var(--pla-font-weight--semibold);
+  color: var(--pla-color-accent);
+  text-decoration: none;
+}
+
+.private-layout__avatar {
+  width: var(--pla-avatar-size);
+  height: var(--pla-avatar-size);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: 50%;
+  background-color: var(--pla-color-accent-soft);
+  color: var(--pla-color-accent);
+  font: inherit;
+  font-weight: var(--pla-font-weight--semibold);
+  cursor: pointer;
+}
+
+// The main scrolls, not the page: the header stays visible
+.private-layout__main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.private-layout__content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--pla-container-width--xl);
+  margin: 0 auto;
+  padding: var(--pla-spacing--xl) var(--pla-spacing--xxxl);
+
+  @media (width < breakpoints.$mobile) {
+    padding: var(--pla-spacing--lg) var(--pla-spacing--md);
+  }
+}
+
+.account-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  margin-top: var(--pla-spacing--xs);
+  padding: var(--pla-spacing--xs) 0;
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-surface);
+  color: var(--pla-color-text);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--pla-color-text) 12%, transparent);
+}
+
+.account-menu__user,
+.account-menu__group {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--pla-spacing--xs);
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line-soft);
+}
+
+.account-menu__user {
+  padding: var(--pla-spacing--sm) var(--pla-spacing--md);
+}
+
+.account-menu__name {
+  font-weight: var(--pla-font-weight--semibold);
+}
+
+.account-menu__email,
+.account-menu__label {
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+}
+
+.account-menu__label {
+  padding: var(--pla-spacing--sm) var(--pla-spacing--md) var(--pla-spacing--xxs);
+  letter-spacing: var(--pla-letter-spacing--label);
+  text-transform: uppercase;
+}
+
+.account-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--pla-spacing--xs);
+  min-height: var(--pla-tap-size);
+  padding: 0 var(--pla-spacing--md);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--pla-color-accent-soft);
+  }
+
+  &[aria-checked='true'] {
+    color: var(--pla-color-accent);
+    font-weight: var(--pla-font-weight--semibold);
+  }
+
+  &[aria-checked='true']::after {
+    content: '✓';
+    margin-inline-start: auto;
+  }
+
+  &:disabled {
+    color: var(--pla-color-muted);
+    cursor: default;
+  }
+}

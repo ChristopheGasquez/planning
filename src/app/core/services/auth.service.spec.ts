@@ -139,4 +139,8 @@ describe('AuthService', () => {
   it('builds the admin register URL without returnUrl', () => {
     expect(service.registerUrl).toBe('https://admin.test/auth/register');
   });
+
+  it('builds the admin profile URL', () => {
+    expect(service.profileUrl).toBe('https://admin.test/me');
+  });
 });

@@ -1,5 +1,10 @@
 {
-  "header": { "logout": "Se déconnecter" },
+  "header": {
+    "title": "Plannings",
+    "account": "Compte : {{ name }}",
+    "profile": "Mon profil",
+    "logout": "Se déconnecter"
+  },
   "welcome": {
     "title": "Bienvenue sur Planning",
     "intro": "Organisez vos semaines types.",
