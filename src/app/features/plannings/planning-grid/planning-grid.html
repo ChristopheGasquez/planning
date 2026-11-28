@@ -17,14 +17,52 @@
         · {{ planning().startMinute | time }} – {{ planning().endMinute | time }}
       </p>
     </div>
-    <button
-      type="button"
-      class="btn-menu"
-      [cdkMenuTriggerFor]="actions"
-      [attr.aria-label]="'grid.actions' | transloco: { name: planning().name }">
-      <app-more-icon />
-    </button>
+    <div class="planning-grid__tools">
+      <button
+        #filtersButton
+        type="button"
+        class="btn-menu"
+        cdkOverlayOrigin
+        #filtersOrigin="cdkOverlayOrigin"
+        aria-controls="grid-filters"
+        [attr.aria-label]="'grid.filter' | transloco"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="filtersOpen.set(!filtersOpen())">
+        <app-filter-icon />
+      </button>
+      <button
+        type="button"
+        class="btn-menu"
+        [cdkMenuTriggerFor]="actions"
+        [attr.aria-label]="'grid.actions' | transloco: { name: planning().name }">
+        <app-more-icon />
+      </button>
+    </div>
   </div>
+
+  @if (activeFilters().length) {
+    <div class="planning-grid__filters">
+      <span id="grid-active-filters">{{ 'grid.activeFilters' | transloco }}</span>
+      <ul aria-labelledby="grid-active-filters">
+        @for (option of activeFilters(); track option.key) {
+          @let name = option.category?.name ?? ('grid.undefined' | transloco);
+          <li class="tag">
+            <ng-container
+              [ngTemplateOutlet]="swatch"
+              [ngTemplateOutletContext]="{ $implicit: option }" />
+            {{ name }}
+            <button
+              type="button"
+              class="tag__remove"
+              [attr.aria-label]="'grid.removeFilter' | transloco: { name }"
+              (click)="removeFilter(option.key)">
+              <app-close-icon [size]="14" />
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
 
   <div
     class="planning-grid__frame"
@@ -132,4 +170,56 @@
       </a>
     </div>
   </div>
+</ng-template>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="filtersOrigin"
+  [cdkConnectedOverlayOpen]="filtersOpen()"
+  (overlayOutsideClick)="closeFilters($event)"
+  (overlayKeydown)="closeFilters($event)"
+  (detach)="filtersOpen.set(false)">
+  <div
+    id="grid-filters"
+    class="menu"
+    role="group"
+    aria-labelledby="grid-filters-title"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture>
+    <div class="menu__items">
+      <p
+        id="grid-filters-title"
+        class="menu__label">
+        {{ 'grid.filterTitle' | transloco }}
+      </p>
+      @for (option of filterOptions(); track option.key) {
+        @if (!option.category) {
+          <div
+            class="menu__separator"
+            role="separator"></div>
+        }
+        <label class="menu__item">
+          <input
+            type="checkbox"
+            [checked]="isActive(option.key)"
+            (change)="toggleFilter(option.key)" />
+          <ng-container
+            [ngTemplateOutlet]="swatch"
+            [ngTemplateOutletContext]="{ $implicit: option }" />
+          {{ option.category?.name ?? ('grid.undefined' | transloco) }}
+        </label>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template
+  #swatch
+  let-option>
+  <span
+    class="swatch"
+    [class.swatch--nd]="!option.category"
+    [style.--pla-cat]="
+      option.category ? 'var(--pla-color-cat-' + option.category.color + ')' : null
+    "></span>
 </ng-template>

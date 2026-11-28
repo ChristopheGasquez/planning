@@ -46,7 +46,7 @@
   }
 </dl>
 
-<!-- Absolute links: `..` would only drop one segment of `events/:eventId` -->
+<!-- Relative links: they keep the grid filters (matrix params of the planning segment) -->
 <ng-template #actions>
   <div
     class="menu"
@@ -55,13 +55,13 @@
       <a
         class="menu__item"
         cdkMenuItem
-        [routerLink]="['/plannings', planning.id, 'events', event.id, 'edit']">
+        routerLink="edit">
         {{ 'eventDetail.edit' | transloco }}
       </a>
       <a
         class="menu__item"
         cdkMenuItem
-        [routerLink]="['/plannings', planning.id, 'events', 'new']"
+        routerLink="../new"
         [queryParams]="{ from: event.id }">
         {{ 'eventDetail.duplicate' | transloco }}
       </a>

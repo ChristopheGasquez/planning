@@ -54,4 +54,8 @@
   color: var(--pla-color-text);
   font: inherit;
   cursor: pointer;
+
+  &:hover {
+    border-color: var(--pla-color-accent);
+  }
 }

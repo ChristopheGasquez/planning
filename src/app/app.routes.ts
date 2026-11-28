@@ -62,6 +62,8 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/plannings/planning-grid/planning-grid').then((m) => m.PlanningGrid),
         resolve: { planning: planningResolver },
+        // Filters live in the matrix params: changing them does not reload the planning
+        runGuardsAndResolvers: (from, to) => from.params['id'] !== to.params['id'],
         children: [
           {
             path: 'edit',
