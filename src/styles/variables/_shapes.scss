@@ -1,3 +1,5 @@
+@use 'breakpoints';
+
 // Shapes are shared by every theme
 :root {
   --pla-border-width: 1px;
@@ -5,4 +7,11 @@
   --pla-radius--lg: 14px; // grid, cards
   --pla-radius--pill: 999px; // tags
   --pla-tap-size: 44px; // minimum touch target
+  --pla-avatar-size: var(--pla-tap-size);
+}
+
+@media (width < breakpoints.$mobile) {
+  :root {
+    --pla-avatar-size: 36px;
+  }
 }
