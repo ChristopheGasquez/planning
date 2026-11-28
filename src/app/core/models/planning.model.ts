@@ -67,3 +67,25 @@ export interface CreatePlanningRequest extends Omit<PlanningDraft, 'categories'>
   categories: Omit<CategoryDraft, 'id'>[];
   events?: InitialEvent[];
 }
+
+// GET /plannings envelope
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    sortBy: string;
+    sortOrder: string;
+  };
+}
+
+// POST /plannings/:id/events body; PATCH takes any subset
+export interface EventDraft extends TimeRange {
+  day: number;
+  title: string;
+  categoryId: string | null;
+  location: string | null;
+  description: string | null;
+}
