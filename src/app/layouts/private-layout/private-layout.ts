@@ -36,7 +36,6 @@ import { Theme, ThemeService } from '../../core/services/theme.service';
   ],
   templateUrl: './private-layout.html',
   styleUrl: './private-layout.scss',
-  host: { class: 'private-layout' },
 })
 export class PrivateLayout {
   protected readonly authService = inject(AuthService);
