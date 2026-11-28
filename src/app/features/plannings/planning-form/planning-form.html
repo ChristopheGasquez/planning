@@ -168,18 +168,20 @@
   <div
     class="menu"
     cdkMenu>
-    @for (color of colors; track color) {
-      <button
-        type="button"
-        class="menu__item"
-        cdkMenuItemRadio
-        [cdkMenuItemChecked]="categories.at(index).controls.color.value === color"
-        (cdkMenuItemTriggered)="setColor(index, color)">
-        <span
-          class="swatch"
-          [style.--pla-cat]="'var(--pla-color-cat-' + color + ')'"></span>
-        {{ 'planningForm.colors.' + color | transloco }}
-      </button>
-    }
+    <div class="menu__items">
+      @for (color of colors; track color) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="categories.at(index).controls.color.value === color"
+          (cdkMenuItemTriggered)="setColor(index, color)">
+          <span
+            class="swatch"
+            [style.--pla-cat]="'var(--pla-color-cat-' + color + ')'"></span>
+          {{ 'planningForm.colors.' + color | transloco }}
+        </button>
+      }
+    </div>
   </div>
 </ng-template>

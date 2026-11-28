@@ -63,7 +63,7 @@ describe('PrivateLayout', () => {
         menu,
         themeItems: [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')],
         profileLink: menu.querySelector<HTMLAnchorElement>('a.menu__item')!,
-        logoutItem: menu.querySelector<HTMLButtonElement>(':scope > button.menu__item')!,
+        logoutItem: menu.querySelector<HTMLButtonElement>('.menu__items > button.menu__item')!,
       };
     }
 

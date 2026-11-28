@@ -57,7 +57,9 @@ describe('EventForm', () => {
         TranslocoTestingModule.forRoot({
           langs: {
             [lang]: {
+              grid: { undefined: 'Non définie' },
               eventForm: {
+                category: 'Catégorie',
                 duration: 'Durée : {{ duration }}',
                 rangeOrder: 'La fin doit être après le début.',
                 outOfRange: "L'événement doit rester entre {{ start }} et {{ end }}.",
@@ -102,10 +104,31 @@ describe('EventForm', () => {
       await fixture.whenStable();
     }
     const text = (selector: string) => field(selector)?.textContent?.trim();
+    async function openCategories() {
+      field<HTMLButtonElement>('#event-category').click();
+      await fixture.whenStable();
+      // The menu is rendered in the CDK overlay
+      return [...document.querySelectorAll<HTMLButtonElement>('.menu .menu__item')];
+    }
+    async function pickCategory(name: string) {
+      (await openCategories()).find((item) => item.textContent?.trim() === name)!.click();
+      await fixture.whenStable();
+    }
     const errors = () =>
       [...element.querySelectorAll('.field__error')].map((error) => error.textContent?.trim());
 
-    return { fixture, element, field, value, type, save, text, errors };
+    return {
+      fixture,
+      element,
+      field,
+      value,
+      type,
+      save,
+      text,
+      errors,
+      openCategories,
+      pickCategory,
+    };
   }
 
   beforeEach(() => {
@@ -151,14 +174,11 @@ describe('EventForm', () => {
     );
 
     it('creates the event, empty optional fields cleared', async () => {
-      const { type, save, field, fixture } = await render({}, { day: '1', start: String(h(8)) });
+      const { type, save, pickCategory } = await render({}, { day: '1', start: String(h(8)) });
 
       await type('#event-title', '  École ');
       await type('#event-location', '   ');
-      const category = field<HTMLSelectElement>('#event-category');
-      category.selectedIndex = 1;
-      category.dispatchEvent(new Event('change'));
-      await fixture.whenStable();
+      await pickCategory('École');
       await save();
 
       expect(api.createEvent).toHaveBeenCalledWith('p1', {
@@ -185,7 +205,7 @@ describe('EventForm', () => {
       expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(2);
       expect(value('#event-start')).toBe('15:45');
       expect(value('#event-end')).toBe('17:00');
-      expect(field<HTMLSelectElement>('#event-category').selectedIndex).toBe(2);
+      expect(text('#event-category')).toBe('Sport');
       expect(value('#event-location')).toBe('Dojo municipal');
       expect(value('#event-description')).toBe('Ceinture jaune');
       expect(text('#event-duration')).toBe('Durée : 1 h 15');
@@ -310,6 +330,72 @@ describe('EventForm', () => {
       element.querySelector<HTMLButtonElement>('.dialog__actions .btn:not(.btn--primary)')!.click();
 
       expect(dialogRef.close).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('category picker', () => {
+    const swatch = (element: Element) => element.querySelector<HTMLElement>('.swatch')!;
+
+    it('shows "Non définie" by default, with the label and value as its name', async () => {
+      const { field, text } = await render();
+      const picker = field('#event-category');
+
+      expect(text('#event-category')).toBe('Non définie');
+      expect(swatch(picker).classList).toContain('swatch--nd');
+      expect(picker.getAttribute('aria-labelledby')).toBe('event-category-label event-category');
+      expect(text('#event-category-label')).toBe('Catégorie');
+    });
+
+    it('shows the tint and name of the event category', async () => {
+      const { field, text } = await render({ eventId: 'e1' });
+
+      expect(text('#event-category')).toBe('Sport');
+      expect(swatch(field('#event-category')).style.getPropertyValue('--pla-cat')).toBe(
+        'var(--pla-color-cat-1)',
+      );
+    });
+
+    it('shows "Non définie" for an unknown category', async () => {
+      planning.events[0].categoryId = 'gone';
+      try {
+        const { text } = await render({ eventId: 'e1' });
+        expect(text('#event-category')).toBe('Non définie');
+      } finally {
+        planning.events[0].categoryId = 'c2';
+      }
+    });
+
+    it('lists "Non définie" then the categories, each with its tint, the chosen one checked', async () => {
+      const { openCategories } = await render({ eventId: 'e1' });
+
+      const items = await openCategories();
+
+      expect(items.map((item) => item.textContent?.trim())).toEqual([
+        'Non définie',
+        'École',
+        'Sport',
+      ]);
+      expect(swatch(items[0]).classList).toContain('swatch--nd');
+      expect(swatch(items[1]).style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-3)');
+      expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual([
+        'false',
+        'false',
+        'true',
+      ]);
+    });
+
+    it('sets the chosen category, or none, in the form', async () => {
+      const { fixture, text, pickCategory } = await render({ eventId: 'e1' });
+      const form = fixture.componentInstance['form'];
+
+      await pickCategory('École');
+      expect(text('#event-category')).toBe('École');
+      expect(form.controls.categoryId.value).toBe('c1');
+      expect(form.controls.categoryId.dirty).toBe(true);
+
+      await pickCategory('Non définie');
+      expect(text('#event-category')).toBe('Non définie');
+      expect(form.controls.categoryId.value).toBeNull();
     });
   });
 });

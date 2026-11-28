@@ -3,6 +3,10 @@
   display: flex;
   flex-direction: column;
   min-width: 220px;
+  // The CDK menu does not shrink to the viewport: past 7 items or so, its items scroll. Half the
+  // viewport always fits above or below its trigger, where the CDK can then place it
+  max-height: min(320px, calc(50dvh - var(--pla-tap-size)));
+  overflow: hidden; // the rounded box never scrolls, its items do
   margin-top: var(--pla-spacing--xs);
   padding: var(--pla-spacing--xs) 0;
   border: var(--pla-border-width) solid var(--pla-color-line);
@@ -10,6 +14,14 @@
   background-color: var(--pla-color-surface);
   color: var(--pla-color-text);
   box-shadow: 0 8px 24px color-mix(in oklab, var(--pla-color-text) 12%, transparent);
+}
+
+// Scrolling part of a menu, inside its border
+.menu__items {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .menu__item {

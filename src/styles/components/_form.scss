@@ -23,6 +23,32 @@
   font: inherit;
 }
 
+// Native select: our own chevron, drawn like the chevron icon (8 × 4 px, 12 px from the right
+// border) with two diagonal strokes in currentColor, so it follows the theme
+select.input {
+  appearance: none;
+  padding-right: calc(var(--pla-spacing--sm) * 2 + 16px);
+  background-image:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      currentColor calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 1px)
+    ),
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - 1px),
+      currentColor calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 1px)
+    );
+  background-repeat: no-repeat;
+  background-position:
+    right 16px center,
+    right 12px center;
+  background-size: 4px 4px;
+  cursor: pointer;
+}
+
 .fieldset {
   display: flex;
   flex-direction: column;

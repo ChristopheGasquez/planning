@@ -24,44 +24,46 @@
   <div
     class="menu account-menu"
     cdkMenu>
-    <div class="account-menu__user">
-      <span class="account-menu__name">{{ authService.currentUser()?.name }}</span>
-      <span class="account-menu__email">{{ authService.currentUser()?.email }}</span>
+    <div class="menu__items">
+      <div class="account-menu__user">
+        <span class="account-menu__name">{{ authService.currentUser()?.name }}</span>
+        <span class="account-menu__email">{{ authService.currentUser()?.email }}</span>
+      </div>
+      <div
+        class="account-menu__group"
+        cdkMenuGroup
+        [attr.aria-label]="'theme.label' | transloco">
+        <span
+          class="account-menu__label"
+          aria-hidden="true">
+          {{ 'theme.label' | transloco }}
+        </span>
+        @for (theme of themeService.themes; track theme) {
+          <button
+            type="button"
+            class="menu__item"
+            cdkMenuItemRadio
+            [cdkMenuItemChecked]="theme === themeService.theme()"
+            (cdkMenuItemTriggered)="selectTheme(theme)">
+            {{ 'theme.' + theme | transloco }}
+          </button>
+        }
+      </div>
+      <a
+        class="menu__item"
+        cdkMenuItem
+        [href]="authService.profileUrl">
+        {{ 'header.profile' | transloco }}
+      </a>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="loggingOut()"
+        (cdkMenuItemTriggered)="logout()">
+        {{ 'header.logout' | transloco }}
+      </button>
     </div>
-    <div
-      class="account-menu__group"
-      cdkMenuGroup
-      [attr.aria-label]="'theme.label' | transloco">
-      <span
-        class="account-menu__label"
-        aria-hidden="true">
-        {{ 'theme.label' | transloco }}
-      </span>
-      @for (theme of themeService.themes; track theme) {
-        <button
-          type="button"
-          class="menu__item"
-          cdkMenuItemRadio
-          [cdkMenuItemChecked]="theme === themeService.theme()"
-          (cdkMenuItemTriggered)="selectTheme(theme)">
-          {{ 'theme.' + theme | transloco }}
-        </button>
-      }
-    </div>
-    <a
-      class="menu__item"
-      cdkMenuItem
-      [href]="authService.profileUrl">
-      {{ 'header.profile' | transloco }}
-    </a>
-    <button
-      type="button"
-      class="menu__item"
-      cdkMenuItem
-      [cdkMenuItemDisabled]="loggingOut()"
-      (cdkMenuItemTriggered)="logout()">
-      {{ 'header.logout' | transloco }}
-    </button>
   </div>
 </ng-template>
 

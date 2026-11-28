@@ -15,21 +15,6 @@
   gap: var(--pla-spacing--md);
 }
 
-.event-detail__swatch {
-  flex: none;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background-color: var(--pla-cat);
-}
-
-// "Non définie": no tint, the dashed look of its blocks
-.event-detail__swatch--nd {
-  border: var(--pla-border-width) dashed var(--pla-color-muted);
-  background-color: transparent;
-}
-
 .event-detail__info {
   display: grid;
   grid-template-columns: max-content 1fr;
