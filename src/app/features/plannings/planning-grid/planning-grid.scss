@@ -233,6 +233,8 @@
   padding: 0;
   list-style: none;
   cursor: pointer;
+  // The day reacts to a click: a touch would highlight all of it
+  -webkit-tap-highlight-color: transparent;
 }
 
 .grid__event {

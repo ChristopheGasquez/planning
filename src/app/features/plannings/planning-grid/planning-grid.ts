@@ -98,8 +98,9 @@ export class PlanningGrid {
   protected readonly shown = signal(0);
 
   constructor() {
+    const host = inject(ElementRef).nativeElement as HTMLElement;
     // A mouse drag ends with a click on the block: it must not open the detail
-    (inject(ElementRef).nativeElement as HTMLElement).addEventListener(
+    host.addEventListener(
       'click',
       (event) => {
         if (this.#justDragged) {
@@ -109,6 +110,14 @@ export class PlanningGrid {
       },
       true,
     );
+    // On touch, a long press on a day starts a drag: no context menu (Android); the mouse keeps it
+    let pointer = '';
+    host.addEventListener('pointerdown', (event) => (pointer = event.pointerType));
+    host.addEventListener('contextmenu', (event) => {
+      if (pointer === 'touch' && (event.target as Element).closest('.grid__column')) {
+        event.preventDefault();
+      }
+    });
     // Not a template listener: a scroll runs change detection only when the day in view changes
     afterNextRender(() => {
       const frame = this.frame().nativeElement;

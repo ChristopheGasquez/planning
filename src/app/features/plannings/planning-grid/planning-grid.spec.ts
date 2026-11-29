@@ -308,6 +308,34 @@ describe('PlanningGrid', () => {
     });
   });
 
+  describe('long press', () => {
+    // jsdom has no PointerEvent
+    function press(target: Element, pointerType: string) {
+      const down = new MouseEvent('pointerdown', { bubbles: true });
+      Object.defineProperty(down, 'pointerType', { value: pointerType });
+      target.dispatchEvent(down);
+      const menu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      target.dispatchEvent(menu);
+      return menu;
+    }
+
+    it('opens no context menu on touch: the long press starts a drag', async () => {
+      const { block } = await render();
+
+      expect(press(block('Piscine'), 'touch').defaultPrevented).toBe(true);
+      expect(press(block('Piscine').closest('.grid__column')!, 'touch').defaultPrevented).toBe(
+        true,
+      );
+    });
+
+    it('keeps the context menu of the mouse', async () => {
+      const { block } = await render();
+
+      expect(press(block('Piscine'), 'touch').defaultPrevented).toBe(true);
+      expect(press(block('Piscine'), 'mouse').defaultPrevented).toBe(false);
+    });
+  });
+
   describe('drag and drop', () => {
     // jsdom has no layout: 100 px wide days, 600 px for 8 h – 18 h (1 px per minute)
     async function drag(title: string, x: number, y: number) {
