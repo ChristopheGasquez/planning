@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withRouterConfig } from '@angular/router';
+import { provideRouter, Router, Routes, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
@@ -154,6 +154,27 @@ describe('routes', () => {
       detail.querySelector<HTMLButtonElement>('.dialog__close')!.click();
       await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(filtered));
     });
+  });
+
+  it('puts the event detail in a panel from the bottom on mobile, the forms full screen', () => {
+    const dialogs = (list: Routes, parent = ''): [string, string][] =>
+      list.flatMap((route) => {
+        const path = [parent, route.path].filter(Boolean).join('/');
+        const own: [string, string][] = route.data?.['dialog']
+          ? [[path, route.data['config'].panelClass]]
+          : [];
+        return [...own, ...dialogs(route.children ?? [], path)];
+      });
+
+    expect(dialogs(routes)).toEqual([
+      ['new', 'dialog-pane--fullscreen'],
+      [':id/edit', 'dialog-pane--fullscreen'],
+      [':id/duplicate', 'dialog-pane--fullscreen'],
+      ['plannings/:id/edit', 'dialog-pane--fullscreen'],
+      ['plannings/:id/events/new', 'dialog-pane--fullscreen'],
+      ['plannings/:id/events/:eventId', 'dialog-pane--sheet'],
+      ['plannings/:id/events/:eventId/edit', 'dialog-pane--fullscreen'],
+    ]);
   });
 
   it('opens the planning form over the grid, for the planning of the URL', async () => {

@@ -1,4 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Dialog } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragEnd, DragConstrainPosition } from '@angular/cdk/drag-drop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -13,6 +14,7 @@ import {
   Injector,
   linkedSignal,
   signal,
+  TemplateRef,
   untracked,
   viewChild,
   viewChildren,
@@ -73,9 +75,11 @@ export class PlanningGrid {
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
   readonly #injector = inject(Injector);
+  readonly #dialog = inject(Dialog);
   readonly #data = toSignal(this.#route.data, { requireSync: true });
   readonly #params = toSignal(this.#route.paramMap, { requireSync: true });
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
+  private readonly filtersPanel = viewChild.required<TemplateRef<unknown>>('filtersPanel');
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
   private readonly dayHeads = viewChildren<ElementRef<HTMLElement>>('dayHead');
   readonly #screen = toSignal(inject(BreakpointObserver).observe([MOBILE, TABLET]), {
@@ -230,6 +234,20 @@ export class PlanningGrid {
       relativeTo: this.#route,
       queryParams: { day, start: slotAt(minute, this.planning()).startMinute },
     });
+  }
+
+  /** Next to the button; on mobile, a panel from the bottom of the screen (spec 7.3). */
+  protected toggleFilters(): void {
+    if (this.#screen().breakpoints[MOBILE]) {
+      this.#dialog.open(this.filtersPanel(), {
+        ariaLabelledBy: 'grid-filters-title',
+        panelClass: 'dialog-pane--sheet',
+        // A click does not focus the button in Safari: the focus would go back to the body
+        restoreFocus: this.filtersButton()?.nativeElement,
+      });
+    } else {
+      this.filtersOpen.update((open) => !open);
+    }
   }
 
   protected isActive(key: string): boolean {

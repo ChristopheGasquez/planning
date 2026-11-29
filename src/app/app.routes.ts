@@ -9,12 +9,23 @@ import { RoutedDialog } from './shared/components/routed-dialog/routed-dialog';
 
 const planningForm = () =>
   import('./features/plannings/planning-form/planning-form').then((m) => m.PlanningForm);
-const planningFormConfig = { ariaLabelledBy: 'planning-form-title' };
+// Pane classes: below 600 px, forms take the whole screen and the detail rises from the bottom
+const planningFormConfig = {
+  ariaLabelledBy: 'planning-form-title',
+  panelClass: 'dialog-pane--fullscreen',
+};
 const eventForm = () =>
   import('./features/plannings/event-form/event-form').then((m) => m.EventForm);
-const eventFormConfig = { ariaLabelledBy: 'event-form-title' };
+const eventFormConfig = {
+  ariaLabelledBy: 'event-form-title',
+  panelClass: 'dialog-pane--fullscreen',
+};
 const eventDetail = () =>
   import('./features/plannings/event-detail/event-detail').then((m) => m.EventDetail);
+const eventDetailConfig = {
+  ariaLabelledBy: 'event-detail-title',
+  panelClass: 'dialog-pane--sheet',
+};
 
 export const routes: Routes = [
   {
@@ -81,7 +92,7 @@ export const routes: Routes = [
             path: 'events/:eventId',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
-            data: { dialog: eventDetail, config: { ariaLabelledBy: 'event-detail-title' } },
+            data: { dialog: eventDetail, config: eventDetailConfig },
           },
           {
             path: 'events/:eventId/edit',

@@ -27,7 +27,7 @@
         aria-controls="grid-filters"
         [attr.aria-label]="'grid.filter' | transloco"
         [attr.aria-expanded]="filtersOpen()"
-        (click)="filtersOpen.set(!filtersOpen())">
+        (click)="toggleFilters()">
         <app-filter-icon />
       </button>
       <button
@@ -201,6 +201,11 @@
   (overlayOutsideClick)="closeFilters($event)"
   (overlayKeydown)="closeFilters($event)"
   (detach)="filtersOpen.set(false)">
+  <ng-container [ngTemplateOutlet]="filtersPanel" />
+</ng-template>
+
+<!-- Next to the button or, on mobile, in a dialog -->
+<ng-template #filtersPanel>
   <div
     id="grid-filters"
     class="menu"
