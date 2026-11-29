@@ -60,7 +60,18 @@ describe('PlanningForm', () => {
               planningForm: {
                 copyName: 'Copie de {{ name }}',
                 rangeOrder: 'La fin doit être après le début.',
-                colors: { 1: 'Vert', 2: 'Orange', 3: 'Bleu', 4: 'Violet', 5: 'Jaune' },
+                colors: {
+                  1: 'Vert',
+                  2: 'Orange',
+                  3: 'Bleu',
+                  4: 'Violet',
+                  5: 'Jaune',
+                  6: 'Turquoise',
+                  7: 'Rouge',
+                  8: 'Rose',
+                  9: 'Gris foncé',
+                  10: 'Gris clair',
+                },
               },
             },
           },
@@ -283,20 +294,20 @@ describe('PlanningForm', () => {
 
       field<HTMLButtonElement>('.planning-form__add').click();
       await fixture.whenStable();
-      expect(categoryNames()).toEqual(['Vert', 'Orange', 'Bleu', 'Violet', 'Jaune', '']);
-      // The new category takes the next tint
+      expect(categoryNames()).toEqual(['Vert', 'Orange', 'Bleu', 'Violet', 'Jaune', 'Turquoise']);
+      // The new category takes the next tint, after the five default ones, and its name
       expect(
         element
           .querySelectorAll<HTMLElement>('.category-row__color')[5]
           .style.getPropertyValue('--pla-cat'),
-      ).toBe('var(--pla-color-cat-1)');
+      ).toBe('var(--pla-color-cat-6)');
 
       element.querySelectorAll<HTMLButtonElement>('.category-row__remove')[1].click();
       await fixture.whenStable();
-      expect(categoryNames()).toEqual(['Vert', 'Bleu', 'Violet', 'Jaune', '']);
+      expect(categoryNames()).toEqual(['Vert', 'Bleu', 'Violet', 'Jaune', 'Turquoise']);
     });
 
-    it('focuses the new category and keeps the add button in view', async () => {
+    it('focuses the new category, its name selected, and keeps the add button in view', async () => {
       const scrollIntoView = vi.fn();
       // jsdom does not scroll
       Element.prototype.scrollIntoView = scrollIntoView;
@@ -307,7 +318,10 @@ describe('PlanningForm', () => {
       await fixture.whenStable();
 
       const names = element.querySelectorAll<HTMLInputElement>('.category-row .input');
-      expect(document.activeElement).toBe(names[names.length - 1]);
+      const name = names[names.length - 1];
+      expect(document.activeElement).toBe(name);
+      // Typing replaces the tint name
+      expect([name.selectionStart, name.selectionEnd]).toEqual([0, 'Turquoise'.length]);
       expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
       expect(scrollIntoView.mock.contexts[0]).toBe(add);
     });
@@ -319,17 +333,26 @@ describe('PlanningForm', () => {
           color.style.getPropertyValue('--pla-cat').replace(/\D/g, ''),
         );
 
-      // Remove Orange then add: Orange is the only free tint
+      const add = async (count: number) => {
+        for (let index = 0; index < count; index++) {
+          field<HTMLButtonElement>('.planning-form__add').click();
+          await fixture.whenStable();
+        }
+      };
+
+      // Remove Orange then add: Orange is the first free tint
       element.querySelectorAll<HTMLButtonElement>('.category-row__remove')[1].click();
       await fixture.whenStable();
-      field<HTMLButtonElement>('.planning-form__add').click();
-      await fixture.whenStable();
+      await add(1);
       expect(colors()).toEqual(['1', '3', '4', '5', '2']);
 
+      // Then the tints that no default category takes
+      await add(5);
+      expect(colors()).toEqual(['1', '3', '4', '5', '2', '6', '7', '8', '9', '10']);
+
       // Every tint used: back to the first one
-      field<HTMLButtonElement>('.planning-form__add').click();
-      await fixture.whenStable();
-      expect(colors()).toEqual(['1', '3', '4', '5', '2', '1']);
+      await add(1);
+      expect(colors().at(-1)).toBe('1');
     });
 
     it('stops adding categories at the limit', async () => {
@@ -354,17 +377,26 @@ describe('PlanningForm', () => {
       const options = [
         ...document.querySelectorAll<HTMLButtonElement>('.menu [role="menuitemradio"]'),
       ];
+      expect(options.map((option) => option.textContent?.trim())).toEqual([
+        'Vert',
+        'Orange',
+        'Bleu',
+        'Violet',
+        'Jaune',
+        'Turquoise',
+        'Rouge',
+        'Rose',
+        'Gris foncé',
+        'Gris clair',
+      ]);
       expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual([
         'true',
-        'false',
-        'false',
-        'false',
-        'false',
+        ...Array(9).fill('false'),
       ]);
-      options[2].click();
+      options[9].click();
       await fixture.whenStable();
 
-      expect(color.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-3)');
+      expect(color.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-10)');
     });
   });
 

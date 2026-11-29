@@ -142,7 +142,12 @@
       "2": "Orange",
       "3": "Blue",
       "4": "Purple",
-      "5": "Yellow"
+      "5": "Yellow",
+      "6": "Turquoise",
+      "7": "Red",
+      "8": "Pink",
+      "9": "Dark gray",
+      "10": "Light gray"
     },
     "saved": {
       "create": "Planning created.",
