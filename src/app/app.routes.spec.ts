@@ -136,10 +136,11 @@ describe('routes', () => {
 
     it('are kept by the event detail actions and when it closes', async () => {
       const { harness } = await navigate(`${filtered}/events/e1`, true);
-      // The dialog opens once its component is loaded
+      // The dialog opens once its component is loaded; its elements exist before their bindings,
+      // and a click on the menu button before them opens nothing
       const detail = await vi.waitFor(() => {
         const element = document.querySelector('app-event-detail');
-        expect(element).not.toBeNull();
+        expect(element?.querySelector('h2')?.textContent).toContain('Judo');
         return element!;
       });
 
