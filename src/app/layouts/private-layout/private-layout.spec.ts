@@ -32,7 +32,7 @@ describe('PrivateLayout', () => {
                 profile: 'Mon profil',
                 logout: 'Se déconnecter',
               },
-              theme: { label: 'Thème', system: 'Automatique', kids: 'Enfant' },
+              theme: { label: 'Thème', system: 'Automatique', kids: 'Enfant', pop: 'Pop' },
             },
           },
           translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
@@ -124,12 +124,14 @@ describe('PrivateLayout', () => {
 
     const { themeItems } = await openMenu();
 
-    expect(themeItems).toHaveLength(4);
+    expect(themeItems).toHaveLength(5);
+    expect(themeItems.at(-1)?.textContent?.trim()).toBe('Pop');
     expect(themeItems.map((item) => item.getAttribute('aria-checked'))).toEqual([
       'false',
       'false',
       'false',
       'true',
+      'false',
     ]);
   });
 

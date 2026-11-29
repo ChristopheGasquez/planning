@@ -1,0 +1,40 @@
+@mixin theme {
+  color-scheme: light;
+  --pla-font-display: 'Patrick Hand', cursive;
+  --pla-font-body: 'Inter Variable', system-ui, sans-serif;
+  --pla-event-title-weight: var(--pla-font-weight--regular); // Patrick Hand has a single weight
+  --pla-color-bg: #ffffff;
+  --pla-color-surface: #ffffff;
+  --pla-color-line: #141414;
+  --pla-color-text: #141414;
+  --pla-color-muted: #55505f;
+  // Black: any hue would match one of the ten neon tints
+  --pla-color-accent: #141414;
+  --pla-color-on-accent: #ffd600;
+  --pla-color-cat-1: #00c853;
+  --pla-color-cat-2: #ff6d00;
+  --pla-color-cat-3: #2962ff;
+  --pla-color-cat-4: #aa00ff;
+  --pla-color-cat-5: #ffd600;
+  --pla-color-cat-6: #00e5d4;
+  --pla-color-cat-7: #ff1744;
+  --pla-color-cat-8: #f50096;
+  --pla-color-cat-9: #2b2b36;
+  --pla-color-cat-10: #e2dff0;
+
+  // Full-color blocks with the text of most contrast (at least 4.5:1): black, white on the dark
+  // tints
+  --pla-cat-fill: 100%;
+  --pla-cat-ink: 0%;
+  --pla-cat-on: var(--pla-color-text);
+  --pla-color-cat-3-on: #ffffff;
+  --pla-color-cat-4-on: #ffffff;
+  --pla-color-cat-9-on: #ffffff;
+
+  // Halftone dots on the page background: the one theme pattern (exception to "colors and fonts")
+  --pla-bg-pattern: radial-gradient(#d5d5dd 1.2px, transparent 1.4px);
+  --pla-bg-pattern-size: 12px 12px;
+
+  // Headings ask for a semibold Patrick Hand does not have: no faux bold
+  font-synthesis-weight: none;
+}
