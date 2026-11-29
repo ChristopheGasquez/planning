@@ -40,10 +40,11 @@ import { Theme, ThemeService } from '../../core/services/theme.service';
 export class PrivateLayout {
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
+  readonly #router = inject(Router);
   protected readonly loggingOut = signal(false);
   // Resolvers and lazy pages: a navigation can take a while
   protected readonly navigating = toSignal(
-    inject(Router).events.pipe(
+    this.#router.events.pipe(
       filter(
         (event) =>
           event instanceof NavigationStart ||
@@ -52,6 +53,20 @@ export class PrivateLayout {
           event instanceof NavigationError,
       ),
       map((event) => event instanceof NavigationStart),
+    ),
+    { initialValue: false },
+  );
+  /** The page of the route has its own header on mobile (route data `compactHeader`). */
+  protected readonly compactHeader = toSignal(
+    this.#router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => {
+        let route = this.#router.routerState.snapshot.root;
+        while (route.firstChild) {
+          route = route.firstChild;
+        }
+        return route.data['compactHeader'] === true;
+      }),
     ),
     { initialValue: false },
   );

@@ -1,3 +1,5 @@
+@use 'styles/variables/breakpoints';
+
 // Fills the main height: the whole range fits the window
 :host {
   display: flex;
@@ -364,4 +366,66 @@
 // "Non défini" has no tint: the grid background hides the hour lines
 .grid__event.nd {
   background-color: var(--pla-color-surface);
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// One row (wireframe MobileGrille): back icon, name, tools; the app header gives way
+@media (width < breakpoints.$mobile) {
+  .planning-grid__head {
+    flex-wrap: nowrap;
+    gap: var(--pla-spacing--sm);
+  }
+
+  .planning-grid__heading {
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+
+    h1 {
+      overflow: hidden;
+      font-size: var(--pla-font-size--lg);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .planning-grid__back {
+    flex: none;
+    justify-content: center;
+    width: var(--pla-tap-size);
+    height: var(--pla-tap-size);
+    margin: 0;
+  }
+
+  .planning-grid__tools {
+    flex: none;
+  }
+
+  // Still the name of the link and of the tag list for screen readers
+  .planning-grid__back-label,
+  .planning-grid__filters > span {
+    @include visually-hidden;
+  }
+
+  // One row of tags that scrolls
+  .planning-grid__filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+
+    ul {
+      flex-wrap: nowrap;
+    }
+
+    li {
+      flex: none;
+    }
+  }
 }

@@ -142,6 +142,16 @@ describe('PlanningGrid', () => {
     expect(element.querySelector('a[href="/"]')).not.toBeNull();
   });
 
+  it('links back to the list, named by its text', async () => {
+    const { element, text } = await render();
+    const back = element.querySelector('.planning-grid__back')!;
+
+    expect(back.getAttribute('href')).toBe('/');
+    // Hidden on mobile, still the link name
+    expect(text(back)).toBe('Mes plannings');
+    expect(back.hasAttribute('aria-label')).toBe(false);
+  });
+
   it('lists the days in the planning order, past Sunday', async () => {
     const { element, text } = await render();
 
