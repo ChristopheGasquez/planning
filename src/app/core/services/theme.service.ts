@@ -1,6 +1,6 @@
 import { effect, Injectable, signal } from '@angular/core';
 
-export const THEMES = ['system', 'elegant-light', 'elegant-dark', 'kids'] as const;
+export const THEMES = ['system', 'elegant-light', 'elegant-dark', 'kids', 'pop'] as const;
 export type Theme = (typeof THEMES)[number];
 
 @Injectable({ providedIn: 'root' })
