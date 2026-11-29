@@ -20,6 +20,13 @@
   }
 }
 
+// The page header takes its place on mobile
+.private-layout__header--page {
+  @media (width < breakpoints.$mobile) {
+    display: none;
+  }
+}
+
 .private-layout__brand {
   font-family: var(--pla-font-display);
   font-size: var(--pla-font-size--xl);

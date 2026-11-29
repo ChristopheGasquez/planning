@@ -38,7 +38,11 @@ describe('PrivateLayout', () => {
         }),
       ],
       providers: [
-        provideRouter([{ path: 'slow', canActivate: [() => gate], component: Page }]),
+        provideRouter([
+          { path: 'slow', canActivate: [() => gate], component: Page },
+          { path: 'grid', component: Page, data: { compactHeader: true } },
+          { path: 'list', component: Page },
+        ]),
         {
           provide: AuthService,
           useValue: {
@@ -163,6 +167,19 @@ describe('PrivateLayout', () => {
     await fixture.whenStable();
 
     expect((await openMenu()).logoutItem.getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('gives way on mobile to the header of a page that has its own', async () => {
+    const { fixture, element } = await render();
+    const header = element.querySelector('.private-layout__header')!;
+
+    await TestBed.inject(Router).navigateByUrl('/grid');
+    await fixture.whenStable();
+    expect(header.classList).toContain('private-layout__header--page');
+
+    await TestBed.inject(Router).navigateByUrl('/list');
+    await fixture.whenStable();
+    expect(header.classList).not.toContain('private-layout__header--page');
   });
 
   it('shows a progress bar while navigating', async () => {
