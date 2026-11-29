@@ -1,3 +1,4 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -16,6 +17,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { PlanningGrid } from './planning-grid';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
+
+const screens = {
+  mobile: { '(width < 600px)': true, '(width < 1024px)': true },
+  tablet: { '(width < 600px)': false, '(width < 1024px)': true },
+  desktop: { '(width < 600px)': false, '(width < 1024px)': false },
+};
 
 function event(id: string, day: number, start: number, end: number, extra = {}): PlanningEvent {
   return {
@@ -58,10 +65,17 @@ const planning: Planning = {
 describe('PlanningGrid', () => {
   const get = vi.fn();
   const updateEvent = vi.fn();
+  // Not in jsdom: the grid scrolls to the first day shown on each render
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
   let data: BehaviorSubject<{ planning: Planning }>;
   let params: BehaviorSubject<ParamMap>;
 
-  async function render(value = planning, matrix: Record<string, string> = {}) {
+  async function render(
+    value = planning,
+    matrix: Record<string, string> = {},
+    screen: keyof typeof screens = 'desktop',
+  ) {
     data = new BehaviorSubject({ planning: value });
     params = new BehaviorSubject(convertToParamMap({ id: value.id, ...matrix }));
     await TestBed.configureTestingModule({
@@ -71,6 +85,7 @@ describe('PlanningGrid', () => {
           langs: {
             fr: {
               days: { 1: 'Lundi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche' },
+              daysShort: { 1: 'L', 5: 'V', 6: 'S', 7: 'D' },
               grid: {
                 back: 'Mes plannings',
                 edit: 'Modifier le planning',
@@ -81,6 +96,7 @@ describe('PlanningGrid', () => {
                 filterTitle: 'Afficher les catégories',
                 activeFilters: 'Filtres actifs :',
                 removeFilter: 'Retirer le filtre {{ name }}',
+                days: 'Jours',
               },
             },
           },
@@ -92,6 +108,10 @@ describe('PlanningGrid', () => {
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { data, paramMap: params } },
         { provide: PlanningApiService, useValue: { get, updateEvent } },
+        {
+          provide: BreakpointObserver,
+          useValue: { observe: () => of({ matches: true, breakpoints: screens[screen] }) },
+        },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(PlanningGrid);
@@ -489,6 +509,97 @@ describe('PlanningGrid', () => {
 
       expect(navigate).toHaveBeenCalledWith(['.', { categories: 'c1' }], expect.anything());
       expect(document.activeElement).toBe(element.querySelector('[aria-controls="grid-filters"]'));
+    });
+  });
+
+  describe('day views', () => {
+    const columnWidth = 300;
+    const frame = (element: HTMLElement) =>
+      element.querySelector<HTMLElement>('.planning-grid__frame')!;
+    const tabs = (element: HTMLElement) => [
+      ...element.querySelectorAll<HTMLButtonElement>('.planning-grid__tab'),
+    ];
+    const current = (element: HTMLElement) =>
+      tabs(element)
+        .filter((tab) => tab.hasAttribute('aria-current'))
+        .map((tab) => tab.getAttribute('aria-label'));
+
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        width: columnWidth,
+      } as DOMRect);
+      vi.setSystemTime(new Date('2026-11-29T10:00:00')); // a Sunday, third day of the planning
+    });
+
+    // The other tests need the real getBoundingClientRect
+    afterEach(() => vi.restoreAllMocks());
+
+    it('shows the whole planning without tabs on a desktop', async () => {
+      const { element } = await render();
+
+      expect(frame(element).style.getPropertyValue('--visible')).toBe('4');
+      expect(element.querySelector('.planning-grid__tabs')).toBeNull();
+      expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'instant' });
+    });
+
+    it('shows one day on a mobile, with a tab per day, on today', async () => {
+      const { element, text } = await render(planning, {}, 'mobile');
+
+      expect(frame(element).style.getPropertyValue('--visible')).toBe('1');
+      expect(element.querySelector('nav')?.getAttribute('aria-label')).toBe('Jours');
+      expect(tabs(element).map(text)).toEqual(['V', 'S', 'D', 'L']);
+      expect(tabs(element).map((tab) => tab.getAttribute('aria-label'))).toEqual([
+        'Vendredi',
+        'Samedi',
+        'Dimanche',
+        'Lundi',
+      ]);
+      expect(current(element)).toEqual(['Dimanche']);
+      expect(scrollTo).toHaveBeenCalledWith({ left: 2 * columnWidth, behavior: 'instant' });
+    });
+
+    it('opens on the first day when today is not in the planning', async () => {
+      vi.setSystemTime(new Date('2026-11-25T10:00:00')); // a Wednesday
+      const { element } = await render(planning, {}, 'mobile');
+
+      expect(current(element)).toEqual(['Vendredi']);
+      expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'instant' });
+    });
+
+    it('shows 3 days on a tablet around today, without going past the end', async () => {
+      const { element } = await render(planning, {}, 'tablet');
+
+      expect(frame(element).style.getPropertyValue('--visible')).toBe('3');
+      expect(current(element)).toEqual(['Samedi', 'Dimanche', 'Lundi']);
+      expect(scrollTo).toHaveBeenCalledWith({ left: columnWidth, behavior: 'instant' });
+    });
+
+    it('has no tabs on a tablet when all the days fit', async () => {
+      const { element } = await render({ ...planning, dayCount: 3 }, {}, 'tablet');
+
+      expect(frame(element).style.getPropertyValue('--visible')).toBe('3');
+      expect(element.querySelector('.planning-grid__tabs')).toBeNull();
+    });
+
+    it('brings the day of a tab into view, centered on a tablet', async () => {
+      const { fixture, element } = await render(planning, {}, 'tablet');
+
+      tabs(element)[0].click();
+      await fixture.whenStable();
+
+      // 'auto' lets the CSS scroll smoothly, unless reduced motion
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'auto' });
+      expect(current(element)).toEqual(['Vendredi', 'Samedi', 'Dimanche']);
+    });
+
+    it('follows a swipe in the tabs', async () => {
+      const { fixture, element } = await render(planning, {}, 'mobile');
+
+      Object.defineProperty(frame(element), 'scrollLeft', { value: 3 * columnWidth - 20 });
+      frame(element).dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+
+      expect(current(element)).toEqual(['Lundi']);
     });
   });
 });

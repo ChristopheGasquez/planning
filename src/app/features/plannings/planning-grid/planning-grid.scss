@@ -81,17 +81,51 @@
   min-height: calc(var(--grid-chrome) + var(--hours) * var(--grid-hour-min));
   max-height: calc(var(--grid-chrome) + var(--hours) * var(--grid-hour-max));
   overflow-x: auto;
+  // Column widths are computed from the frame width (cqi)
+  container-type: inline-size;
+  // One day per stop; the hours gutter stays over the left edge
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: var(--grid-gutter);
   border: var(--pla-border-width) solid var(--pla-color-line);
   border-radius: var(--pla-radius--lg);
   background-color: var(--pla-color-surface);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .planning-grid__frame {
+    scroll-behavior: smooth;
+  }
+}
+
+// Mobile day tabs (wireframe MobileGrille)
+.planning-grid__tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line);
+}
+
+.planning-grid__tab {
+  height: 48px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--pla-color-muted);
+  font: inherit;
+  font-weight: var(--pla-font-weight--semibold);
+  cursor: pointer;
+
+  &[aria-current] {
+    border-bottom-color: var(--pla-color-accent);
+    color: var(--pla-color-text);
+  }
+}
+
 .grid {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
-  // Until the tablet and mobile views (lot 12)
-  min-width: calc(var(--grid-gutter) + var(--days) * 120px);
+  // --visible days fill the frame, the others scroll (spec 7.3)
+  width: calc(var(--grid-gutter) + var(--days) * (100cqi - var(--grid-gutter)) / var(--visible));
 }
 
 .grid__head,
@@ -106,6 +140,17 @@
   border-bottom: var(--pla-border-width) solid var(--pla-color-line);
 }
 
+// The hours gutter and the corner above it stay in place over the scrolled days
+.grid__head::before {
+  content: '';
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  grid-row: 1;
+  grid-column: 1;
+  background-color: var(--pla-color-surface);
+}
+
 .grid__day {
   grid-row: 1;
   display: flex;
@@ -118,6 +163,7 @@
   font-weight: var(--pla-font-weight--semibold);
   letter-spacing: var(--pla-letter-spacing--label);
   text-transform: uppercase;
+  scroll-snap-align: start;
 
   &::after {
     content: '';
@@ -157,6 +203,10 @@
 
 .grid__hours {
   grid-column: 1;
+  position: sticky; // overrides the shared position: relative
+  left: 0;
+  z-index: 3; // above the blocks, dragged ones included
+  background-color: var(--pla-color-surface);
 
   span {
     position: absolute;
