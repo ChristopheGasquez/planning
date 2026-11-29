@@ -319,6 +319,47 @@ describe('PlanningGrid', () => {
       return menu;
     }
 
+    // Fake timers once rendered: whenStable() waits on the real ones, detectChanges() does not
+    function pointer(target: Element, type: string, pointerType: string) {
+      const event = new MouseEvent(type, { bubbles: true });
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      target.dispatchEvent(event);
+    }
+
+    it('lifts the block once the touch delay is over, before it moves (spec 6.3)', async () => {
+      const { fixture, block } = await render();
+      vi.useFakeTimers();
+
+      pointer(block('Piscine'), 'pointerdown', 'touch');
+      vi.advanceTimersByTime(399);
+      fixture.detectChanges();
+      expect(block('Piscine').classList).not.toContain('grid__event--ready');
+
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(block('Piscine').classList).toContain('grid__event--ready');
+
+      pointer(block('Piscine'), 'pointerup', 'touch');
+      fixture.detectChanges();
+      expect(block('Piscine').classList).not.toContain('grid__event--ready');
+    });
+
+    it('does not lift the block on a short tap, a scroll or the mouse', async () => {
+      const { fixture, block } = await render();
+      vi.useFakeTimers();
+
+      pointer(block('Piscine'), 'pointerdown', 'touch');
+      pointer(block('Piscine'), 'pointerup', 'touch');
+      pointer(block('Judo'), 'pointerdown', 'touch');
+      // The browser takes the touch over to scroll
+      pointer(block('Judo'), 'pointercancel', 'touch');
+      pointer(block('École'), 'pointerdown', 'mouse');
+      vi.advanceTimersByTime(400);
+      fixture.detectChanges();
+
+      expect(document.querySelector('.grid__event--ready')).toBeNull();
+    });
+
     it('opens no context menu on touch: the long press starts a drag', async () => {
       const { block } = await render();
 

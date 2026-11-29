@@ -88,9 +88,15 @@ export class PlanningGrid {
   // Loaded by the route resolver, reloaded when a dialog closes
   protected readonly planning = linkedSignal(() => this.#data()['planning'] as Planning);
   readonly #today = new Date().getDay() || 7; // ISO day
-  protected readonly dragDelay = { touch: 500, mouse: 0 }; // long press on touch (spec 7.3)
+  protected readonly dragDelay = { touch: 400, mouse: 0 }; // long press on touch (spec 7.3)
   /** Landing place of the block being dragged, shown live. */
   protected readonly dragging = signal<(EventPlace & { id: string }) | null>(null);
+  /**
+   * Block lifted at the end of the long press on touch, before it moves: the CDK starts the drag
+   * on the first move only.
+   */
+  protected readonly ready = signal<string | null>(null);
+  #pressTimer?: ReturnType<typeof setTimeout>;
   #justDragged = false;
   /** Days that fit the frame: 1 on mobile, 3 on tablet, else the whole planning. */
   protected readonly visible = computed(() => {
@@ -311,6 +317,19 @@ export class PlanningGrid {
       y: rect.top + (target.startMinute - event.startMinute) * grid.minuteHeight,
     };
   };
+
+  protected press(event: PointerEvent, id: string): void {
+    if (event.pointerType === 'touch') {
+      clearTimeout(this.#pressTimer);
+      this.#pressTimer = setTimeout(() => this.ready.set(id), this.dragDelay.touch);
+    }
+  }
+
+  /** Lifted finger, or a touch taken over by the browser to scroll (pointercancel). */
+  protected release(): void {
+    clearTimeout(this.#pressTimer);
+    this.ready.set(null);
+  }
 
   protected drop({ source }: CdkDragEnd<PlanningEvent>): void {
     const target = this.dragging();
