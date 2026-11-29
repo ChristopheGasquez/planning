@@ -37,14 +37,14 @@ describe('ThemeService', () => {
     expect(create().theme()).toBe('system');
   });
 
-  it('applies and stores a chosen theme', () => {
+  it.each(['elegant-dark', 'pop'] as const)('applies and stores a chosen theme: %s', (theme) => {
     const service = create();
 
-    service.theme.set('elegant-dark');
+    service.theme.set(theme);
     TestBed.tick();
 
-    expect(html.getAttribute('data-theme')).toBe('elegant-dark');
-    expect(localStorage.getItem('theme')).toBe('elegant-dark');
+    expect(html.getAttribute('data-theme')).toBe(theme);
+    expect(localStorage.getItem('theme')).toBe(theme);
   });
 
   it('forgets the choice when going back to the system', () => {

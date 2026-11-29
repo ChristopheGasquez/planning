@@ -1,9 +1,11 @@
 @use 'elegant-light';
 @use 'elegant-dark';
 @use 'kids';
+@use 'pop';
 
 // Categories store a tint slot: a slot keeps the same hue family in every theme
-// (1 green, 2 orange, 3 blue, 4 violet, 5 yellow)
+// (1 green, 2 orange, 3 blue, 4 violet, 5 yellow, 6 turquoise, 7 red, 8 pink, 9 dark gray,
+// 10 light gray)
 
 // No stored choice: follow the system, live
 :root {
@@ -28,6 +30,10 @@
   @include kids.theme;
 }
 
+[data-theme='pop'] {
+  @include pop.theme;
+}
+
 // Derived colors: computed, never set by a theme
 :root {
   --pla-color-line-soft: color-mix(in oklab, var(--pla-color-line) 55%, var(--pla-color-surface));
@@ -42,6 +48,9 @@ body {
   min-height: 100dvh;
   margin: 0;
   background-color: var(--pla-color-bg);
+  // Optional pattern of a theme, on the page background only
+  background-image: var(--pla-bg-pattern, none);
+  background-size: var(--pla-bg-pattern-size, auto);
   color: var(--pla-color-text);
   font-family: var(--pla-font-body);
   font-size: var(--pla-font-size--md);

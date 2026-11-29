@@ -4,7 +4,7 @@ export const PLANNING_LIMITS = {
   maxCategoriesPerPlanning: 20,
   maxEventsPerPlanning: 500,
   colorMin: 1,
-  colorMax: 5,
+  colorMax: 10,
   dayMin: 1,
   dayMax: 7,
   minutesPerDay: 1440,

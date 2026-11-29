@@ -69,3 +69,33 @@ export function eventErrors(
   }
   return errors;
 }
+
+export interface Area {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** Edge zones of a scroll area: a share of its size, at least the minimum. */
+const EDGE_SHARE = 0.15;
+const EDGE_MIN = 32;
+
+/**
+ * Where to scroll while a block is dragged to an edge of the visible area: -1 (left, up), 1 (right,
+ * down) or 0 on each axis. Only toward the edge the pointer moved to since `from` (the pickup
+ * point), so that a block picked up near an edge does not scroll by itself.
+ */
+export function edgeScroll(point: Point, from: Point, area: Area): Point {
+  const along = (value: number, start: number, end: number, origin: number) => {
+    const zone = Math.max(EDGE_MIN, (end - start) * EDGE_SHARE);
+    if (value < start + zone && value < origin) {
+      return -1;
+    }
+    return value > end - zone && value > origin ? 1 : 0;
+  };
+  return {
+    x: along(point.x, area.left, area.right, from.x),
+    y: along(point.y, area.top, area.bottom, from.y),
+  };
+}

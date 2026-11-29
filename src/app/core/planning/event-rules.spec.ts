@@ -1,4 +1,4 @@
-import { dragTo, eventErrors, moveBy, slotAt } from './event-rules';
+import { dragTo, edgeScroll, eventErrors, moveBy, slotAt } from './event-rules';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 const range = { startMinute: h(8), endMinute: h(18) };
@@ -112,5 +112,39 @@ describe('dragTo', () => {
       startMinute: h(17, 37),
       endMinute: h(18),
     });
+  });
+});
+
+describe('edgeScroll', () => {
+  // 400 x 200 px: 60 px edges across (15 %), 32 px edges down (the minimum)
+  const area = { left: 0, right: 400, top: 0, bottom: 200 };
+  const middle = { x: 200, y: 100 };
+
+  it('scrolls nowhere in the middle', () => {
+    expect(edgeScroll({ x: 250, y: 120 }, middle, area)).toEqual({ x: 0, y: 0 });
+  });
+
+  it('scrolls toward the edge the pointer moved to', () => {
+    expect(edgeScroll({ x: 350, y: 100 }, middle, area)).toEqual({ x: 1, y: 0 });
+    expect(edgeScroll({ x: 50, y: 100 }, middle, area)).toEqual({ x: -1, y: 0 });
+    expect(edgeScroll({ x: 200, y: 170 }, middle, area)).toEqual({ x: 0, y: 1 });
+    expect(edgeScroll({ x: 200, y: 30 }, middle, area)).toEqual({ x: 0, y: -1 });
+    expect(edgeScroll({ x: 380, y: 190 }, middle, area)).toEqual({ x: 1, y: 1 });
+  });
+
+  it('keeps scrolling past the edges', () => {
+    expect(edgeScroll({ x: 450, y: -20 }, middle, area)).toEqual({ x: 1, y: -1 });
+  });
+
+  it('has edges of at least 32 px', () => {
+    expect(edgeScroll({ x: 200, y: 167 }, middle, area).y).toBe(0);
+    expect(edgeScroll({ x: 200, y: 169 }, middle, area).y).toBe(1);
+  });
+
+  it('does not scroll for a block picked up at an edge, until the pointer moves toward it', () => {
+    const picked = { x: 380, y: 100 };
+    expect(edgeScroll(picked, picked, area)).toEqual({ x: 0, y: 0 });
+    expect(edgeScroll({ x: 370, y: 100 }, picked, area)).toEqual({ x: 0, y: 0 });
+    expect(edgeScroll({ x: 385, y: 100 }, picked, area)).toEqual({ x: 1, y: 0 });
   });
 });

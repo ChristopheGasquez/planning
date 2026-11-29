@@ -47,7 +47,9 @@ type CategoryGroup = FormGroup<{
   color: FormControl<CategoryColor>;
 }>;
 
-const COLORS: CategoryColor[] = [1, 2, 3, 4, 5];
+const COLORS: CategoryColor[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// The first five hues: the grays and the others stay for the categories added after
+const DEFAULT_COLORS = COLORS.slice(0, 5);
 
 @Component({
   selector: 'app-planning-form',
@@ -120,7 +122,7 @@ export class PlanningForm {
           this.#fill(this.#source);
         } else {
           // Default categories: one per tint, named after it (spec 4.2)
-          COLORS.forEach((color) =>
+          DEFAULT_COLORS.forEach((color) =>
             this.categories.push(this.#category({ name: this.#colorName(color), color })),
           );
         }
@@ -133,11 +135,14 @@ export class PlanningForm {
   }
 
   protected addCategory(): void {
-    this.categories.push(this.#category({ name: '', color: this.#nextColor() }));
-    // Name it right away, the add button kept in view below it
+    const color = this.#nextColor();
+    this.categories.push(this.#category({ name: this.#colorName(color), color }));
+    // Named after its tint, selected: typing renames it; the add button kept in view below it
     afterNextRender(
       () => {
-        this.categoryNames().at(-1)?.nativeElement.focus({ preventScroll: true });
+        const name = this.categoryNames().at(-1)?.nativeElement;
+        name?.focus({ preventScroll: true });
+        name?.select();
         this.addCategoryButton()?.nativeElement.scrollIntoView({ block: 'nearest' });
       },
       { injector: this.#injector },

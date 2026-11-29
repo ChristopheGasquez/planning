@@ -132,6 +132,7 @@
                 [cdkDragData]="placed.event"
                 [cdkDragStartDelay]="dragDelay"
                 [cdkDragConstrainPosition]="snap"
+                (cdkDragStarted)="startDrag()"
                 (cdkDragEnded)="drop($event)"
                 (pointerdown)="press($event, placed.event.id)"
                 (pointerup)="release()"
@@ -141,6 +142,9 @@
                 [class.nd]="!placed.category"
                 [style.--pla-cat]="
                   placed.category ? 'var(--pla-color-cat-' + placed.category.color + ')' : null
+                "
+                [style.--pla-cat-text]="
+                  placed.category ? 'var(--pla-color-cat-' + placed.category.color + '-on)' : null
                 "
                 [style.top.%]="offset(placed.event.startMinute)"
                 [style.height.%]="offset(placed.event.endMinute) - offset(placed.event.startMinute)"
