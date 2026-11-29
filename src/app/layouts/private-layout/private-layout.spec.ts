@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, throwError } from 'rxjs';
@@ -9,6 +9,7 @@ class Page {}
 
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
+import { ProgressService } from '../../core/services/progress.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { PrivateLayout } from './private-layout';
 
@@ -198,5 +199,18 @@ describe('PrivateLayout', () => {
     await navigation;
     await fixture.whenStable();
     expect(progress()).toBeNull();
+  });
+
+  it('shows the progress bar while a page loads', async () => {
+    const { fixture, element } = await render();
+    const loading = signal(true);
+    TestBed.runInInjectionContext(() => TestBed.inject(ProgressService).track(loading));
+
+    await fixture.whenStable();
+    expect(element.querySelector('[role="progressbar"]')).not.toBeNull();
+
+    loading.set(false);
+    await fixture.whenStable();
+    expect(element.querySelector('[role="progressbar"]')).toBeNull();
   });
 });

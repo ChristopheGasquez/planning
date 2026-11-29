@@ -20,6 +20,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, finalize, map } from 'rxjs/operators';
 
 import { AuthService } from '../../core/services/auth.service';
+import { ProgressService } from '../../core/services/progress.service';
 import { Theme, ThemeService } from '../../core/services/theme.service';
 
 @Component({
@@ -40,6 +41,7 @@ import { Theme, ThemeService } from '../../core/services/theme.service';
 export class PrivateLayout {
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
+  protected readonly progress = inject(ProgressService);
   readonly #router = inject(Router);
   protected readonly loggingOut = signal(false);
   // Resolvers and lazy pages: a navigation can take a while

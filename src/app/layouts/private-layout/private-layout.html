@@ -15,7 +15,7 @@
   </button>
 </header>
 
-@if (navigating()) {
+@if (navigating() || progress.active()) {
   <div
     class="private-layout__progress"
     role="progressbar"

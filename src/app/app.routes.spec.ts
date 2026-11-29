@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
@@ -10,7 +10,9 @@ import { PlanningApiService } from './core/services/planning-api.service';
 
 describe('routes', () => {
   const get = vi.fn();
+  const list = vi.fn();
 
+  beforeEach(() => list.mockReturnValue(of([])));
   afterEach(() => vi.resetAllMocks());
 
   async function navigate(url: string, signedIn: boolean) {
@@ -35,7 +37,7 @@ describe('routes', () => {
         {
           provide: PlanningApiService,
           useValue: {
-            list: () => of([]),
+            list,
             get: get.mockReturnValue(
               of({
                 id: 'p1',
@@ -63,6 +65,18 @@ describe('routes', () => {
     expect(
       harness.routeNativeElement?.querySelector('app-private-layout app-planning-list'),
     ).toBeTruthy();
+  });
+
+  it('shows the progress bar while the plannings load', async () => {
+    const plannings = new Subject<[]>();
+    list.mockReturnValue(plannings);
+    const { harness } = await navigate('/', true);
+    const progress = () => harness.routeNativeElement?.querySelector('[role="progressbar"]');
+    expect(progress()).toBeTruthy();
+
+    plannings.next([]);
+    await harness.fixture.whenStable();
+    expect(progress()).toBeFalsy();
   });
 
   it.each(['/new', '/p1/edit', '/p1/duplicate?events=true'])(
