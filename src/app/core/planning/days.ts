@@ -16,3 +16,16 @@ export function lastDay(firstDay: number, dayCount: number): number {
 export function dayCountBetween(firstDay: number, lastDay: number): number {
   return ((lastDay - firstDay + WEEK) % WEEK) + 1;
 }
+
+/**
+ * Index of the first day shown when only `visible` days fit (spec 7.3): today if it is in the
+ * planning, else the first day; with several days, today is centered without going past the ends.
+ */
+export function firstShownIndex(days: number[], today: number, visible: number): number {
+  const index = days.indexOf(today);
+  if (index < 0) {
+    return 0;
+  }
+  const start = index - Math.floor((visible - 1) / 2);
+  return Math.max(0, Math.min(start, days.length - visible));
+}

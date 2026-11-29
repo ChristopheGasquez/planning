@@ -1,3 +1,5 @@
 // Media queries cannot read CSS custom properties: breakpoints are Sass variables
 // Below: phones (spec 7.3)
 $mobile: 600px;
+// Below: tablets and small screens, 3 days (spec 7.3)
+$tablet: 1024px;

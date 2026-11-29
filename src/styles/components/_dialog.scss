@@ -1,3 +1,5 @@
+@use '../variables/breakpoints';
+
 // Host class of every dialog component, rendered in the CDK overlay
 .dialog {
   display: flex;
@@ -81,4 +83,54 @@
 .dialog__head--separated {
   padding-bottom: var(--pla-spacing--md);
   border-bottom: var(--pla-border-width) solid var(--pla-color-line-soft);
+}
+
+// Mobile panes (spec 7.3), set by the dialog config `panelClass`
+@media (width < breakpoints.$mobile) {
+  // The CDK centers the pane with align-items on its wrapper: align-self wins
+  .dialog-pane--sheet {
+    align-self: flex-end;
+
+    .dialog,
+    .menu {
+      width: 100vw;
+      max-height: 85dvh;
+      margin: 0;
+      border-bottom: 0;
+      border-radius: var(--pla-radius--lg) var(--pla-radius--lg) 0 0;
+    }
+
+    // The detail has no scrolling body of its own
+    .dialog {
+      overflow-y: auto;
+    }
+  }
+
+  .dialog-pane--fullscreen {
+    .dialog {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+
+    // The form and its body take the free height: the actions stay at the bottom of the screen
+    .dialog > form,
+    .dialog__body {
+      flex: 1;
+    }
+  }
+}
+
+@media (width < breakpoints.$mobile) and (prefers-reduced-motion: no-preference) {
+  .dialog-pane--sheet {
+    animation: dialog-sheet-rise 200ms ease-out;
+  }
+}
+
+@keyframes dialog-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
 }

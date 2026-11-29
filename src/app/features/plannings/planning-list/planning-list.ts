@@ -8,6 +8,7 @@ import { filter, switchMap } from 'rxjs/operators';
 import { PlanningSummary } from '../../../core/models/planning.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
+import { ProgressService } from '../../../core/services/progress.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
 import { PlusIcon } from '../../../shared/components/plus-icon/plus-icon';
@@ -35,6 +36,10 @@ export class PlanningList {
   readonly #toast = inject(ToastService);
 
   protected readonly plannings = rxResource({ stream: () => this.#api.list() });
+
+  constructor() {
+    inject(ProgressService).track(this.plannings.isLoading);
+  }
 
   protected clear(planning: PlanningSummary): void {
     this.#confirm

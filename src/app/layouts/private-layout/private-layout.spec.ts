@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, throwError } from 'rxjs';
@@ -9,6 +9,7 @@ class Page {}
 
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
+import { ProgressService } from '../../core/services/progress.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { PrivateLayout } from './private-layout';
 
@@ -38,7 +39,11 @@ describe('PrivateLayout', () => {
         }),
       ],
       providers: [
-        provideRouter([{ path: 'slow', canActivate: [() => gate], component: Page }]),
+        provideRouter([
+          { path: 'slow', canActivate: [() => gate], component: Page },
+          { path: 'grid', component: Page, data: { compactHeader: true } },
+          { path: 'list', component: Page },
+        ]),
         {
           provide: AuthService,
           useValue: {
@@ -165,6 +170,19 @@ describe('PrivateLayout', () => {
     expect((await openMenu()).logoutItem.getAttribute('aria-disabled')).not.toBe('true');
   });
 
+  it('gives way on mobile to the header of a page that has its own', async () => {
+    const { fixture, element } = await render();
+    const header = element.querySelector('.private-layout__header')!;
+
+    await TestBed.inject(Router).navigateByUrl('/grid');
+    await fixture.whenStable();
+    expect(header.classList).toContain('private-layout__header--page');
+
+    await TestBed.inject(Router).navigateByUrl('/list');
+    await fixture.whenStable();
+    expect(header.classList).not.toContain('private-layout__header--page');
+  });
+
   it('shows a progress bar while navigating', async () => {
     const { fixture, element } = await render();
     const progress = () => element.querySelector('[role="progressbar"]');
@@ -181,5 +199,18 @@ describe('PrivateLayout', () => {
     await navigation;
     await fixture.whenStable();
     expect(progress()).toBeNull();
+  });
+
+  it('shows the progress bar while a page loads', async () => {
+    const { fixture, element } = await render();
+    const loading = signal(true);
+    TestBed.runInInjectionContext(() => TestBed.inject(ProgressService).track(loading));
+
+    await fixture.whenStable();
+    expect(element.querySelector('[role="progressbar"]')).not.toBeNull();
+
+    loading.set(false);
+    await fixture.whenStable();
+    expect(element.querySelector('[role="progressbar"]')).toBeNull();
   });
 });

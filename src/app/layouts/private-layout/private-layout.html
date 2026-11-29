@@ -1,4 +1,6 @@
-<header class="private-layout__header">
+<header
+  class="private-layout__header"
+  [class.private-layout__header--page]="compactHeader()">
   <a
     class="private-layout__brand"
     routerLink="/">
@@ -13,7 +15,7 @@
   </button>
 </header>
 
-@if (navigating()) {
+@if (navigating() || progress.active()) {
   <div
     class="private-layout__progress"
     role="progressbar"

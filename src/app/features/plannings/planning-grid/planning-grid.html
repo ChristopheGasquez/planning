@@ -5,7 +5,7 @@
         class="planning-grid__back"
         routerLink="/">
         <app-back-icon />
-        {{ 'grid.back' | transloco }}
+        <span class="planning-grid__back-label">{{ 'grid.back' | transloco }}</span>
       </a>
       <h1>{{ planning().name }}</h1>
       <!-- The grid shows it already; the hour labels are hidden from screen readers -->
@@ -27,7 +27,7 @@
         aria-controls="grid-filters"
         [attr.aria-label]="'grid.filter' | transloco"
         [attr.aria-expanded]="filtersOpen()"
-        (click)="filtersOpen.set(!filtersOpen())">
+        (click)="toggleFilters()">
         <app-filter-icon />
       </button>
       <button
@@ -64,14 +64,36 @@
     </div>
   }
 
+  <!-- Mobile and tablet: the tabs show where the visible days stand in the planning -->
+  @if (visible() < days().length) {
+    <nav
+      class="planning-grid__tabs"
+      [attr.aria-label]="'grid.days' | transloco"
+      [style.--days]="days().length">
+      @for (column of days(); track column.day; let index = $index) {
+        <button
+          type="button"
+          class="planning-grid__tab"
+          [attr.aria-label]="'days.' + column.day | transloco"
+          [attr.aria-current]="inView(index) || null"
+          (click)="showDay(column.day)">
+          {{ 'daysShort.' + column.day | transloco }}
+        </button>
+      }
+    </nav>
+  }
+
   <div
+    #frame
     class="planning-grid__frame"
     [style.--days]="days().length"
+    [style.--visible]="visible()"
     [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
     <div class="grid">
       <div class="grid__head">
         @for (column of days(); track column.day; let index = $index) {
           <div
+            #dayHead
             class="grid__day"
             [style.grid-column]="index + 2"
             [class.grid__day--today]="column.today">
@@ -111,6 +133,10 @@
                 [cdkDragStartDelay]="dragDelay"
                 [cdkDragConstrainPosition]="snap"
                 (cdkDragEnded)="drop($event)"
+                (pointerdown)="press($event, placed.event.id)"
+                (pointerup)="release()"
+                (pointercancel)="release()"
+                [class.grid__event--ready]="ready() === placed.event.id"
                 [class.cat]="placed.category"
                 [class.nd]="!placed.category"
                 [style.--pla-cat]="
@@ -179,6 +205,11 @@
   (overlayOutsideClick)="closeFilters($event)"
   (overlayKeydown)="closeFilters($event)"
   (detach)="filtersOpen.set(false)">
+  <ng-container [ngTemplateOutlet]="filtersPanel" />
+</ng-template>
+
+<!-- Next to the button or, on mobile, in a dialog -->
+<ng-template #filtersPanel>
   <div
     id="grid-filters"
     class="menu"

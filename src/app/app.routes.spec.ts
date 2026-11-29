@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withRouterConfig } from '@angular/router';
+import { provideRouter, Router, Routes, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
@@ -10,7 +10,9 @@ import { PlanningApiService } from './core/services/planning-api.service';
 
 describe('routes', () => {
   const get = vi.fn();
+  const list = vi.fn();
 
+  beforeEach(() => list.mockReturnValue(of([])));
   afterEach(() => vi.resetAllMocks());
 
   async function navigate(url: string, signedIn: boolean) {
@@ -35,7 +37,7 @@ describe('routes', () => {
         {
           provide: PlanningApiService,
           useValue: {
-            list: () => of([]),
+            list,
             get: get.mockReturnValue(
               of({
                 id: 'p1',
@@ -63,6 +65,18 @@ describe('routes', () => {
     expect(
       harness.routeNativeElement?.querySelector('app-private-layout app-planning-list'),
     ).toBeTruthy();
+  });
+
+  it('shows the progress bar while the plannings load', async () => {
+    const plannings = new Subject<[]>();
+    list.mockReturnValue(plannings);
+    const { harness } = await navigate('/', true);
+    const progress = () => harness.routeNativeElement?.querySelector('[role="progressbar"]');
+    expect(progress()).toBeTruthy();
+
+    plannings.next([]);
+    await harness.fixture.whenStable();
+    expect(progress()).toBeFalsy();
   });
 
   it.each(['/new', '/p1/edit', '/p1/duplicate?events=true'])(
@@ -136,10 +150,11 @@ describe('routes', () => {
 
     it('are kept by the event detail actions and when it closes', async () => {
       const { harness } = await navigate(`${filtered}/events/e1`, true);
-      // The dialog opens once its component is loaded
+      // The dialog opens once its component is loaded; its elements exist before their bindings,
+      // and a click on the menu button before them opens nothing
       const detail = await vi.waitFor(() => {
         const element = document.querySelector('app-event-detail');
-        expect(element).not.toBeNull();
+        expect(element?.querySelector('h2')?.textContent).toContain('Judo');
         return element!;
       });
 
@@ -153,6 +168,27 @@ describe('routes', () => {
       detail.querySelector<HTMLButtonElement>('.dialog__close')!.click();
       await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(filtered));
     });
+  });
+
+  it('puts the event detail in a panel from the bottom on mobile, the forms full screen', () => {
+    const dialogs = (list: Routes, parent = ''): [string, string][] =>
+      list.flatMap((route) => {
+        const path = [parent, route.path].filter(Boolean).join('/');
+        const own: [string, string][] = route.data?.['dialog']
+          ? [[path, route.data['config'].panelClass]]
+          : [];
+        return [...own, ...dialogs(route.children ?? [], path)];
+      });
+
+    expect(dialogs(routes)).toEqual([
+      ['new', 'dialog-pane--fullscreen'],
+      [':id/edit', 'dialog-pane--fullscreen'],
+      [':id/duplicate', 'dialog-pane--fullscreen'],
+      ['plannings/:id/edit', 'dialog-pane--fullscreen'],
+      ['plannings/:id/events/new', 'dialog-pane--fullscreen'],
+      ['plannings/:id/events/:eventId', 'dialog-pane--sheet'],
+      ['plannings/:id/events/:eventId/edit', 'dialog-pane--fullscreen'],
+    ]);
   });
 
   it('opens the planning form over the grid, for the planning of the URL', async () => {
