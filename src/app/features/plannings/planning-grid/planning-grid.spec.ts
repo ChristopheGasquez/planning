@@ -221,6 +221,8 @@ describe('PlanningGrid', () => {
     expect(text(school.querySelector('.grid__category'))).toBe('École');
     expect(school.classList).toContain('cat');
     expect(school.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-3)');
+    // Text color of the tint, when the theme sets one
+    expect(school.style.getPropertyValue('--pla-cat-text')).toBe('var(--pla-color-cat-3-on)');
   });
 
   it('shows "Non définie" without a category or with an unknown one', async () => {
@@ -228,6 +230,7 @@ describe('PlanningGrid', () => {
 
     for (const title of ['Piscine', 'Judo']) {
       expect(block(title).classList).toContain('nd');
+      expect(block(title).style.getPropertyValue('--pla-cat-text')).toBe('');
       expect(text(block(title).querySelector('.grid__category'))).toBe('Non définie');
     }
   });

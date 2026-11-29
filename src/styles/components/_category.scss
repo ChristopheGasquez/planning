@@ -1,4 +1,6 @@
-// A category is a single tint passed in --pla-cat, e.g. style="--pla-cat: var(--pla-color-cat-3)"
+// A category is a single tint passed in --pla-cat, e.g. style="--pla-cat: var(--pla-color-cat-3)",
+// and its text color in --pla-cat-text, e.g. var(--pla-color-cat-3-on): a theme sets it for the
+// tints that need a text of their own; unset, the theme text color applies
 .cat {
   background-color: color-mix(
     in oklab,
@@ -9,7 +11,7 @@
   color: color-mix(
     in oklab,
     var(--pla-cat) var(--pla-cat-ink, 50%),
-    var(--pla-cat-on, var(--pla-color-text))
+    var(--pla-cat-text, var(--pla-cat-on, var(--pla-color-text)))
   );
 }
 

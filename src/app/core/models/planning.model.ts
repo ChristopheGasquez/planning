@@ -1,7 +1,7 @@
 // Shapes of the planning API (Swagger <apiUrl>/docs/planning-json)
 
 // Tint slot of the theme palette, never a color code
-export type CategoryColor = 1 | 2 | 3 | 4 | 5;
+export type CategoryColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export interface TimeRange {
   startMinute: number;
