@@ -132,6 +132,7 @@
                 [cdkDragData]="placed.event"
                 [cdkDragStartDelay]="dragDelay"
                 [cdkDragConstrainPosition]="snap"
+                (cdkDragStarted)="startDrag()"
                 (cdkDragEnded)="drop($event)"
                 (pointerdown)="press($event, placed.event.id)"
                 (pointerup)="release()"

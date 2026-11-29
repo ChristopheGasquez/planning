@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Dialog } from '@angular/cdk/dialog';
-import { CdkDrag, CdkDragEnd, DragConstrainPosition } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragEnd, DragConstrainPosition, DragRef } from '@angular/cdk/drag-drop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
@@ -9,6 +9,7 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -26,7 +27,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Planning, PlanningCategory, PlanningEvent } from '../../../core/models/planning.model';
 import { firstShownIndex, lastDay, planningDays } from '../../../core/planning/days';
-import { dragTo, EventPlace, slotAt } from '../../../core/planning/event-rules';
+import { dragTo, edgeScroll, EventPlace, Point, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -40,6 +41,8 @@ const NONE = 'none'; // "Non définie" in the URL
 // Same values as $mobile and $tablet (src/styles/variables/_breakpoints.scss)
 const MOBILE = '(width < 600px)';
 const TABLET = '(width < 1024px)';
+/** Pause of the dragged block at an edge before each scroll step (a day or an hour). */
+const EDGE_DELAY = 400;
 
 interface FilterOption {
   key: string;
@@ -98,6 +101,15 @@ export class PlanningGrid {
   protected readonly ready = signal<string | null>(null);
   #pressTimer?: ReturnType<typeof setTimeout>;
   #justDragged = false;
+  /** Drag in progress: last pointer, scroll positions at its start, edge scrolling. */
+  #drag: {
+    move?: { point: Point; ref: DragRef; rect: DOMRect; pickup: Point };
+    scroller: HTMLElement | null;
+    start: Point;
+    direction: Point;
+    timer?: ReturnType<typeof setInterval>;
+    stop: () => void;
+  } | null = null;
   /** Days that fit the frame: 1 on mobile, 3 on tablet, else the whole planning. */
   protected readonly visible = computed(() => {
     const count = this.planning().dayCount;
@@ -142,6 +154,7 @@ export class PlanningGrid {
         { passive: true },
       );
     });
+    inject(DestroyRef).onDestroy(() => this.#drag?.stop());
     // Opens on today or the first day (spec 7.3), again when the number of visible days changes
     afterRenderEffect(() => {
       const visible = this.visible();
@@ -301,6 +314,18 @@ export class PlanningGrid {
 
   /** Snaps the dragged block to the day columns and 15-minute steps (spec 6.3). */
   protected readonly snap: DragConstrainPosition = (point, ref, rect, pickup) => {
+    if (this.#drag) {
+      this.#drag.move = { point, ref, rect, pickup };
+      this.#edge(point, { x: rect.left + pickup.x, y: rect.top + pickup.y });
+    }
+    return this.#place(point, ref, rect, pickup);
+  };
+
+  /**
+   * Landing place of the block under the pointer. The block moves with the scrolled grid: a scroll
+   * since the drag start adds to the pointer move.
+   */
+  #place(point: Point, ref: DragRef, rect: DOMRect, pickup: Point): Point {
     const event = (ref.data as CdkDrag<PlanningEvent>).data;
     const column = ref.getRootElement().parentElement!;
     const { startMinute, endMinute } = this.planning();
@@ -309,14 +334,90 @@ export class PlanningGrid {
       minuteHeight: column.clientHeight / (endMinute - startMinute),
     };
     const days = this.days().map((item) => item.day);
-    const offset = { x: point.x - pickup.x - rect.left, y: point.y - pickup.y - rect.top };
+    const scrolled = this.#scrolled();
+    const offset = {
+      x: point.x - pickup.x - rect.left + scrolled.x,
+      y: point.y - pickup.y - rect.top + scrolled.y,
+    };
     const target = dragTo(event, days, this.planning(), offset, grid);
     this.dragging.set({ id: event.id, ...target });
     return {
       x: rect.left + (days.indexOf(target.day) - days.indexOf(event.day)) * grid.columnWidth,
       y: rect.top + (target.startMinute - event.startMinute) * grid.minuteHeight,
     };
-  };
+  }
+
+  /** Scroll of the frame (days) and of its scrolling parent (hours) since the drag start. */
+  #scrolled(): Point {
+    if (!this.#drag) {
+      return { x: 0, y: 0 };
+    }
+    const { scroller, start } = this.#drag;
+    return {
+      x: this.frame().nativeElement.scrollLeft - start.x,
+      y: (scroller?.scrollTop ?? 0) - start.y,
+    };
+  }
+
+  /** Days and hours out of view: the frame and its scrolling parent follow the dragged block. */
+  protected startDrag(): void {
+    const frame = this.frame().nativeElement;
+    const scroller = scrollParent(frame);
+    // The CDK places the block on pointer moves only: after a scroll, it is placed here
+    const follow = () => {
+      const move = this.#drag?.move;
+      if (move) {
+        const { x, y } = this.#place(move.point, move.ref, move.rect, move.pickup);
+        const left = Math.round(x - move.rect.left);
+        const top = Math.round(y - move.rect.top);
+        // Same transform as the CDK, which takes over on the next move
+        move.ref.getRootElement().style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      }
+    };
+    frame.addEventListener('scroll', follow, { passive: true });
+    scroller?.addEventListener('scroll', follow, { passive: true });
+    this.#drag = {
+      scroller,
+      start: { x: frame.scrollLeft, y: scroller?.scrollTop ?? 0 },
+      direction: { x: 0, y: 0 },
+      stop: () => {
+        clearInterval(this.#drag?.timer);
+        frame.removeEventListener('scroll', follow);
+        scroller?.removeEventListener('scroll', follow);
+        this.#drag = null;
+      },
+    };
+  }
+
+  /** Scrolls a day or an hour each pause of the pointer at an edge, toward it. */
+  #edge(point: Point, from: Point): void {
+    const drag = this.#drag!;
+    const frame = this.frame().nativeElement;
+    const hours = frame.querySelector('.grid__hours')!.getBoundingClientRect();
+    const bounds = frame.getBoundingClientRect();
+    const view = drag.scroller?.getBoundingClientRect() ?? bounds;
+    const direction = edgeScroll(point, from, {
+      left: hours.right, // the sticky hours cover the left of the frame
+      right: bounds.right,
+      top: view.top,
+      bottom: view.bottom,
+    });
+    if (direction.x === drag.direction.x && direction.y === drag.direction.y) {
+      return;
+    }
+    clearInterval(drag.timer);
+    drag.direction = direction;
+    if (!direction.x && !direction.y) {
+      return;
+    }
+    const { startMinute, endMinute } = this.planning();
+    const hourHeight = (hours.height / (endMinute - startMinute)) * 60;
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    drag.timer = setInterval(() => {
+      frame.scrollBy({ left: direction.x * this.#columnWidth(), behavior });
+      drag.scroller?.scrollBy({ top: direction.y * hourHeight, behavior });
+    }, EDGE_DELAY);
+  }
 
   protected press(event: PointerEvent, id: string): void {
     if (event.pointerType === 'touch') {
@@ -332,6 +433,7 @@ export class PlanningGrid {
   }
 
   protected drop({ source }: CdkDragEnd<PlanningEvent>): void {
+    this.#drag?.stop();
     const target = this.dragging();
     const event = source.data;
     this.dragging.set(null);
@@ -367,4 +469,14 @@ export class PlanningGrid {
       error: (error: unknown) => this.#toast.error(error),
     });
   }
+}
+
+/** First scrolling ancestor; the frame itself scrolls only horizontally. */
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(parent).overflowY)) {
+      return parent;
+    }
+  }
+  return null;
 }
