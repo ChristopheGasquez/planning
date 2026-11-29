@@ -102,6 +102,15 @@
     "6": "Saturday",
     "7": "Sunday"
   },
+  "daysShort": {
+    "1": "Mo",
+    "2": "Tu",
+    "3": "We",
+    "4": "Th",
+    "5": "Fr",
+    "6": "Sa",
+    "7": "Su"
+  },
   "form": {
     "required": "This field is required.",
     "maxLength": "{{ max }} characters maximum."
@@ -161,7 +170,8 @@
     "filter": "Filter",
     "filterTitle": "Show categories",
     "activeFilters": "Active filters:",
-    "removeFilter": "Remove the {{ name }} filter"
+    "removeFilter": "Remove the {{ name }} filter",
+    "days": "Days"
   },
   "eventForm": {
     "title": {

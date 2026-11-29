@@ -1,9 +1,11 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkDrag, CdkDragEnd, DragConstrainPosition } from '@angular/cdk/drag-drop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   ElementRef,
@@ -11,7 +13,9 @@ import {
   Injector,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -19,7 +23,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Planning, PlanningCategory, PlanningEvent } from '../../../core/models/planning.model';
-import { lastDay, planningDays } from '../../../core/planning/days';
+import { firstShownIndex, lastDay, planningDays } from '../../../core/planning/days';
 import { dragTo, EventPlace, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
@@ -31,6 +35,9 @@ import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 
 const NONE = 'none'; // "Non définie" in the URL
+// Same values as $mobile and $tablet (src/styles/variables/_breakpoints.scss)
+const MOBILE = '(width < 600px)';
+const TABLET = '(width < 1024px)';
 
 interface FilterOption {
   key: string;
@@ -69,6 +76,11 @@ export class PlanningGrid {
   readonly #data = toSignal(this.#route.data, { requireSync: true });
   readonly #params = toSignal(this.#route.paramMap, { requireSync: true });
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
+  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
+  private readonly dayHeads = viewChildren<ElementRef<HTMLElement>>('dayHead');
+  readonly #screen = toSignal(inject(BreakpointObserver).observe([MOBILE, TABLET]), {
+    requireSync: true,
+  });
   // Loaded by the route resolver, reloaded when a dialog closes
   protected readonly planning = linkedSignal(() => this.#data()['planning'] as Planning);
   readonly #today = new Date().getDay() || 7; // ISO day
@@ -76,6 +88,14 @@ export class PlanningGrid {
   /** Landing place of the block being dragged, shown live. */
   protected readonly dragging = signal<(EventPlace & { id: string }) | null>(null);
   #justDragged = false;
+  /** Days that fit the frame: 1 on mobile, 3 on tablet, else the whole planning. */
+  protected readonly visible = computed(() => {
+    const count = this.planning().dayCount;
+    const { breakpoints } = this.#screen();
+    return Math.min(count, breakpoints[MOBILE] ? 1 : breakpoints[TABLET] ? 3 : count);
+  });
+  /** Index of the first day in view. */
+  protected readonly shown = signal(0);
 
   constructor() {
     // A mouse drag ends with a click on the block: it must not open the detail
@@ -89,6 +109,49 @@ export class PlanningGrid {
       },
       true,
     );
+    // Not a template listener: a scroll runs change detection only when the day in view changes
+    afterNextRender(() => {
+      const frame = this.frame().nativeElement;
+      frame.addEventListener(
+        'scroll',
+        () => {
+          const width = this.#columnWidth();
+          if (width) {
+            this.shown.set(Math.round(frame.scrollLeft / width));
+          }
+        },
+        { passive: true },
+      );
+    });
+    // Opens on today or the first day (spec 7.3), again when the number of visible days changes
+    afterRenderEffect(() => {
+      const visible = this.visible();
+      untracked(() => this.showDay(this.#today, visible, 'instant'));
+    });
+  }
+
+  /**
+   * Brings a day into view, centered among the visible ones; 'auto' is smooth unless reduced
+   * motion.
+   */
+  protected showDay(
+    day: number,
+    visible = this.visible(),
+    behavior: ScrollBehavior = 'auto',
+  ): void {
+    const days = this.days().map((item) => item.day);
+    const index = firstShownIndex(days, day, visible);
+    this.frame().nativeElement.scrollTo({ left: index * this.#columnWidth(), behavior });
+    this.shown.set(index);
+  }
+
+  /** The tabs of the visible days are all current. */
+  protected inView(index: number): boolean {
+    return index >= this.shown() && index < this.shown() + this.visible();
+  }
+
+  #columnWidth(): number {
+    return this.dayHeads()[0]?.nativeElement.getBoundingClientRect().width ?? 0;
   }
 
   protected readonly filtersOpen = signal(false);

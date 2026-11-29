@@ -64,14 +64,36 @@
     </div>
   }
 
+  <!-- Mobile and tablet: the tabs show where the visible days stand in the planning -->
+  @if (visible() < days().length) {
+    <nav
+      class="planning-grid__tabs"
+      [attr.aria-label]="'grid.days' | transloco"
+      [style.--days]="days().length">
+      @for (column of days(); track column.day; let index = $index) {
+        <button
+          type="button"
+          class="planning-grid__tab"
+          [attr.aria-label]="'days.' + column.day | transloco"
+          [attr.aria-current]="inView(index) || null"
+          (click)="showDay(column.day)">
+          {{ 'daysShort.' + column.day | transloco }}
+        </button>
+      }
+    </nav>
+  }
+
   <div
+    #frame
     class="planning-grid__frame"
     [style.--days]="days().length"
+    [style.--visible]="visible()"
     [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
     <div class="grid">
       <div class="grid__head">
         @for (column of days(); track column.day; let index = $index) {
           <div
+            #dayHead
             class="grid__day"
             [style.grid-column]="index + 2"
             [class.grid__day--today]="column.today">
