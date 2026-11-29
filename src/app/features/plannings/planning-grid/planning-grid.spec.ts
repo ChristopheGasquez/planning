@@ -467,8 +467,11 @@ describe('PlanningGrid', () => {
     });
 
     describe('panel', () => {
-      async function open(matrix: Record<string, string> = {}) {
-        const rendered = await render(planning, matrix);
+      async function open(
+        matrix: Record<string, string> = {},
+        screen: keyof typeof screens = 'desktop',
+      ) {
+        const rendered = await render(planning, matrix, screen);
         const button = rendered.element.querySelector<HTMLButtonElement>(
           '[aria-controls="grid-filters"]',
         )!;
@@ -482,6 +485,40 @@ describe('PlanningGrid', () => {
             .querySelector('input')!;
         return { ...rendered, button, panel, navigate, box };
       }
+
+      it('opens next to its button on a desktop', async () => {
+        const { panel } = await open();
+
+        expect(panel.closest('.cdk-dialog-container')).toBeNull();
+      });
+
+      it('opens in a panel from the bottom on a mobile, open while filtering', async () => {
+        const { fixture, panel, navigate, box } = await open({}, 'mobile');
+
+        expect(panel.closest('.cdk-overlay-pane.dialog-pane--sheet')).not.toBeNull();
+        expect(panel.closest('[role="dialog"]')?.getAttribute('aria-labelledby')).toBe(
+          'grid-filters-title',
+        );
+
+        box('École').click();
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith(['.', { categories: 'c1' }], expect.anything());
+        expect(document.querySelector('#grid-filters')).not.toBeNull();
+      });
+
+      it('closes the mobile panel on Escape, the focus back on its button', async () => {
+        const { fixture, button, panel } = await open({}, 'mobile');
+
+        // The CDK dialog reads the keyCode
+        panel.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }),
+        );
+        await fixture.whenStable();
+
+        expect(document.querySelector('#grid-filters')).toBeNull();
+        await vi.waitFor(() => expect(document.activeElement).toBe(button));
+      });
 
       it('lists the categories, then "Non définie", the active ones checked', async () => {
         const { button, panel, text, box } = await open({ categories: 'none' });
