@@ -479,6 +479,123 @@ describe('PlanningGrid', () => {
     });
   });
 
+  describe('scroll at the edges while dragging', () => {
+    // jsdom has no layout: the frame shows 64 – 380 px across (edges from 332.6 px), the main
+    // 0 – 460 px down (edges from 391 px); 100 px wide days, 1 px per minute
+    async function edgeDrag(title: string, reducedMotion = false) {
+      const rendered = await render();
+      const { fixture, element, block } = rendered;
+      vi.useFakeTimers();
+      window.matchMedia = vi.fn().mockReturnValue({ matches: reducedMotion });
+      const scroller = element.parentElement!;
+      scroller.style.overflowY = 'auto';
+      const frame = element.querySelector<HTMLElement>('.planning-grid__frame')!;
+      const rect = (target: Element, value: Partial<DOMRect>) =>
+        vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(value as DOMRect);
+      rect(frame, { left: 0, right: 380 });
+      rect(element.querySelector('.grid__hours')!, { right: 64, height: 600 });
+      rect(scroller, { top: 0, bottom: 460 });
+      rect(element.querySelector('.grid__day')!, { width: 100 });
+      const item = block(title);
+      const column = item.closest<HTMLElement>('.grid__column')!;
+      rect(column, { width: 100 });
+      Object.defineProperty(column, 'clientHeight', { value: 600, configurable: true });
+      frame.scrollBy = vi.fn();
+      scroller.scrollBy = vi.fn();
+
+      const component = fixture.componentInstance;
+      const event = component['planning']().events.find((e) => e.title === title)!;
+      const ref = { data: { data: event }, getRootElement: () => item };
+      component['startDrag']();
+      // The pointer picked the block 10 px inside it, at 310 x 210
+      const move = (x: number, y: number) => {
+        component['snap']({ x, y }, ref as never, { left: 300, top: 200 } as DOMRect, {
+          x: 10,
+          y: 10,
+        });
+        fixture.detectChanges();
+      };
+      const scroll = (target: HTMLElement, property: 'scrollLeft' | 'scrollTop', value: number) => {
+        Object.defineProperty(target, property, { value, configurable: true });
+        target.dispatchEvent(new Event('scroll'));
+        fixture.detectChanges();
+      };
+      const reset = vi.fn();
+      const drop = () => {
+        component['drop']({ source: { data: event, reset } } as never);
+        fixture.detectChanges();
+      };
+      return { ...rendered, frame, scroller, item, move, scroll, drop };
+    }
+
+    it('shows the next day after a pause at the right edge, then the one after', async () => {
+      const { frame, move } = await edgeDrag('Judo');
+
+      move(340, 210);
+      vi.advanceTimersByTime(399);
+      expect(frame.scrollBy).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+      expect(frame.scrollBy).toHaveBeenCalledWith({ left: 100, behavior: 'smooth' });
+      vi.advanceTimersByTime(400);
+      expect(frame.scrollBy).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows the previous day at the left edge, without animation on reduced motion', async () => {
+      const { frame, move } = await edgeDrag('Judo', true);
+
+      move(80, 210);
+      vi.advanceTimersByTime(400);
+
+      expect(frame.scrollBy).toHaveBeenCalledWith({ left: -100, behavior: 'instant' });
+    });
+
+    it('stops when the block leaves the edge, and on drop', async () => {
+      updateEvent.mockReturnValue(of({}));
+      const { frame, move, drop } = await edgeDrag('Judo');
+
+      move(340, 210);
+      move(200, 210);
+      vi.advanceTimersByTime(1000);
+      expect(frame.scrollBy).not.toHaveBeenCalled();
+
+      move(340, 210);
+      drop();
+      vi.advanceTimersByTime(1000);
+      expect(frame.scrollBy).not.toHaveBeenCalled();
+    });
+
+    it('keeps the block under the pointer while the days scroll', async () => {
+      updateEvent.mockReturnValue(of({}));
+      const { frame, item, move, scroll, drop } = await edgeDrag('Judo');
+      move(340, 210);
+
+      // One day scrolled, the pointer still: the block lands on Saturday
+      scroll(frame, 'scrollLeft', 100);
+      expect(item.style.transform).toBe('translate3d(100px, 0px, 0)');
+
+      drop();
+      expect(updateEvent).toHaveBeenCalledWith('p1', 'Judo', {
+        day: 6,
+        startMinute: h(15, 45),
+        endMinute: h(17),
+      });
+    });
+
+    it('shows the next hour at the bottom edge, the block following', async () => {
+      const { scroller, item, move, scroll, text } = await edgeDrag('Piscine');
+
+      move(310, 440);
+      vi.advanceTimersByTime(400);
+      expect(scroller.scrollBy).toHaveBeenCalledWith({ top: 60, behavior: 'smooth' });
+
+      // 230 px moved and 60 px scrolled: 19 steps of 15 minutes
+      scroll(scroller, 'scrollTop', 60);
+      expect(item.style.transform).toBe('translate3d(0px, 285px, 0)');
+      expect(text(item.querySelector('.grid__times'))).toBe('14 h 52 – 15 h 37');
+    });
+  });
+
   describe('filters', () => {
     const titles = (element: HTMLElement, text: (node: Element | null) => string | undefined) =>
       [...element.querySelectorAll('.grid__title')].map(text);
