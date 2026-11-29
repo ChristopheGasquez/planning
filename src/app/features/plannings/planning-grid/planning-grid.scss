@@ -237,6 +237,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+@mixin lifted {
+  z-index: 1;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--pla-color-text) 20%, transparent);
+
+  &.cat {
+    border-color: var(--pla-cat);
+  }
+
+  &.nd {
+    border-color: var(--pla-color-text);
+  }
+}
+
 .grid__event {
   position: absolute;
   left: calc(4px + var(--column) * (100% - 8px) / var(--columns));
@@ -249,22 +262,24 @@
   line-height: 1.35;
   transition: box-shadow 120ms ease-out;
 
-  // The whole day is clickable: the block under the pointer has to stand out
-  &:hover,
-  &:focus-within {
-    z-index: 1;
-    box-shadow: 0 4px 12px color-mix(in oklab, var(--pla-color-text) 20%, transparent);
+  // The whole day is clickable: the block under the pointer has to stand out. A touch screen
+  // keeps :hover after a tap, and a tapped link keeps the focus: only a real hover and the
+  // keyboard focus lift it there
+  @media (hover: hover) {
+    &:hover {
+      @include lifted;
+    }
   }
 
-  &.cat:hover,
-  &.cat:focus-within {
-    border-color: var(--pla-cat);
+  &:has(.grid__link:focus-visible) {
+    @include lifted;
   }
+}
 
-  &.nd:hover,
-  &.nd:focus-within {
-    border-color: var(--pla-color-text);
-  }
+// Ready to be dragged after the long press: same as being dragged
+.grid__event--ready {
+  z-index: 2;
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--pla-color-text) 24%, transparent);
 }
 
 // Being dragged: above the other blocks
