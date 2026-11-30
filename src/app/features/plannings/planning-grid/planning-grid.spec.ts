@@ -68,6 +68,17 @@ describe('PlanningGrid', () => {
   // Not in jsdom: the grid scrolls to the first day shown on each render
   const scrollTo = vi.fn();
   HTMLElement.prototype.scrollTo = scrollTo;
+  // Not in jsdom either: the grid measures the height of its hours
+  let resize: (height: number) => void;
+  globalThis.ResizeObserver = class {
+    constructor(callback: ResizeObserverCallback) {
+      resize = (height) =>
+        callback([{ contentRect: { height } } as ResizeObserverEntry], this as ResizeObserver);
+    }
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  };
   let data: BehaviorSubject<{ planning: Planning }>;
   let params: BehaviorSubject<ParamMap>;
 
@@ -204,6 +215,48 @@ describe('PlanningGrid', () => {
     expect(columns('École')).toEqual(['0', '2']);
     expect(columns('Judo')).toEqual(['1', '2']);
     expect(columns('Piscine')).toEqual(['0', '1']);
+  });
+
+  describe('short events', () => {
+    // 9 h – 9 h 15, then 9 h 15 – 10 h, and a short one at the end of the 8 h – 18 h range
+    async function renderAt(height: number) {
+      const rendered = await render({
+        ...planning,
+        events: [
+          event('Goûter', 5, h(9), h(9, 15)),
+          event('Sieste', 5, h(9, 15), h(10)),
+          event('Bain', 1, h(17, 45), h(18)),
+        ],
+      });
+      resize(height);
+      await rendered.fixture.whenStable();
+      return rendered;
+    }
+
+    it('keeps the blocks at scale when a title line fits', async () => {
+      // 100 px an hour: 15 minutes take 25 px
+      const { block } = await renderAt(1000);
+
+      expect(block('Goûter').style.getPropertyValue('--columns')).toBe('1');
+      expect(block('Sieste').style.getPropertyValue('--columns')).toBe('1');
+      expect(parseFloat(block('Bain').style.top)).toBeCloseTo(97.5, 2);
+    });
+
+    it('puts the next event beside a block drawn taller', async () => {
+      // 40 px an hour: 15 minutes take 10 px, the block is drawn 22 px (33 minutes)
+      const { block } = await renderAt(400);
+
+      expect(block('Goûter').style.getPropertyValue('--column')).toBe('0');
+      expect(block('Sieste').style.getPropertyValue('--column')).toBe('1');
+      expect(block('Sieste').style.getPropertyValue('--columns')).toBe('2');
+    });
+
+    it('moves a block drawn taller up at the end of the range', async () => {
+      const { block } = await renderAt(400);
+
+      // Drawn from 17 h 27
+      expect(parseFloat(block('Bain').style.top)).toBeCloseTo(94.5, 2);
+    });
   });
 
   it('shows the title, description, location, then the times and category', async () => {

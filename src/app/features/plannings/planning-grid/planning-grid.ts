@@ -78,12 +78,14 @@ export class PlanningGrid {
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
   readonly #injector = inject(Injector);
+  readonly #destroyRef = inject(DestroyRef);
   readonly #dialog = inject(Dialog);
   readonly #data = toSignal(this.#route.data, { requireSync: true });
   readonly #params = toSignal(this.#route.paramMap, { requireSync: true });
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
   private readonly filtersPanel = viewChild.required<TemplateRef<unknown>>('filtersPanel');
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly dayHeads = viewChildren<ElementRef<HTMLElement>>('dayHead');
   readonly #screen = toSignal(inject(BreakpointObserver).observe([MOBILE, TABLET]), {
     requireSync: true,
@@ -92,6 +94,10 @@ export class PlanningGrid {
   protected readonly planning = linkedSignal(() => this.#data()['planning'] as Planning);
   readonly #today = new Date().getDay() || 7; // ISO day
   protected readonly dragDelay = { touch: 400, mouse: 0 }; // long press on touch (spec 7.3)
+  /** Lowest block showing a title line: 15 px at line-height 1.15, padding and border included. */
+  protected readonly minBlockHeight = 22;
+  /** Height of the hours, measured: it follows the window. */
+  readonly #bodyHeight = signal(0);
   /** Landing place of the block being dragged, shown live. */
   protected readonly dragging = signal<(EventPlace & { id: string }) | null>(null);
   /**
@@ -153,8 +159,13 @@ export class PlanningGrid {
         },
         { passive: true },
       );
+      const observer = new ResizeObserver(([entry]) =>
+        this.#bodyHeight.set(entry.contentRect.height),
+      );
+      observer.observe(this.body().nativeElement);
+      this.#destroyRef.onDestroy(() => observer.disconnect());
     });
-    inject(DestroyRef).onDestroy(() => this.#drag?.stop());
+    this.#destroyRef.onDestroy(() => this.#drag?.stop());
     // Opens on today or the first day (spec 7.3), again when the number of visible days changes
     afterRenderEffect(() => {
       const visible = this.visible();
@@ -200,8 +211,15 @@ export class PlanningGrid {
     return this.filterOptions().filter((option) => keys.has(option.key));
   });
 
+  /** Duration drawn at the lowest block height: a shorter event is drawn taller. */
+  readonly #minDuration = computed(() => {
+    const { startMinute, endMinute } = this.planning();
+    const height = this.#bodyHeight();
+    return height ? (this.minBlockHeight * (endMinute - startMinute)) / height : 0;
+  });
+
   protected readonly days = computed(() => {
-    const { firstDay, dayCount, events, categories } = this.planning();
+    const { firstDay, dayCount, events, categories, endMinute } = this.planning();
     const byId = new Map(categories.map((category) => [category.id, category]));
     const active = new Set(this.activeFilters().map((option) => option.key));
     // Hidden events leave their room to the others
@@ -213,7 +231,11 @@ export class PlanningGrid {
     return planningDays(firstDay, dayCount).map((day) => ({
       day,
       today: day === this.#today,
-      events: layoutDay(shown.filter((event) => event.day === day)).map((placed) => ({
+      events: layoutDay(
+        shown.filter((event) => event.day === day),
+        this.#minDuration(),
+        endMinute,
+      ).map((placed) => ({
         ...placed,
         // An unknown category is "Non défini" as well
         category: placed.event.categoryId ? byId.get(placed.event.categoryId) : undefined,
@@ -239,6 +261,12 @@ export class PlanningGrid {
   protected offset(minute: number): number {
     const { startMinute, endMinute } = this.planning();
     return ((minute - startMinute) / (endMinute - startMinute)) * 100;
+  }
+
+  /** Top of a block, in %: a block drawn taller is moved up to stay in the range. */
+  protected top(event: PlanningEvent): number {
+    const start = Math.min(event.startMinute, this.planning().endMinute - this.#minDuration());
+    return this.offset(start);
   }
 
   /** Click on an empty part of a day (spec 6.1); a click on a block is not one. */
