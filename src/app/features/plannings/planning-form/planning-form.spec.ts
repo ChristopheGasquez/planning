@@ -139,6 +139,17 @@ describe('PlanningForm', () => {
       expect(document.activeElement).toBe(field('#planning-name'));
     });
 
+    it('shows example placeholders in the name fields', async () => {
+      const { field, element } = await render('create');
+
+      expect(field<HTMLInputElement>('#planning-name').placeholder).toBe(
+        'planningForm.namePlaceholder',
+      );
+      expect(element.querySelector<HTMLInputElement>('.category-row .input')!.placeholder).toBe(
+        'planningForm.categoryNamePlaceholder',
+      );
+    });
+
     it('proposes one default category per tint', async () => {
       const { categoryNames } = await render('create');
 

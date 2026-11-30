@@ -24,7 +24,8 @@
         #titleInput
         id="event-title"
         class="input"
-        formControlName="title" />
+        formControlName="title"
+        [placeholder]="'eventForm.titlePlaceholder' | transloco" />
       @if (controlError(form.controls.title); as error) {
         <p class="field__error">{{ error.key | transloco: error.params }}</p>
       }
@@ -112,7 +113,8 @@
       <input
         id="event-location"
         class="input"
-        formControlName="location" />
+        formControlName="location"
+        [placeholder]="'eventForm.locationPlaceholder' | transloco" />
       @if (controlError(form.controls.location); as error) {
         <p class="field__error">{{ error.key | transloco: error.params }}</p>
       }
@@ -124,7 +126,8 @@
         id="event-description"
         class="input event-form__description"
         rows="4"
-        formControlName="description"></textarea>
+        formControlName="description"
+        [placeholder]="'eventForm.descriptionPlaceholder' | transloco"></textarea>
       @if (controlError(form.controls.description); as error) {
         <p class="field__error">{{ error.key | transloco: error.params }}</p>
       }

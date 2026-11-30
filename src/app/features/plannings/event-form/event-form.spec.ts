@@ -149,6 +149,20 @@ describe('EventForm', () => {
       expect(document.activeElement).toBe(field('#event-title'));
     });
 
+    it('shows example placeholders in the text fields', async () => {
+      const { field } = await render();
+
+      expect(field<HTMLInputElement>('#event-title').placeholder).toBe(
+        'eventForm.titlePlaceholder',
+      );
+      expect(field<HTMLInputElement>('#event-location').placeholder).toBe(
+        'eventForm.locationPlaceholder',
+      );
+      expect(field<HTMLTextAreaElement>('#event-description').placeholder).toBe(
+        'eventForm.descriptionPlaceholder',
+      );
+    });
+
     it('cuts the default hour at the range end', async () => {
       const { value } = await render({}, { day: '1', start: String(h(17, 30)) });
 
