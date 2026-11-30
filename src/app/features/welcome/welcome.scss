@@ -37,6 +37,8 @@
 .welcome__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-self: center;
   gap: var(--pla-spacing--sm);
 }
 

@@ -28,10 +28,10 @@ describe('Welcome', () => {
 
   it('links to the admin login and register pages', async () => {
     const links = (await render()).querySelectorAll('.welcome__actions a');
-    expect(links[0].textContent).toContain('Se connecter');
-    expect(links[0].getAttribute('href')).toBe('https://admin.test/login');
-    expect(links[1].textContent).toContain('Créer un compte');
-    expect(links[1].getAttribute('href')).toBe('https://admin.test/reg');
+    expect(links[0].textContent).toContain('Créer un compte');
+    expect(links[0].getAttribute('href')).toBe('https://admin.test/reg');
+    expect(links[1].textContent).toContain('Se connecter');
+    expect(links[1].getAttribute('href')).toBe('https://admin.test/login');
   });
 
   it('shows the three highlights', async () => {
