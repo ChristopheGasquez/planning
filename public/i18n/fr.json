@@ -39,12 +39,25 @@
     "dashboard": "Retour à mon espace"
   },
   "welcome": {
-    "title": "Bienvenue sur Planning",
-    "intro": "Organisez vos semaines types.",
-    "hasAccount": "Vous avez déjà un compte ?",
+    "title": "Vos semaines types, en un coup d'œil",
+    "intro": "Créez des plannings hebdomadaires réutilisables : école, travail, activités… Pas de dates ni de rappels, juste l'organisation de votre semaine.",
     "login": "Se connecter",
-    "noAccount": "Pour créer votre premier planning, inscrivez-vous.",
-    "register": "S'inscrire"
+    "register": "Créer un compte",
+    "registerNote": "Après l'inscription, ouvrez Planning depuis votre espace.",
+    "features": {
+      "week": {
+        "title": "Une semaine type, pas un calendrier",
+        "text": "Vos horaires habituels, réutilisables chaque semaine."
+      },
+      "categories": {
+        "title": "Des catégories en couleur",
+        "text": "Repérez d'un coup d'œil l'école, le sport, le travail… et filtrez ce que vous voulez voir."
+      },
+      "devices": {
+        "title": "Partout",
+        "text": "Sur ordinateur, tablette et mobile, avec le glisser-déposer."
+      }
+    }
   },
   "theme": {
     "label": "Thème",
