@@ -1,10 +1,50 @@
-<h1>{{ 'welcome.title' | transloco }}</h1>
-<p>{{ 'welcome.intro' | transloco }}</p>
-<p>
-  {{ 'welcome.hasAccount' | transloco }}
-  <a [href]="authService.loginUrl">{{ 'welcome.login' | transloco }}</a>
-</p>
-<p>
-  {{ 'welcome.noAccount' | transloco }}
-  <a [href]="authService.registerUrl">{{ 'welcome.register' | transloco }}</a>
-</p>
+<section
+  class="welcome__hero"
+  aria-labelledby="welcome-title">
+  <div class="welcome__intro">
+    <h1 id="welcome-title">{{ 'welcome.title' | transloco }}</h1>
+    <p class="welcome__lead">{{ 'welcome.intro' | transloco }}</p>
+    <div class="welcome__actions">
+      <a
+        class="btn btn--primary"
+        [href]="authService.loginUrl">
+        {{ 'welcome.login' | transloco }}
+      </a>
+      <a
+        class="btn"
+        [href]="authService.registerUrl">
+        {{ 'welcome.register' | transloco }}
+      </a>
+    </div>
+    <p class="welcome__note">{{ 'welcome.registerNote' | transloco }}</p>
+  </div>
+
+  <!-- Decorative: a typical week in the category tints of the current theme -->
+  <div
+    class="welcome__preview"
+    aria-hidden="true">
+    @for (column of preview; track column.day) {
+      <div class="welcome__day">
+        {{ 'daysShort.' + column.day | transloco }}
+        <div class="welcome__column">
+          @for (block of column.blocks; track $index) {
+            <span
+              class="welcome__block"
+              [style.top.%]="block.top"
+              [style.height.%]="block.height"
+              [style.background-color]="'var(--pla-color-cat-' + block.tint + ')'"></span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<ul class="welcome__features">
+  @for (feature of features; track feature) {
+    <li class="welcome__feature">
+      <h2>{{ 'welcome.features.' + feature + '.title' | transloco }}</h2>
+      <p>{{ 'welcome.features.' + feature + '.text' | transloco }}</p>
+    </li>
+  }
+</ul>

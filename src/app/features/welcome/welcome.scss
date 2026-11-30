@@ -1,0 +1,111 @@
+@use 'styles/variables/breakpoints';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--xxxl);
+}
+
+// Text and preview side by side; stacked below the tablet width
+.welcome__hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--pla-spacing--xxxl);
+  padding-block: var(--pla-spacing--xxl);
+
+  @media (width < breakpoints.$tablet) {
+    grid-template-columns: 1fr;
+    padding-block: 0;
+  }
+}
+
+.welcome__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pla-spacing--lg);
+}
+
+.welcome__lead {
+  max-width: 480px;
+  margin: 0;
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--lg);
+}
+
+.welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pla-spacing--sm);
+}
+
+.welcome__note {
+  margin: 0;
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+}
+
+.welcome__preview {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--pla-spacing--sm);
+  padding: var(--pla-spacing--lg);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  background-color: var(--pla-color-surface);
+}
+
+.welcome__day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--sm);
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+  text-align: center;
+}
+
+.welcome__column {
+  position: relative;
+  height: 220px;
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-bg);
+}
+
+.welcome__block {
+  position: absolute;
+  inset-inline: var(--pla-spacing--xs);
+  border-radius: var(--pla-radius--md);
+}
+
+.welcome__features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--pla-spacing--lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (width < breakpoints.$tablet) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.welcome__feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pla-spacing--sm);
+  padding: var(--pla-spacing--xl);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  background-color: var(--pla-color-surface);
+
+  h2 {
+    font-size: var(--pla-font-size--xl);
+  }
+
+  p {
+    margin: 0;
+    color: var(--pla-color-muted);
+  }
+}

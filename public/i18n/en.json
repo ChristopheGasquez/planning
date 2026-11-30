@@ -39,12 +39,25 @@
     "dashboard": "Back to my space"
   },
   "welcome": {
-    "title": "Welcome to Planning",
-    "intro": "Organise your typical weeks.",
-    "hasAccount": "Already have an account?",
+    "title": "Your typical weeks, at a glance",
+    "intro": "Create reusable weekly schedules: school, work, activities… No dates or reminders, just how your week is organised.",
     "login": "Log in",
-    "noAccount": "To create your first schedule, sign up.",
-    "register": "Sign up"
+    "register": "Create an account",
+    "registerNote": "Once signed up, open Planning from your space.",
+    "features": {
+      "week": {
+        "title": "A typical week, not a calendar",
+        "text": "Your usual times, reusable every week."
+      },
+      "categories": {
+        "title": "Colour-coded categories",
+        "text": "Spot school, sport, work… at a glance, and filter what you want to see."
+      },
+      "devices": {
+        "title": "Everywhere",
+        "text": "On computer, tablet and phone, with drag and drop."
+      }
+    }
   },
   "theme": {
     "label": "Theme",
