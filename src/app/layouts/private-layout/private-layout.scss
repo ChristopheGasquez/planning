@@ -137,3 +137,24 @@
   letter-spacing: var(--pla-letter-spacing--label);
   text-transform: uppercase;
 }
+
+// Paper: the page alone, at its full height (the main no longer scrolls)
+@media print {
+  :host {
+    height: auto;
+  }
+
+  .private-layout__header,
+  .private-layout__progress {
+    display: none;
+  }
+
+  .private-layout__main {
+    overflow: visible;
+  }
+
+  // The @page margins are enough
+  .private-layout__content {
+    padding: 0;
+  }
+}

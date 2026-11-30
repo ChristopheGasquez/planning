@@ -50,5 +50,5 @@ export class Welcome {
       ],
     },
   ];
-  protected readonly features = ['week', 'categories', 'devices'];
+  protected readonly features = ['week', 'categories', 'print', 'devices'];
 }

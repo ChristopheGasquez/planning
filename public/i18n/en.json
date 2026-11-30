@@ -53,6 +53,10 @@
         "title": "Colour-coded categories",
         "text": "Spot school, sport, work… at a glance, and filter what you want to see."
       },
+      "print": {
+        "title": "Ready to print",
+        "text": "Print the whole week, with your filters and the category legend, to put it up on the fridge."
+      },
       "devices": {
         "title": "Everywhere",
         "text": "On computer, tablet and phone, with drag and drop."
@@ -197,7 +201,9 @@
     "filterTitle": "Show categories",
     "activeFilters": "Active filters:",
     "removeFilter": "Remove the {{ name }} filter",
-    "days": "Days"
+    "days": "Days",
+    "print": "Print",
+    "legend": "Legend"
   },
   "eventForm": {
     "title": {

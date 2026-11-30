@@ -53,6 +53,10 @@
         "title": "Des catégories en couleur",
         "text": "Repérez d'un coup d'œil l'école, le sport, le travail… et filtrez ce que vous voulez voir."
       },
+      "print": {
+        "title": "Prêt à imprimer",
+        "text": "Imprimez la semaine complète, avec vos filtres et la légende des catégories, pour l'afficher sur le frigo."
+      },
       "devices": {
         "title": "Partout",
         "text": "Sur ordinateur, tablette et mobile, avec le glisser-déposer."
@@ -197,7 +201,9 @@
     "filterTitle": "Afficher les catégories",
     "activeFilters": "Filtres actifs :",
     "removeFilter": "Retirer le filtre {{ name }}",
-    "days": "Jours"
+    "days": "Jours",
+    "print": "Imprimer",
+    "legend": "Légende"
   },
   "eventForm": {
     "title": {
