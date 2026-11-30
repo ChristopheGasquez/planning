@@ -346,6 +346,11 @@
   white-space: normal;
 }
 
+// Without a description, the auto margin takes the free space instead
+.grid__link > .grid__title + :not(.grid__description) {
+  margin-top: auto;
+}
+
 // Times on the left, category on the right; the category gives way first
 .grid__link > .grid__foot {
   display: flex;
