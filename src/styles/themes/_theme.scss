@@ -42,6 +42,13 @@
     var(--pla-color-accent) 9%,
     var(--pla-color-surface)
   );
+  // The line color is too pale on the surfaces of the light themes
+  --pla-color-scrollbar: color-mix(in oklab, var(--pla-color-muted) 45%, var(--pla-color-surface));
+}
+
+// Inherited by every scrolling area (page, grid, dialogs, menus); the track shows the area background
+:root {
+  scrollbar-color: var(--pla-color-scrollbar) transparent;
 }
 
 body {
