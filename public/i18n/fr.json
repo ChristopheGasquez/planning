@@ -33,13 +33,31 @@
     "loadError": "Impossible de charger vos plannings.",
     "retry": "Réessayer"
   },
+  "accessDenied": {
+    "title": "Accès refusé",
+    "text": "Votre compte n'a pas accès à Planning. Si vous pensez que c'est une erreur, contactez l'administrateur.",
+    "dashboard": "Retour à mon espace"
+  },
   "welcome": {
-    "title": "Bienvenue sur Planning",
-    "intro": "Organisez vos semaines types.",
-    "hasAccount": "Vous avez déjà un compte ?",
+    "title": "Vos semaines types, en un coup d'œil",
+    "intro": "Créez des plannings hebdomadaires réutilisables : école, travail, activités… Pas de dates ni de rappels, juste l'organisation de votre semaine.",
     "login": "Se connecter",
-    "noAccount": "Pour créer votre premier planning, inscrivez-vous.",
-    "register": "S'inscrire"
+    "register": "Créer un compte",
+    "registerNote": "Après l'inscription, ouvrez Planning depuis votre espace.",
+    "features": {
+      "week": {
+        "title": "Une semaine type, pas un calendrier",
+        "text": "Vos horaires habituels, réutilisables chaque semaine."
+      },
+      "categories": {
+        "title": "Des catégories en couleur",
+        "text": "Repérez d'un coup d'œil l'école, le sport, le travail… et filtrez ce que vous voulez voir."
+      },
+      "devices": {
+        "title": "Partout",
+        "text": "Sur ordinateur, tablette et mobile, avec le glisser-déposer."
+      }
+    }
   },
   "theme": {
     "label": "Thème",
@@ -123,6 +141,7 @@
       "duplicate": "Dupliquer le planning"
     },
     "name": "Nom",
+    "namePlaceholder": "Ex. : Planning de Lucas",
     "copyName": "Copie de {{ name }}",
     "days": "Jours affichés",
     "firstDay": "Premier jour",
@@ -135,6 +154,7 @@
     "rangeOrder": "La fin doit être après le début.",
     "categories": "Catégories",
     "categoryName": "Nom de la catégorie",
+    "categoryNamePlaceholder": "Ex. : École",
     "color": "Couleur de {{ name }}",
     "removeCategory": "Supprimer la catégorie {{ name }}",
     "addCategory": "Ajouter une catégorie",
@@ -186,6 +206,7 @@
       "duplicate": "Dupliquer l'événement"
     },
     "eventTitle": "Titre",
+    "titlePlaceholder": "Ex. : Judo",
     "day": "Jour",
     "start": "Début",
     "end": "Fin",
@@ -194,7 +215,9 @@
     "outOfRange": "L'événement doit rester entre {{ start }} et {{ end }}.",
     "category": "Catégorie",
     "location": "Lieu",
+    "locationPlaceholder": "Ex. : Dojo municipal",
     "description": "Description",
+    "descriptionPlaceholder": "Ex. : Prendre le kimono",
     "saved": {
       "create": "Événement créé.",
       "edit": "Événement enregistré.",

@@ -1,0 +1,32 @@
+@use 'styles/variables/breakpoints';
+
+// Same header as the private layout, without the account menu
+.public-layout__header {
+  display: flex;
+  align-items: center;
+  padding: var(--pla-spacing--md) var(--pla-spacing--xxxl);
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line);
+
+  @media (width < breakpoints.$mobile) {
+    padding: var(--pla-spacing--sm) var(--pla-spacing--md);
+  }
+}
+
+.public-layout__brand {
+  font-family: var(--pla-font-display);
+  font-size: var(--pla-font-size--xl);
+  font-weight: var(--pla-font-weight--semibold);
+  color: var(--pla-color-accent);
+}
+
+.public-layout__main {
+  display: block;
+  box-sizing: border-box;
+  max-width: var(--pla-container-width--xl);
+  margin: 0 auto;
+  padding: var(--pla-spacing--xl) var(--pla-spacing--xxxl);
+
+  @media (width < breakpoints.$mobile) {
+    padding: var(--pla-spacing--lg) var(--pla-spacing--md);
+  }
+}

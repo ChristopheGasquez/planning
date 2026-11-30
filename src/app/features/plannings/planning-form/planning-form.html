@@ -25,7 +25,8 @@
           #nameInput
           id="planning-name"
           class="input"
-          formControlName="name" />
+          formControlName="name"
+          [placeholder]="'planningForm.namePlaceholder' | transloco" />
         @if (controlError(form.controls.name); as error) {
           <p class="field__error">{{ error.key | transloco: error.params }}</p>
         }
@@ -107,7 +108,8 @@
               #categoryNameInput
               class="input"
               formControlName="name"
-              [attr.aria-label]="'planningForm.categoryName' | transloco" />
+              [attr.aria-label]="'planningForm.categoryName' | transloco"
+              [placeholder]="'planningForm.categoryNamePlaceholder' | transloco" />
             <button
               type="button"
               class="category-row__remove"

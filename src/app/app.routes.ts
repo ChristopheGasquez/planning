@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { accessGuard } from './core/guards/access.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { planningResolver } from './core/resolvers/planning.resolver';
@@ -39,10 +40,25 @@ export const routes: Routes = [
       },
     ],
   },
+  // Signed in without realm:planning: the header stays, for the profile and logout
+  {
+    path: 'access-denied',
+    component: PrivateLayout,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/access-denied/access-denied').then((m) => m.AccessDenied),
+      },
+    ],
+  },
   {
     path: '',
     component: PrivateLayout,
     canActivate: [authGuard],
+    // After authGuard: it reads the user that authGuard loads
+    canActivateChild: [accessGuard],
     children: [
       {
         path: '',

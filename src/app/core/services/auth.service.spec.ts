@@ -143,4 +143,8 @@ describe('AuthService', () => {
   it('builds the admin profile URL', () => {
     expect(service.profileUrl).toBe('https://admin.test/me');
   });
+
+  it('builds the admin dashboard URL', () => {
+    expect(service.dashboardUrl).toBe('https://admin.test/dashboard');
+  });
 });

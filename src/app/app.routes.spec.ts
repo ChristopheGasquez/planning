@@ -15,7 +15,7 @@ describe('routes', () => {
   beforeEach(() => list.mockReturnValue(of([])));
   afterEach(() => vi.resetAllMocks());
 
-  async function navigate(url: string, signedIn: boolean) {
+  async function navigate(url: string, signedIn: boolean, permissions = ['realm:planning']) {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -29,7 +29,7 @@ describe('routes', () => {
           provide: AuthService,
           useValue: {
             checkSession: () => of(signedIn),
-            currentUser: () => null,
+            currentUser: () => (signedIn ? { name: 'Alice', permissions } : null),
             loginUrl: '',
             registerUrl: '',
           },
@@ -222,6 +222,20 @@ describe('routes', () => {
   it('sends a signed-in user away from the welcome page', async () => {
     const { url } = await navigate('/welcome', true);
     expect(url).toBe('/');
+  });
+
+  it('sends a user without realm:planning to the access denied page, header included', async () => {
+    const { harness, url } = await navigate('/plannings/p1', true, ['realm:profile']);
+    expect(url).toBe('/access-denied');
+    expect(
+      harness.routeNativeElement?.querySelector('app-private-layout app-access-denied'),
+    ).toBeTruthy();
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('sends a signed-out user from the access denied page to the welcome page', async () => {
+    const { url } = await navigate('/access-denied', false);
+    expect(url).toBe('/welcome');
   });
 
   it('redirects unknown URLs to the app root', async () => {

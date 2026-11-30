@@ -33,13 +33,31 @@
     "loadError": "Unable to load your plannings.",
     "retry": "Try again"
   },
+  "accessDenied": {
+    "title": "Access denied",
+    "text": "Your account has no access to Planning. If you think this is a mistake, contact the administrator.",
+    "dashboard": "Back to my space"
+  },
   "welcome": {
-    "title": "Welcome to Planning",
-    "intro": "Organise your typical weeks.",
-    "hasAccount": "Already have an account?",
+    "title": "Your typical weeks, at a glance",
+    "intro": "Create reusable weekly schedules: school, work, activities… No dates or reminders, just how your week is organised.",
     "login": "Log in",
-    "noAccount": "To create your first schedule, sign up.",
-    "register": "Sign up"
+    "register": "Create an account",
+    "registerNote": "Once signed up, open Planning from your space.",
+    "features": {
+      "week": {
+        "title": "A typical week, not a calendar",
+        "text": "Your usual times, reusable every week."
+      },
+      "categories": {
+        "title": "Colour-coded categories",
+        "text": "Spot school, sport, work… at a glance, and filter what you want to see."
+      },
+      "devices": {
+        "title": "Everywhere",
+        "text": "On computer, tablet and phone, with drag and drop."
+      }
+    }
   },
   "theme": {
     "label": "Theme",
@@ -123,6 +141,7 @@
       "duplicate": "Duplicate the planning"
     },
     "name": "Name",
+    "namePlaceholder": "E.g. Lucas's week",
     "copyName": "Copy of {{ name }}",
     "days": "Displayed days",
     "firstDay": "First day",
@@ -135,6 +154,7 @@
     "rangeOrder": "The end must be after the start.",
     "categories": "Categories",
     "categoryName": "Category name",
+    "categoryNamePlaceholder": "E.g. School",
     "color": "Color of {{ name }}",
     "removeCategory": "Delete the category {{ name }}",
     "addCategory": "Add a category",
@@ -186,6 +206,7 @@
       "duplicate": "Duplicate the event"
     },
     "eventTitle": "Title",
+    "titlePlaceholder": "E.g. Judo",
     "day": "Day",
     "start": "Start",
     "end": "End",
@@ -194,7 +215,9 @@
     "outOfRange": "The event must stay between {{ start }} and {{ end }}.",
     "category": "Category",
     "location": "Location",
+    "locationPlaceholder": "E.g. Community dojo",
     "description": "Description",
+    "descriptionPlaceholder": "E.g. Bring the kimono",
     "saved": {
       "create": "Event created.",
       "edit": "Event saved.",
