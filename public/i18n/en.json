@@ -33,6 +33,11 @@
     "loadError": "Unable to load your plannings.",
     "retry": "Try again"
   },
+  "accessDenied": {
+    "title": "Access denied",
+    "text": "Your account has no access to Planning. If you think this is a mistake, contact the administrator.",
+    "dashboard": "Back to my space"
+  },
   "welcome": {
     "title": "Welcome to Planning",
     "intro": "Organise your typical weeks.",

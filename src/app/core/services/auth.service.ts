@@ -75,4 +75,8 @@ export class AuthService {
   get profileUrl(): string {
     return `${this.#config.adminUrl}/me`;
   }
+
+  get dashboardUrl(): string {
+    return `${this.#config.adminUrl}/dashboard`;
+  }
 }

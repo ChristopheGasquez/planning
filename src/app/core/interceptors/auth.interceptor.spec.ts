@@ -94,6 +94,30 @@ describe('authInterceptor', () => {
     expect(error).toHaveBeenCalled();
   });
 
+  it('goes to /access-denied on a 403 auth.permission.denied, and passes the error on', () => {
+    const error = vi.fn();
+    client.get(`${API}/plannings`).subscribe({ error });
+
+    http
+      .expectOne(`${API}/plannings`)
+      .flush({ code: 'auth.permission.denied' }, { status: 403, statusText: 'Forbidden' });
+
+    expect(navigate).toHaveBeenCalledWith(['/access-denied']);
+    expect(error).toHaveBeenCalled();
+  });
+
+  it('passes other 403s through', () => {
+    const error = vi.fn();
+    client.get(`${API}/plannings`).subscribe({ error });
+
+    http
+      .expectOne(`${API}/plannings`)
+      .flush({ code: 'origin.not_allowed' }, { status: 403, statusText: 'Forbidden' });
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalled();
+  });
+
   it('never refreshes on a rejected refresh', () => {
     const error = vi.fn();
     client.post(`${API}/auth/refresh`, {}).subscribe({ error });
