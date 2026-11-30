@@ -1,0 +1,9 @@
+<div class="access-denied">
+  <h1>{{ 'accessDenied.title' | transloco }}</h1>
+  <p>{{ 'accessDenied.text' | transloco }}</p>
+  <a
+    class="btn btn--primary"
+    [href]="authService.dashboardUrl">
+    {{ 'accessDenied.dashboard' | transloco }}
+  </a>
+</div>

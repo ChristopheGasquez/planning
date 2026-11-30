@@ -33,6 +33,11 @@
     "loadError": "Impossible de charger vos plannings.",
     "retry": "Réessayer"
   },
+  "accessDenied": {
+    "title": "Accès refusé",
+    "text": "Votre compte n'a pas accès à Planning. Si vous pensez que c'est une erreur, contactez l'administrateur.",
+    "dashboard": "Retour à mon espace"
+  },
   "welcome": {
     "title": "Bienvenue sur Planning",
     "intro": "Organisez vos semaines types.",
