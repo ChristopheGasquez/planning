@@ -88,7 +88,8 @@
     class="planning-grid__frame"
     [style.--days]="days().length"
     [style.--visible]="visible()"
-    [style.--hours]="(planning().endMinute - planning().startMinute) / 60">
+    [style.--hours]="(planning().endMinute - planning().startMinute) / 60"
+    [style.--grid-block-min.px]="minBlockHeight">
     <div class="grid">
       <div class="grid__head">
         @for (column of days(); track column.day; let index = $index) {
@@ -102,7 +103,9 @@
         }
       </div>
 
-      <div class="grid__body">
+      <div
+        #body
+        class="grid__body">
         <div
           class="grid__hours"
           aria-hidden="true">
@@ -146,7 +149,7 @@
                 [style.--pla-cat-text]="
                   placed.category ? 'var(--pla-color-cat-' + placed.category.color + '-on)' : null
                 "
-                [style.top.%]="offset(placed.event.startMinute)"
+                [style.top.%]="top(placed.event)"
                 [style.height.%]="offset(placed.event.endMinute) - offset(placed.event.startMinute)"
                 [style.--column]="placed.column"
                 [style.--columns]="placed.columns">

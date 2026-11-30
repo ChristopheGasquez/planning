@@ -263,6 +263,10 @@
   font-size: var(--pla-font-size--sm);
   line-height: 1.35;
   transition: box-shadow 120ms ease-out;
+  // Too short for a title line: drawn taller, beside the events it then overlaps (layoutDay)
+  min-height: var(--grid-block-min);
+  // The block height drives the padding of its content
+  container-type: size;
 
   // The whole day is clickable: the block under the pointer has to stand out. A touch screen
   // keeps :hover after a tap, and a tapped link keeps the focus: only a real hover and the
@@ -344,6 +348,18 @@
 .grid__link > .grid__description {
   flex: 1 1 1lh;
   white-space: normal;
+}
+
+// Without a description, the auto margin takes the free space instead
+.grid__link > .grid__title + :not(.grid__description) {
+  margin-top: auto;
+}
+
+// Below the title line with its padding (17 + 8 + 2 px): the line gets the room
+@container (height < 28px) {
+  .grid__link {
+    padding-block: 1px;
+  }
 }
 
 // Times on the left, category on the right; the category gives way first
