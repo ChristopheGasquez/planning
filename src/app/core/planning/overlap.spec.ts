@@ -19,9 +19,12 @@ function event(id: string, start: number, end: number): PlanningEvent {
 }
 
 // id → [column, columns]
-const layout = (events: PlanningEvent[]) =>
+const layout = (events: PlanningEvent[], minDuration?: number, endMinute?: number) =>
   Object.fromEntries(
-    layoutDay(events).map(({ event, column, columns }) => [event.id, [column, columns]]),
+    layoutDay(events, minDuration, endMinute).map(({ event, column, columns }) => [
+      event.id,
+      [column, columns],
+    ]),
   );
 
 describe('layoutDay', () => {
@@ -66,5 +69,27 @@ describe('layoutDay', () => {
         event('later', h(17), h(18)),
       ]),
     ).toEqual({ school: [0, 2], snack: [1, 2], judo: [1, 2], later: [0, 1] });
+  });
+
+  describe('with a minimum block duration', () => {
+    it('keeps a block that fits at scale on the whole width', () => {
+      expect(layout([event('a', h(9), h(9, 15)), event('b', h(9, 15), h(10))], 13)).toEqual({
+        a: [0, 1],
+        b: [0, 1],
+      });
+    });
+
+    it('puts the next event beside a block drawn taller', () => {
+      expect(layout([event('a', h(9), h(9, 15)), event('b', h(9, 15), h(10))], 33)).toEqual({
+        a: [0, 2],
+        b: [1, 2],
+      });
+    });
+
+    it('moves a block up at the end of the range, beside the event before', () => {
+      expect(
+        layout([event('a', h(19), h(19, 50)), event('b', h(19, 50), h(20))], 33, h(20)),
+      ).toEqual({ a: [0, 2], b: [1, 2] });
+    });
   });
 });
