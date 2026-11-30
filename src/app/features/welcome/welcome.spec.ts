@@ -34,8 +34,8 @@ describe('Welcome', () => {
     expect(links[1].getAttribute('href')).toBe('https://admin.test/login');
   });
 
-  it('shows the three highlights', async () => {
-    expect((await render()).querySelectorAll('.welcome__features h2')).toHaveLength(3);
+  it('shows the four highlights', async () => {
+    expect((await render()).querySelectorAll('.welcome__features h2')).toHaveLength(4);
   });
 
   it('hides the decorative week from screen readers', async () => {

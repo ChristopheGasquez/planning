@@ -89,7 +89,8 @@
     [style.--days]="days().length"
     [style.--visible]="visible()"
     [style.--hours]="(planning().endMinute - planning().startMinute) / 60"
-    [style.--grid-block-min.px]="minBlockHeight">
+    [style.--grid-block-min.px]="minBlockHeight"
+    [style.--grid-print-hour.px]="printHourHeight()">
     <div class="grid">
       <div class="grid__head">
         @for (column of days(); track column.day; let index = $index) {
@@ -180,6 +181,21 @@
       </div>
     </div>
   </div>
+
+  @if (legend().length) {
+    <ul
+      class="planning-grid__legend"
+      [attr.aria-label]="'grid.legend' | transloco">
+      @for (option of legend(); track option.key) {
+        <li>
+          <ng-container
+            [ngTemplateOutlet]="swatch"
+            [ngTemplateOutletContext]="{ $implicit: option }" />
+          {{ option.category?.name ?? ('grid.undefined' | transloco) }}
+        </li>
+      }
+    </ul>
+  }
 </div>
 
 <router-outlet (deactivate)="refresh()" />
@@ -201,6 +217,13 @@
         routerLink="edit">
         {{ 'grid.edit' | transloco }}
       </a>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="print()">
+        {{ 'grid.print' | transloco }}
+      </button>
     </div>
   </div>
 </ng-template>
