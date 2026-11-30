@@ -21,3 +21,15 @@
   --pla-color-cat-9: #8f8a82;
   --pla-color-cat-10: #d8d0c3;
 }
+
+// On paper: the tones of Elegant light; the tints keep their dark theme values, as on screen
+@mixin print {
+  color-scheme: light;
+  --pla-color-bg: #f7f3ec;
+  --pla-color-surface: #fcfaf6;
+  --pla-color-line: #e5dccd;
+  --pla-color-text: #2a2622;
+  --pla-color-muted: #6b6259;
+  --pla-color-accent: #7a5c2e;
+  --pla-color-on-accent: #fcfaf6;
+}

@@ -107,7 +107,7 @@ describe('routes', () => {
 
     // The menu is rendered in the CDK overlay
     expect(
-      [...document.querySelectorAll('.menu .menu__item')].map((item) => item.getAttribute('href')),
+      [...document.querySelectorAll('.menu a.menu__item')].map((item) => item.getAttribute('href')),
     ).toEqual(['/plannings/p1/events/new', '/plannings/p1/edit']);
   });
 

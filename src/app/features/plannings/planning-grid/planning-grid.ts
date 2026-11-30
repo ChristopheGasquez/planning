@@ -98,6 +98,12 @@ export class PlanningGrid {
   protected readonly minBlockHeight = 22;
   /** Height of the hours, measured: it follows the window. */
   readonly #bodyHeight = signal(0);
+  /** Hour height on paper: 15 minutes take a title line, never smaller than on screen. */
+  protected readonly printHourHeight = computed(() => {
+    const { startMinute, endMinute } = this.planning();
+    const screen = (this.#bodyHeight() * 60) / (endMinute - startMinute);
+    return Math.max(this.minBlockHeight * 4, screen);
+  });
   /** Landing place of the block being dragged, shown live. */
   protected readonly dragging = signal<(EventPlace & { id: string }) | null>(null);
   /**
@@ -243,6 +249,14 @@ export class PlanningGrid {
     }));
   });
 
+  /** Legend on paper: the categories of the shown events, in the planning order, then "Non définie". */
+  protected readonly legend = computed(() => {
+    const keys = new Set(
+      this.days().flatMap((column) => column.events.map((placed) => placed.category?.id ?? NONE)),
+    );
+    return this.filterOptions().filter((option) => keys.has(option.key));
+  });
+
   /** Whole hours of the range, for the lines and labels. */
   protected readonly hours = computed(() => {
     const { startMinute, endMinute } = this.planning();
@@ -261,6 +275,10 @@ export class PlanningGrid {
   protected offset(minute: number): number {
     const { startMinute, endMinute } = this.planning();
     return ((minute - startMinute) / (endMinute - startMinute)) * 100;
+  }
+
+  protected print(): void {
+    window.print();
   }
 
   /** Top of a block, in %: a block drawn taller is moved up to stay in the range. */

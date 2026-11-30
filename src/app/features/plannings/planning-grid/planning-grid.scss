@@ -445,3 +445,65 @@
     }
   }
 }
+
+// Legend: on paper only, where no filter panel names the tints
+.planning-grid__legend {
+  display: none;
+}
+
+// Paper (spec 9): title, active filters and the whole week, at a readable hour height
+@media print {
+  :host {
+    margin-top: 0;
+  }
+
+  .planning-grid__back,
+  .planning-grid__tools,
+  .planning-grid__tabs,
+  .tag__remove {
+    display: none;
+  }
+
+  .planning-grid__frame {
+    // Every day, whatever the device: overrides the inline value
+    --visible: var(--days) !important;
+
+    flex: none;
+    height: calc(var(--grid-chrome) + var(--hours) * var(--grid-print-hour));
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  // No current day on paper
+  .grid__day--today {
+    color: var(--pla-color-muted);
+
+    &::after {
+      background-color: transparent;
+    }
+  }
+
+  // The tints carry the meaning: printed even without the background graphics option
+  .grid__event {
+    box-shadow: none;
+    print-color-adjust: exact;
+  }
+
+  .planning-grid__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pla-spacing--sm) var(--pla-spacing--lg);
+    margin: 0;
+    padding: 0;
+    font-size: var(--pla-font-size--sm);
+    list-style: none;
+    break-inside: avoid;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: var(--pla-spacing--xs);
+    }
+  }
+}

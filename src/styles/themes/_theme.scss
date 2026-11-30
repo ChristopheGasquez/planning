@@ -73,3 +73,32 @@ a {
   outline: 2px solid var(--pla-color-accent);
   outline-offset: 2px;
 }
+
+// Paper: each theme keeps its identity; a dark theme brings light tones for it
+@media print {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      @include elegant-dark.print;
+    }
+  }
+
+  [data-theme='elegant-dark'] {
+    @include elegant-dark.print;
+  }
+
+  // No page background nor pattern, whatever the theme
+  body {
+    background: none;
+  }
+
+  // Dialogs, menus and toasts are not part of the printed page
+  .cdk-overlay-container,
+  app-toasts {
+    display: none;
+  }
+}
+
+// Default margins of the print dialog, smaller than the browser ones: the user can still change them
+@page {
+  margin: 10mm;
+}

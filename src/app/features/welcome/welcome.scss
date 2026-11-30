@@ -80,13 +80,17 @@
 
 .welcome__features {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--pla-spacing--lg);
   margin: 0;
   padding: 0;
   list-style: none;
 
   @media (width < breakpoints.$tablet) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (width < breakpoints.$mobile) {
     grid-template-columns: 1fr;
   }
 }

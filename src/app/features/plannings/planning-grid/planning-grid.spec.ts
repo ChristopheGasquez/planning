@@ -103,6 +103,8 @@ describe('PlanningGrid', () => {
                 undefined: 'Non définie',
                 actions: 'Actions du planning {{ name }}',
                 newEvent: 'Nouvel événement',
+                print: 'Imprimer',
+                legend: 'Légende',
                 filter: 'Filtrer',
                 filterTitle: 'Afficher les catégories',
                 activeFilters: 'Filtres actifs :',
@@ -338,7 +340,53 @@ describe('PlanningGrid', () => {
 
     // The menu is rendered in the CDK overlay
     const items = [...document.querySelectorAll<HTMLAnchorElement>('.menu .menu__item')];
-    expect(items.map(text)).toEqual(['Nouvel événement', 'Modifier le planning']);
+    expect(items.map(text)).toEqual(['Nouvel événement', 'Modifier le planning', 'Imprimer']);
+  });
+
+  describe('print', () => {
+    it('prints from the actions menu', async () => {
+      const print = vi.fn();
+      window.print = print;
+      const { fixture, element, text } = await render();
+
+      element.querySelector<HTMLButtonElement>('.btn-menu[aria-haspopup]')!.click();
+      await fixture.whenStable();
+      [...document.querySelectorAll<HTMLButtonElement>('.menu .menu__item')]
+        .find((item) => text(item) === 'Imprimer')!
+        .click();
+
+      expect(print).toHaveBeenCalled();
+    });
+
+    it('lists the categories of the shown events in the legend, then Non définie', async () => {
+      const { element, text } = await render();
+
+      const legend = element.querySelector('.planning-grid__legend')!;
+      expect(legend.getAttribute('aria-label')).toBe('Légende');
+      expect([...legend.querySelectorAll('li')].map(text)).toEqual(['École', 'Non définie']);
+    });
+
+    it('leaves the filtered out categories out of the legend', async () => {
+      const { element, text } = await render(planning, { categories: 'c1' });
+
+      expect([...element.querySelectorAll('.planning-grid__legend li')].map(text)).toEqual([
+        'École',
+      ]);
+    });
+
+    it('prints the hours at 88 px at least, never smaller than on screen', async () => {
+      // 8 h – 18 h: 10 hours
+      const { fixture, element } = await render();
+      const frame = element.querySelector<HTMLElement>('.planning-grid__frame')!;
+
+      resize(400);
+      await fixture.whenStable();
+      expect(frame.style.getPropertyValue('--grid-print-hour')).toBe('88px');
+
+      resize(1500);
+      await fixture.whenStable();
+      expect(frame.style.getPropertyValue('--grid-print-hour')).toBe('150px');
+    });
   });
 
   describe('click on an empty part of a day', () => {
