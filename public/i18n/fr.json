@@ -141,6 +141,7 @@
       "duplicate": "Dupliquer le planning"
     },
     "name": "Nom",
+    "namePlaceholder": "Ex. : Planning de Lucas",
     "copyName": "Copie de {{ name }}",
     "days": "Jours affichés",
     "firstDay": "Premier jour",
@@ -153,6 +154,7 @@
     "rangeOrder": "La fin doit être après le début.",
     "categories": "Catégories",
     "categoryName": "Nom de la catégorie",
+    "categoryNamePlaceholder": "Ex. : École",
     "color": "Couleur de {{ name }}",
     "removeCategory": "Supprimer la catégorie {{ name }}",
     "addCategory": "Ajouter une catégorie",
@@ -204,6 +206,7 @@
       "duplicate": "Dupliquer l'événement"
     },
     "eventTitle": "Titre",
+    "titlePlaceholder": "Ex. : Judo",
     "day": "Jour",
     "start": "Début",
     "end": "Fin",
@@ -212,7 +215,9 @@
     "outOfRange": "L'événement doit rester entre {{ start }} et {{ end }}.",
     "category": "Catégorie",
     "location": "Lieu",
+    "locationPlaceholder": "Ex. : Dojo municipal",
     "description": "Description",
+    "descriptionPlaceholder": "Ex. : Prendre le kimono",
     "saved": {
       "create": "Événement créé.",
       "edit": "Événement enregistré.",

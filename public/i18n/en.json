@@ -141,6 +141,7 @@
       "duplicate": "Duplicate the planning"
     },
     "name": "Name",
+    "namePlaceholder": "E.g. Lucas's week",
     "copyName": "Copy of {{ name }}",
     "days": "Displayed days",
     "firstDay": "First day",
@@ -153,6 +154,7 @@
     "rangeOrder": "The end must be after the start.",
     "categories": "Categories",
     "categoryName": "Category name",
+    "categoryNamePlaceholder": "E.g. School",
     "color": "Color of {{ name }}",
     "removeCategory": "Delete the category {{ name }}",
     "addCategory": "Add a category",
@@ -204,6 +206,7 @@
       "duplicate": "Duplicate the event"
     },
     "eventTitle": "Title",
+    "titlePlaceholder": "E.g. Judo",
     "day": "Day",
     "start": "Start",
     "end": "End",
@@ -212,7 +215,9 @@
     "outOfRange": "The event must stay between {{ start }} and {{ end }}.",
     "category": "Category",
     "location": "Location",
+    "locationPlaceholder": "E.g. Community dojo",
     "description": "Description",
+    "descriptionPlaceholder": "E.g. Bring the kimono",
     "saved": {
       "create": "Event created.",
       "edit": "Event saved.",
