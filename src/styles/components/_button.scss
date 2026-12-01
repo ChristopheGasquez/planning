@@ -59,3 +59,34 @@
     border-color: var(--pla-color-accent);
   }
 }
+
+// Hover, mouse only: on touch a tap would leave it on. Disabled buttons stay flat.
+@media (hover: hover) {
+  .btn:not(:disabled),
+  .btn-menu,
+  .dialog__close {
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      box-shadow 120ms;
+
+    &:hover {
+      box-shadow: var(--pla-shadow--hover, 0 2px 6px rgb(0 0 0 / 15%));
+    }
+  }
+
+  .btn:not(.btn--primary, :disabled),
+  .btn-menu,
+  .dialog__close {
+    &:hover {
+      background-color: var(--pla-color-accent-soft);
+    }
+  }
+
+  // Primary: its accent fill lightens towards the surface
+  .btn--primary:not(:disabled):hover {
+    $soft: color-mix(in oklab, var(--pla-color-accent) 82%, var(--pla-color-surface));
+    border-color: $soft;
+    background-color: $soft;
+  }
+}

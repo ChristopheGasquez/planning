@@ -72,6 +72,7 @@
     "pop": "Pop"
   },
   "common": {
+    "skipToContent": "Skip to content",
     "cancel": "Cancel",
     "loading": "Loading…",
     "close": "Close",
@@ -192,6 +193,7 @@
     "confirm": "Confirm"
   },
   "grid": {
+    "pageTitle": "{{ name }}",
     "back": "My plannings",
     "edit": "Edit the planning",
     "undefined": "Undefined",
@@ -231,6 +233,7 @@
     }
   },
   "eventDetail": {
+    "pageTitle": "{{ title }}",
     "when": "When",
     "actions": "Actions for the event {{ title }}",
     "edit": "Edit",

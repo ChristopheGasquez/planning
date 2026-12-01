@@ -72,6 +72,7 @@
     "pop": "Pop"
   },
   "common": {
+    "skipToContent": "Aller au contenu",
     "cancel": "Annuler",
     "loading": "Chargement…",
     "close": "Fermer",
@@ -192,6 +193,7 @@
     "confirm": "Valider"
   },
   "grid": {
+    "pageTitle": "{{ name }}",
     "back": "Mes plannings",
     "edit": "Modifier le planning",
     "undefined": "Non définie",
@@ -231,6 +233,7 @@
     }
   },
   "eventDetail": {
+    "pageTitle": "{{ title }}",
     "when": "Quand",
     "actions": "Actions de l'événement {{ title }}",
     "edit": "Modifier",
