@@ -1,6 +1,8 @@
+import { CdkDrag } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRoute,
   convertToParamMap,
@@ -61,6 +63,13 @@ const planning: Planning = {
     event('Piscine', 1, h(10, 7), h(10, 52)),
   ],
 };
+
+function draggedData(fixture: ComponentFixture<PlanningGrid>, item: HTMLElement): unknown {
+  return fixture.debugElement
+    .queryAll(By.directive(CdkDrag))
+    .find((node) => node.nativeElement === item)!
+    .injector.get(CdkDrag).data;
+}
 
 describe('PlanningGrid', () => {
   const get = vi.fn();
@@ -516,9 +525,8 @@ describe('PlanningGrid', () => {
       const column = item.closest<HTMLElement>('.grid__column')!;
       vi.spyOn(column, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
       Object.defineProperty(column, 'clientHeight', { value: 600, configurable: true });
-      const event = fixture.componentInstance['planning']().events.find((e) => e.title === title)!;
-      // The block of its first day
-      const dragged = { event, day: event.days[0] };
+      // The data the template gives to the CDK drag of the block
+      const dragged = draggedData(fixture, item);
       const ref = { data: { data: dragged }, getRootElement: () => item };
       const rect = { left: 300, top: 200 } as DOMRect;
       // The pointer picked the block 10 px inside it
@@ -626,8 +634,7 @@ describe('PlanningGrid', () => {
       scroller.scrollBy = vi.fn();
 
       const component = fixture.componentInstance;
-      const event = component['planning']().events.find((e) => e.title === title)!;
-      const dragged = { event, day: event.days[0] };
+      const dragged = draggedData(fixture, item);
       const ref = { data: { data: dragged }, getRootElement: () => item };
       component['startDrag']();
       // The pointer picked the block 10 px inside it, at 310 x 210
