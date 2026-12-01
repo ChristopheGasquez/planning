@@ -15,7 +15,7 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
 const judo: PlanningEvent = {
   id: 'e1',
-  day: 3,
+  days: [3],
   startMinute: h(15, 45),
   endMinute: h(17),
   title: 'Judo',
@@ -40,30 +40,36 @@ const planning: Planning = {
     judo,
     { ...judo, id: 'e2', title: 'Piscine', categoryId: null, location: null, description: null },
     { ...judo, id: 'e3', title: 'Musique', categoryId: 'gone' },
+    { ...judo, id: 'e4', title: 'Natation', days: [1, 3, 5] },
   ],
 };
 
 describe('EventDetail', () => {
-  const api = { deleteEvent: vi.fn() };
+  const api = { deleteEvent: vi.fn(), updateEvent: vi.fn() };
   const ask = vi.fn();
   const dialogRef = { close: vi.fn() };
 
-  async function render(eventId = 'e1') {
+  async function render(eventId = 'e1', query: Record<string, string> = {}) {
     await TestBed.configureTestingModule({
       imports: [
         EventDetail,
         TranslocoTestingModule.forRoot({
           langs: {
             fr: {
-              days: { 3: 'Mercredi' },
+              days: { 1: 'Lundi', 3: 'Mercredi' },
+              daysInText: { 3: 'mercredi', 5: 'vendredi' },
               grid: { undefined: 'Non définie' },
               eventForm: { category: 'Catégorie', location: 'Lieu', description: 'Description' },
               eventDetail: {
                 when: 'Quand',
                 actions: "Actions de l'événement {{ title }}",
                 edit: 'Modifier',
+                editSeries: 'Modifier la série',
+                editDay: 'Modifier ce jour seulement',
                 duplicate: 'Dupliquer',
                 delete: 'Supprimer…',
+                deleteSeries: 'Supprimer la série…',
+                deleteDay: 'Supprimer ce jour…',
               },
             },
           },
@@ -82,6 +88,7 @@ describe('EventDetail', () => {
             snapshot: {
               data: { planning },
               paramMap: convertToParamMap({ id: 'p1', eventId }),
+              queryParamMap: convertToParamMap(query),
             },
           },
         },
@@ -122,6 +129,12 @@ describe('EventDetail', () => {
     expect(swatch.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-1)');
   });
 
+  it('names every day of a series, as a sentence', async () => {
+    const { info } = await render('e4');
+
+    expect(info()[0]).toEqual(['Quand', 'Lundi, mercredi, vendredi, 15 h 45 – 17 h (1 h 15)']);
+  });
+
   it('shows "Non définie" and hides the empty fields', async () => {
     const { element, info } = await render('e2');
 
@@ -157,6 +170,31 @@ describe('EventDetail', () => {
     // Their hrefs, relative to the real route tree, are checked in the routes spec
     expect(items.map(text)).toEqual(['Modifier', 'Dupliquer', 'Supprimer…']);
   });
+
+  it('offers to edit the series or the clicked day of a series', async () => {
+    const { text, openMenu } = await render('e4', { day: '3' });
+
+    expect((await openMenu()).map(text)).toEqual([
+      'Modifier la série',
+      'Modifier ce jour seulement',
+      'Dupliquer',
+      'Supprimer la série…',
+      'Supprimer ce jour…',
+    ]);
+  });
+
+  it.each<Record<string, string>>([{}, { day: '2' }])(
+    'offers the whole series only without one of its days (%o)',
+    async (query) => {
+      const { text, openMenu } = await render('e4', query);
+
+      expect((await openMenu()).map(text)).toEqual([
+        'Modifier la série',
+        'Dupliquer',
+        'Supprimer la série…',
+      ]);
+    },
+  );
 
   it('deletes the event once confirmed, then closes', async () => {
     ask.mockReturnValue(of(true));
@@ -197,5 +235,59 @@ describe('EventDetail', () => {
 
     expect(toast.toasts().map((item) => item.key)).toEqual(['api.planning.event.not_found']);
     expect(dialogRef.close).not.toHaveBeenCalled();
+  });
+
+  describe('deletion of a series (spec 6.2)', () => {
+    async function deleteFrom(query: Record<string, string>, label: string) {
+      const { fixture, openMenu, text, toast } = await render('e4', query);
+      (await openMenu()).find((item) => text(item) === label)!.click();
+      await fixture.whenStable();
+      return toast;
+    }
+
+    it('removes the clicked day once confirmed', async () => {
+      ask.mockReturnValue(of(true));
+      api.updateEvent.mockReturnValue(of({ id: 'e4' }));
+
+      const toast = await deleteFrom({ day: '3' }, 'Supprimer ce jour…');
+
+      expect(ask).toHaveBeenCalledWith({
+        title: 'eventDetail.deleteDayConfirm.title',
+        message: 'eventDetail.deleteDayConfirm.message',
+        confirm: 'eventDetail.deleteDayConfirm.action',
+        params: { title: 'Natation', day: 'mercredi' },
+      });
+      expect(api.updateEvent).toHaveBeenCalledWith('p1', 'e4', { days: [1, 5] });
+      expect(api.deleteEvent).not.toHaveBeenCalled();
+      expect(toast.toasts()).toMatchObject([{ key: 'eventDetail.dayDeleted' }]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('deletes the whole series once confirmed', async () => {
+      ask.mockReturnValue(of(true));
+      api.deleteEvent.mockReturnValue(of({ message: '', code: 'planning.event.deleted' }));
+
+      const toast = await deleteFrom({ day: '3' }, 'Supprimer la série…');
+
+      expect(ask).toHaveBeenCalledWith({
+        title: 'eventDetail.deleteSeriesConfirm.title',
+        message: 'eventDetail.deleteSeriesConfirm.message',
+        confirm: 'eventDetail.deleteSeriesConfirm.action',
+        params: { title: 'Natation' },
+      });
+      expect(api.deleteEvent).toHaveBeenCalledWith('p1', 'e4');
+      expect(api.updateEvent).not.toHaveBeenCalled();
+      expect(toast.toasts()).toMatchObject([{ key: 'api.planning.event.deleted' }]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('keeps the day when the user cancels', async () => {
+      ask.mockReturnValue(of(false));
+
+      await deleteFrom({ day: '3' }, 'Supprimer ce jour…');
+
+      expect(api.updateEvent).not.toHaveBeenCalled();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
   });
 });

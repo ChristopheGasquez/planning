@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { Observable } from 'rxjs';
 import { finalize, map, startWith } from 'rxjs/operators';
 
 import { PLANNING_LIMITS } from '../../../core/models/planning.constants';
@@ -23,6 +24,10 @@ import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange, withinRange } from '../../../core/utils/form';
 import { ChevronDownIcon } from '../../../shared/components/chevron-down-icon/chevron-down-icon';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
+import {
+  MultiSelect,
+  MultiSelectOption,
+} from '../../../shared/components/multi-select/multi-select';
 import { Swatch } from '../../../shared/components/swatch/swatch';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 import { FormMode } from '../form-mode';
@@ -38,6 +43,7 @@ import { FormMode } from '../form-mode';
     CdkMenuItemRadio,
     CloseIcon,
     ChevronDownIcon,
+    MultiSelect,
     Swatch,
   ],
   templateUrl: './event-form.html',
@@ -58,8 +64,24 @@ export class EventForm {
   readonly #eventId = this.#route.snapshot.paramMap.get('eventId');
   readonly #from = this.#route.snapshot.queryParamMap.get('from');
   protected readonly mode: FormMode = this.#eventId ? 'edit' : this.#from ? 'duplicate' : 'create';
+  readonly #source = this.#planning.events.find(
+    (event) => event.id === (this.#eventId ?? this.#from),
+  );
+  /** "Modifier ce jour seulement" (spec 5.4): the day of the edited series that leaves it. */
+  protected readonly detachDay = this.#dayToDetach();
+  /** Title and toast: an edited series and a detached day have their own. */
+  protected readonly variant = this.detachDay
+    ? 'detach'
+    : this.mode === 'edit' && (this.#source?.days.length ?? 0) > 1
+      ? 'editSeries'
+      : this.mode;
 
   protected readonly days = planningDays(this.#planning.firstDay, this.#planning.dayCount);
+  protected readonly dayOptions: MultiSelectOption<number>[] = this.days.map((day) => ({
+    value: day,
+    label: this.#transloco.translate(`days.${day}`),
+    inText: this.#transloco.translate(`daysInText.${day}`),
+  }));
   protected readonly categories = this.#planning.categories;
   protected readonly range: TimeRange = this.#planning;
   protected readonly controlError = controlError;
@@ -71,6 +93,8 @@ export class EventForm {
         nonNullable: true,
         validators: [requiredText, Validators.maxLength(PLANNING_LIMITS.eventTitleMaxLength)],
       }),
+      days: new FormControl<number[]>([], { nonNullable: true, validators: Validators.required }),
+      // "Modifier ce jour seulement": a single day, in a native select
       day: new FormControl(this.days[0], { nonNullable: true }),
       startTime: new FormControl('', { nonNullable: true, validators: Validators.required }),
       endTime: new FormControl('', { nonNullable: true, validators: Validators.required }),
@@ -113,9 +137,9 @@ export class EventForm {
   );
 
   constructor() {
-    const sourceId = this.#eventId ?? this.#from;
-    const source = this.#planning.events.find((event) => event.id === sourceId);
-    this.form.patchValue(source ? this.#values(source) : this.#slot());
+    this.form.patchValue(this.#source ? this.#values(this.#source) : this.#slot());
+    // The unused one is left out of the validation
+    (this.detachDay ? this.form.controls.days : this.form.controls.day).disable();
     afterNextRender(() => this.titleInput()?.nativeElement.focus());
   }
 
@@ -134,13 +158,21 @@ export class EventForm {
       return;
     }
     const draft = this.#draft();
-    const request = this.#eventId
-      ? this.#api.updateEvent(this.#planning.id, this.#eventId, draft)
-      : this.#api.createEvent(this.#planning.id, draft);
+    let request: Observable<unknown>;
+    if (this.detachDay) {
+      request = this.#api.detachEvent(this.#planning.id, this.#eventId!, {
+        day: this.detachDay,
+        event: draft,
+      });
+    } else if (this.#eventId) {
+      request = this.#api.updateEvent(this.#planning.id, this.#eventId, draft);
+    } else {
+      request = this.#api.createEvent(this.#planning.id, draft);
+    }
     this.saving.set(true);
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
-        this.#toast.show(`eventForm.saved.${this.mode}`);
+        this.#toast.show(`eventForm.saved.${this.variant}`);
         this.#closeShowing(draft.categoryId);
       },
       error: (error: unknown) => {
@@ -170,6 +202,13 @@ export class EventForm {
     this.#router.navigate(['.', { categories }], { relativeTo: grid });
   }
 
+  /** A day of the edited series, from the URL (`edit?day=3`); null for any other form. */
+  #dayToDetach(): number | null {
+    const day = Number(this.#route.snapshot.queryParamMap.get('day'));
+    const days = this.#eventId ? (this.#source?.days ?? []) : [];
+    return days.length > 1 && days.includes(day) ? day : null;
+  }
+
   /** Slot of the clicked cell (spec 6.1); a URL out of the planning falls back to its start. */
   #slot() {
     const query = this.#route.snapshot.queryParamMap;
@@ -179,7 +218,7 @@ export class EventForm {
       Number.isInteger(start) && start >= this.range.startMinute && start < this.range.endMinute;
     const { startMinute, endMinute } = slotAt(inRange ? start : this.range.startMinute, this.range);
     return {
-      day: this.days.includes(day) ? day : this.days[0],
+      days: [this.days.includes(day) ? day : this.days[0]],
       startTime: toTimeInput(startMinute),
       endTime: toTimeInput(endMinute),
     };
@@ -188,7 +227,8 @@ export class EventForm {
   #values(event: PlanningEvent) {
     return {
       title: event.title,
-      day: event.day,
+      days: event.days,
+      day: this.detachDay ?? event.days[0],
       startTime: toTimeInput(event.startMinute),
       endTime: toTimeInput(event.endMinute),
       categoryId: event.categoryId,
@@ -201,7 +241,7 @@ export class EventForm {
     const value = this.form.getRawValue();
     return {
       title: value.title.trim(),
-      day: value.day,
+      days: this.detachDay ? [value.day] : value.days,
       startMinute: fromTimeInput(value.startTime),
       endMinute: fromTimeInput(value.endTime, true),
       categoryId: value.categoryId,

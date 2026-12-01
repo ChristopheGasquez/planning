@@ -12,7 +12,7 @@ Sign-in is handled by [linked-me-admin](https://linked-me-admin.gasquez.fr); the
 ### Prerequisites
 
 - Node.js 24+ (CI and Docker use Node 24)
-- linked-me API on `http://localhost:3000` and linked-me-admin on `http://localhost:4200`,
+- linked-me API 4.0.0+ on `http://localhost:3000` and linked-me-admin on `http://localhost:4200`,
   with `http://localhost:4300` declared in the API `APP_ORIGINS` and the admin `RETURN_URL_ORIGINS`
 
 > **macOS < 14**: if the build hangs, set `NG_BUILD_SASS_EMBEDDED=false`.
@@ -78,7 +78,7 @@ public/i18n/   translations (fr, en)
 
 ### Conventions
 
-- **The URL drives the app.** Pages are routes; forms and the event detail are child routes that open a CDK dialog over their page (`RoutedDialog`) and go back to it on close. Grid filters live in the matrix params (`/plannings/:id;categories=c1,none`).
+- **The URL drives the app.** Pages are routes; forms and the event detail are child routes that open a CDK dialog over their page (`RoutedDialog`) and go back to it on close. Grid filters live in the matrix params (`/plannings/:id;categories=c1,none`). An event with several days (a series) draws a block in each of them; a block links to its detail with its day (`events/:eventId?day=3`), which "this day only" actions need.
 - **Data.** Lists load with `rxResource`, a planning with a route resolver; mutations are Observables, followed by a reload. Business rules stay in `core/planning/`, out of the components.
 - **Session.** Cookies set by the API (`withCredentials` on API requests only); the interceptor refreshes an expired access token once for concurrent requests. `authGuard` / `guestGuard` / `accessGuard` (`realm:planning`).
 - **Errors.** API errors `{ code, params }` are translated as `api.<code>`; `validation.failed` fields are set on the form controls, other errors show as toasts.

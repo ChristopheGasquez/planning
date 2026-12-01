@@ -7,8 +7,19 @@ import {
 } from '../models/planning.model';
 import { planningDays } from './days';
 
-export interface ShortenedEvent {
+/** A block of a removed day: a series keeps its other days. */
+export interface RemovedBlock {
   event: PlanningEvent;
+  day: number;
+}
+
+/** An event cut or removed by the range, on the days it keeps. */
+export interface RangedEvent {
+  event: PlanningEvent;
+  days: number[];
+}
+
+export interface ShortenedEvent extends RangedEvent {
   startMinute: number;
   endMinute: number;
 }
@@ -16,8 +27,8 @@ export interface ShortenedEvent {
 /** What saving the draft removes or cuts (spec 3.1, 3.2, 4.5): the content of the save alert. */
 export interface StructureImpacts {
   removedDays: number[];
-  removedByDays: PlanningEvent[];
-  removedByRange: PlanningEvent[];
+  removedByDays: RemovedBlock[];
+  removedByRange: RangedEvent[];
   shortened: ShortenedEvent[];
   removedCategories: PlanningCategory[];
 }
@@ -36,20 +47,31 @@ export function structureImpacts(planning: Planning, draft: PlanningDraft): Stru
   };
 
   for (const event of planning.events) {
-    // An event of a removed day is listed once, with its day
-    if (!days.includes(event.day)) {
-      impacts.removedByDays.push(event);
-    } else if (event.endMinute <= draft.startMinute || event.startMinute >= draft.endMinute) {
-      impacts.removedByRange.push(event);
+    // A block of a removed day is listed once, with its day; the range applies to the others
+    const kept = keptDays(event, days);
+    for (const day of event.days.filter((item) => !kept.includes(item))) {
+      impacts.removedByDays.push({ event, day });
+    }
+    if (!kept.length) {
+      continue;
+    }
+    if (event.endMinute <= draft.startMinute || event.startMinute >= draft.endMinute) {
+      impacts.removedByRange.push({ event, days: kept });
     } else if (event.startMinute < draft.startMinute || event.endMinute > draft.endMinute) {
       impacts.shortened.push({
         event,
+        days: kept,
         startMinute: Math.max(event.startMinute, draft.startMinute),
         endMinute: Math.min(event.endMinute, draft.endMinute),
       });
     }
   }
   return impacts;
+}
+
+/** Days of the event left in the planning: the event is deleted once none is left. */
+function keptDays(event: PlanningEvent, days: number[]): number[] {
+  return event.days.filter((day) => days.includes(day));
 }
 
 /** True when saving would remove or cut an event, or remove a category: the alert is needed. */
@@ -84,17 +106,18 @@ export function copyRequest(
   }
 
   const impacts = structureImpacts(planning, draft);
-  const removed = new Set([...impacts.removedByDays, ...impacts.removedByRange]);
+  const days = planningDays(draft.firstDay, draft.dayCount);
+  const removed = new Set(impacts.removedByRange.map((item) => item.event));
   const shortened = new Map(impacts.shortened.map((cut) => [cut.event, cut]));
   const events = planning.events
-    .filter((event) => !removed.has(event))
+    .filter((event) => keptDays(event, days).length && !removed.has(event))
     .map((event) => {
       const times = shortened.get(event) ?? event;
       const categoryIndex = draft.categories.findIndex(
         (category) => category.id === event.categoryId,
       );
       return {
-        day: event.day,
+        days: keptDays(event, days),
         startMinute: times.startMinute,
         endMinute: times.endMinute,
         title: event.title,

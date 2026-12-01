@@ -26,7 +26,7 @@ export interface PlanningCategory {
 
 export interface PlanningEvent extends TimeRange {
   id: string;
-  day: number; // ISO day
+  days: number[]; // ISO days, sorted: an event of several days is a series
   title: string;
   categoryId: string | null; // null = "Non définie"
   location: string | null;
@@ -56,7 +56,7 @@ export interface PlanningDraft extends TimeRange {
 
 // Event sent with POST /plannings: its category is an index in the request categories
 export interface InitialEvent extends TimeRange {
-  day: number;
+  days: number[];
   title: string;
   categoryIndex: number | null;
   location: string | null;
@@ -81,9 +81,20 @@ export interface PaginatedResponse<T> {
   };
 }
 
+// POST /plannings/:id/events/:eventId/detach: `day` leaves the series, `event` is created
+export interface DetachRequest {
+  day: number;
+  event: EventDraft;
+}
+
+export interface DetachResponse {
+  series: PlanningEvent;
+  event: PlanningEvent;
+}
+
 // POST /plannings/:id/events body; PATCH takes any subset
 export interface EventDraft extends TimeRange {
-  day: number;
+  days: number[];
   title: string;
   categoryId: string | null;
   location: string | null;

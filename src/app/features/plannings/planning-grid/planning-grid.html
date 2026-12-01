@@ -123,15 +123,15 @@
               <li
                 class="grid__event"
                 cdkDrag
-                [cdkDragData]="placed.event"
+                [cdkDragData]="placed"
                 [cdkDragStartDelay]="dragDelay"
                 [cdkDragConstrainPosition]="snap"
                 (cdkDragStarted)="startDrag()"
                 (cdkDragEnded)="drop($event)"
-                (pointerdown)="press($event, placed.event.id)"
+                (pointerdown)="press($event, placed)"
                 (pointerup)="release()"
                 (pointercancel)="release()"
-                [class.grid__event--ready]="ready() === placed.event.id"
+                [class.grid__event--ready]="ready() === placed"
                 [class.cat]="placed.category"
                 [class.nd]="!placed.category"
                 [style.--pla-cat]="
@@ -144,10 +144,13 @@
                 [style.height.%]="offset(placed.event.endMinute) - offset(placed.event.startMinute)"
                 [style.--column]="placed.column"
                 [style.--columns]="placed.columns">
-                @let times = dragging()?.id === placed.event.id ? dragging()! : placed.event;
+                @let drag = dragging();
+                @let times =
+                  drag?.id === placed.event.id && drag.from === placed.day ? drag : placed.event;
                 <a
                   class="grid__link"
-                  [routerLink]="['events', placed.event.id]">
+                  [routerLink]="['events', placed.event.id]"
+                  [queryParams]="placed.event.days.length > 1 ? { day: placed.day } : null">
                   <span class="grid__title">{{ placed.event.title }}</span>
                   @if (placed.event.description) {
                     <span class="grid__description">{{ placed.event.description }}</span>

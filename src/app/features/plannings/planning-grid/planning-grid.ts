@@ -19,9 +19,9 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
-import { Planning, PlanningEvent } from '../../../core/models/planning.model';
+import { EventDraft, Planning, PlanningEvent } from '../../../core/models/planning.model';
 import { firstShownIndex, lastDay, planningDays } from '../../../core/planning/days';
 import { dragTo, edgeScroll, EventPlace, Point, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
@@ -63,6 +63,7 @@ const EDGE_DELAY = 400;
 export class PlanningGrid {
   readonly #api = inject(PlanningApiService);
   readonly #toast = inject(ToastService);
+  readonly #transloco = inject(TranslocoService);
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
   readonly #injector = inject(Injector);
@@ -91,13 +92,13 @@ export class PlanningGrid {
     const screen = (this.#bodyHeight() * 60) / (endMinute - startMinute);
     return Math.max(this.minBlockHeight * 4, screen);
   });
-  /** Landing place of the block being dragged, shown live. */
-  protected readonly dragging = signal<(EventPlace & { id: string }) | null>(null);
+  /** Landing place of the block being dragged (event `id`, from day `from`), shown live. */
+  protected readonly dragging = signal<(EventPlace & { id: string; from: number }) | null>(null);
   /**
    * Block lifted at the end of the long press on touch, before it moves: the CDK starts the drag
    * on the first move only.
    */
-  protected readonly ready = signal<string | null>(null);
+  protected readonly ready = signal<Block | null>(null);
   #pressTimer?: ReturnType<typeof setTimeout>;
   #justDragged = false;
   /** Drag in progress: last pointer, scroll positions at its start, edge scrolling. */
@@ -225,11 +226,12 @@ export class PlanningGrid {
       day,
       today: day === this.#today,
       events: layoutDay(
-        shown.filter((event) => event.day === day),
+        shown.filter((event) => event.days.includes(day)),
         this.#minDuration(),
         endMinute,
       ).map((placed) => ({
         ...placed,
+        day,
         // An unknown category is "Non définie" as well
         category: placed.event.categoryId ? byId.get(placed.event.categoryId) : undefined,
       })),
@@ -323,7 +325,7 @@ export class PlanningGrid {
    * since the drag start adds to the pointer move.
    */
   #place(point: Point, ref: DragRef, rect: DOMRect, pickup: Point): Point {
-    const event = (ref.data as CdkDrag<PlanningEvent>).data;
+    const { event, day } = (ref.data as CdkDrag<Block>).data;
     const column = ref.getRootElement().parentElement!;
     const { startMinute, endMinute } = this.planning();
     const grid = {
@@ -336,10 +338,10 @@ export class PlanningGrid {
       x: point.x - pickup.x - rect.left + scrolled.x,
       y: point.y - pickup.y - rect.top + scrolled.y,
     };
-    const target = dragTo(event, days, this.planning(), offset, grid);
-    this.dragging.set({ id: event.id, ...target });
+    const target = dragTo({ ...event, day }, days, this.planning(), offset, grid);
+    this.dragging.set({ id: event.id, from: day, ...target });
     return {
-      x: rect.left + (days.indexOf(target.day) - days.indexOf(event.day)) * grid.columnWidth,
+      x: rect.left + (days.indexOf(target.day) - days.indexOf(day)) * grid.columnWidth,
       y: rect.top + (target.startMinute - event.startMinute) * grid.minuteHeight,
     };
   }
@@ -416,10 +418,10 @@ export class PlanningGrid {
     }, EDGE_DELAY);
   }
 
-  protected press(event: PointerEvent, id: string): void {
+  protected press(event: PointerEvent, block: Block): void {
     if (event.pointerType === 'touch') {
       clearTimeout(this.#pressTimer);
-      this.#pressTimer = setTimeout(() => this.ready.set(id), this.dragDelay.touch);
+      this.#pressTimer = setTimeout(() => this.ready.set(block), this.dragDelay.touch);
     }
   }
 
@@ -429,10 +431,10 @@ export class PlanningGrid {
     this.ready.set(null);
   }
 
-  protected drop({ source }: CdkDragEnd<PlanningEvent>): void {
+  protected drop({ source }: CdkDragEnd<Block>): void {
     this.#drag?.stop();
     const target = this.dragging();
-    const event = source.data;
+    const { event, day } = source.data;
     this.dragging.set(null);
     // The block is drawn at its new place by the data
     source.reset();
@@ -440,13 +442,19 @@ export class PlanningGrid {
     setTimeout(() => (this.#justDragged = false));
     if (
       !target ||
-      (target.day === event.day &&
+      (target.day === day &&
         target.startMinute === event.startMinute &&
         target.endMinute === event.endMinute)
     ) {
       return;
     }
-    const { id, ...changes } = target;
+    const { id, day: to, startMinute, endMinute } = target;
+    const changes = { days: [to], startMinute, endMinute };
+    if (event.days.length > 1) {
+      this.#detach(event, day, changes);
+      return;
+    }
+    // An event of one day: its day is replaced
     this.planning.update((planning) => ({
       ...planning,
       events: planning.events.map((item) => (item.id === id ? { ...item, ...changes } : item)),
@@ -460,12 +468,58 @@ export class PlanningGrid {
     });
   }
 
+  /**
+   * A block of a series leaves it (spec 6.3): drawn at once as an event of its own, then replaced
+   * by the saved series and event.
+   */
+  #detach(
+    series: PlanningEvent,
+    day: number,
+    place: Pick<EventDraft, 'days' | 'startMinute' | 'endMinute'>,
+  ): void {
+    const { title, categoryId, location, description } = series;
+    const event: EventDraft = { title, categoryId, location, description, ...place };
+    const pending = { ...series, ...place, id: `${series.id}:${day}` };
+    this.#replace(
+      [series.id],
+      [{ ...series, days: series.days.filter((item) => item !== day) }, pending],
+    );
+    this.#api.detachEvent(this.planning().id, series.id, { day, event }).subscribe({
+      next: (saved) => {
+        this.#replace([series.id, pending.id], [saved.series, saved.event]);
+        this.#toast.show('grid.detached', {
+          title,
+          day: this.#transloco.translate(`daysInText.${day}`),
+        });
+      },
+      error: (error: unknown) => {
+        this.#toast.error(error);
+        // Back to the saved series
+        this.refresh();
+      },
+    });
+  }
+
+  /** Swaps the events of `ids` for `events`. */
+  #replace(ids: string[], events: PlanningEvent[]): void {
+    this.planning.update((planning) => ({
+      ...planning,
+      events: [...planning.events.filter((item) => !ids.includes(item.id)), ...events],
+    }));
+  }
+
   protected refresh(): void {
     this.#api.get(this.planning().id).subscribe({
       next: (planning) => this.planning.set(planning),
       error: (error: unknown) => this.#toast.error(error),
     });
   }
+}
+
+/** An event on one of its days: a series draws a block in each of its days. */
+interface Block {
+  event: PlanningEvent;
+  day: number;
 }
 
 /** First scrolling ancestor; the frame itself scrolls only horizontally. */

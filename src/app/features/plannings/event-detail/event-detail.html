@@ -28,8 +28,7 @@
 <dl class="event-detail__info">
   <dt>{{ 'eventDetail.when' | transloco }}</dt>
   <dd>
-    {{ 'days.' + event.day | transloco }}, {{ event.startMinute | time }} –
-    {{ event.endMinute | time }} ({{ duration }})
+    {{ dayNames }}, {{ event.startMinute | time }} – {{ event.endMinute | time }} ({{ duration }})
   </dd>
   <dt>{{ 'eventForm.category' | transloco }}</dt>
   <dd>{{ category?.name ?? ('grid.undefined' | transloco) }}</dd>
@@ -53,8 +52,17 @@
         class="menu__item"
         cdkMenuItem
         routerLink="edit">
-        {{ 'eventDetail.edit' | transloco }}
+        {{ (series ? 'eventDetail.editSeries' : 'eventDetail.edit') | transloco }}
       </a>
+      @if (day) {
+        <a
+          class="menu__item"
+          cdkMenuItem
+          routerLink="edit"
+          [queryParams]="{ day }">
+          {{ 'eventDetail.editDay' | transloco }}
+        </a>
+      }
       <a
         class="menu__item"
         cdkMenuItem
@@ -70,8 +78,17 @@
         class="menu__item"
         cdkMenuItem
         (cdkMenuItemTriggered)="delete()">
-        {{ 'eventDetail.delete' | transloco }}
+        {{ (series ? 'eventDetail.deleteSeries' : 'eventDetail.delete') | transloco }}
       </button>
+      @if (day) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItem
+          (cdkMenuItemTriggered)="deleteDay(day)">
+          {{ 'eventDetail.deleteDay' | transloco }}
+        </button>
+      }
     </div>
   </div>
 </ng-template>

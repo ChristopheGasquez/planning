@@ -22,7 +22,9 @@ export class SaveAlert {
   readonly #transloco = inject(TranslocoService);
   protected readonly data = inject<SaveAlertData>(DIALOG_DATA);
   protected readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
-  protected readonly removedDays = this.data.impacts.removedDays
-    .map((day) => this.#transloco.translate(`days.${day}`))
-    .join(', ');
+  protected readonly removedDays = this.dayNames(this.data.impacts.removedDays);
+
+  protected dayNames(days: number[]): string {
+    return days.map((day) => this.#transloco.translate(`days.${day}`)).join(', ');
+  }
 }

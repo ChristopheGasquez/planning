@@ -113,7 +113,7 @@
       "cleared": "Planning cleared: {{ count }} event(s) deleted.",
       "limit": {
         "plannings": "You have reached the limit of {{ max }} plannings.",
-        "events": "This planning has reached the limit of {{ max }} events."
+        "events": "This planning has reached the limit of {{ max }} blocks (an event counts as many blocks as days)."
       },
       "category": {
         "not_in_planning": "A category does not belong to this planning."
@@ -123,11 +123,22 @@
         "invalid_time_range": "The end time must be after the start time.",
         "out_of_range": "The event is outside the planning time range.",
         "outside_days": "The day is not part of the planning.",
-        "deleted": "Event deleted."
+        "deleted": "Event deleted.",
+        "day_not_in_series": "This day is no longer part of the series.",
+        "not_a_series": "This event is no longer a series."
       }
     }
   },
   "days": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "daysInText": {
     "1": "Monday",
     "2": "Tuesday",
     "3": "Wednesday",
@@ -204,6 +215,7 @@
   },
   "grid": {
     "pageTitle": "{{ name }}",
+    "detached": "{{ title }} on {{ day }} moved and detached from the series.",
     "back": "My plannings",
     "edit": "Edit the planning",
     "undefined": "Undefined",
@@ -221,11 +233,17 @@
     "title": {
       "create": "New event",
       "edit": "Edit the event",
-      "duplicate": "Duplicate the event"
+      "duplicate": "Duplicate the event",
+      "editSeries": "Edit the series",
+      "detach": "Edit this day only"
     },
     "eventTitle": "Title",
     "titlePlaceholder": "E.g. Judo",
     "day": "Day",
+    "days": "Days",
+    "daysTitle": "Event days",
+    "daysPlaceholder": "Choose the days",
+    "daysRequired": "Choose at least one day.",
     "start": "Start",
     "end": "End",
     "duration": "Duration: {{ duration }}",
@@ -239,7 +257,9 @@
     "saved": {
       "create": "Event created.",
       "edit": "Event saved.",
-      "duplicate": "Event duplicated."
+      "duplicate": "Event duplicated.",
+      "editSeries": "Series saved.",
+      "detach": "Day detached from the series."
     }
   },
   "eventDetail": {
@@ -247,12 +267,27 @@
     "when": "When",
     "actions": "Actions for the event {{ title }}",
     "edit": "Edit",
+    "editSeries": "Edit the series",
+    "editDay": "Edit this day only",
     "duplicate": "Duplicate",
     "delete": "Delete…",
     "deleteConfirm": {
       "title": "Delete {{ title }}?",
       "message": "The event will be permanently deleted.",
       "action": "Delete"
-    }
+    },
+    "deleteSeries": "Delete the series…",
+    "deleteDay": "Delete this day…",
+    "deleteSeriesConfirm": {
+      "title": "Delete {{ title }}?",
+      "message": "The event will be deleted on all its days.",
+      "action": "Delete the series"
+    },
+    "deleteDayConfirm": {
+      "title": "Delete {{ title }} on {{ day }}?",
+      "message": "{{ day }} is removed from the series, the other days stay.",
+      "action": "Delete this day"
+    },
+    "dayDeleted": "Day removed from the series."
   }
 }

@@ -50,7 +50,10 @@ describe('routes', () => {
                 startMinute: 480,
                 endMinute: 1080,
                 categories: [{ id: 'c1', name: 'École', color: 1, position: 0 }],
-                events: [{ id: 'e1', day: 1, startMinute: 480, endMinute: 540, title: 'Judo' }],
+                events: [
+                  { id: 'e1', days: [1], startMinute: 480, endMinute: 540, title: 'Judo' },
+                  { id: 'e2', days: [1, 3], startMinute: 600, endMinute: 660, title: 'Piano' },
+                ],
               }),
             ),
           },
@@ -114,12 +117,37 @@ describe('routes', () => {
     ).toEqual(['/plannings/p1/events/new', '/plannings/p1/edit']);
   });
 
-  it('links each block of the grid to its detail', async () => {
+  it('links each block of the grid to its detail, with its day for a series', async () => {
     const { harness } = await navigate('/plannings/p1', true);
 
-    expect(harness.routeNativeElement?.querySelector('.grid__link')?.getAttribute('href')).toBe(
+    const links = harness.routeNativeElement!.querySelectorAll('.grid__link');
+    expect([...links].map((link) => link.getAttribute('href'))).toEqual([
       '/plannings/p1/events/e1',
-    );
+      '/plannings/p1/events/e2?day=1',
+      '/plannings/p1/events/e2?day=3',
+    ]);
+  });
+
+  it('links the detail of a series block to the series and to its day', async () => {
+    const { harness } = await navigate('/plannings/p1/events/e2?day=3', true);
+    const detail = await vi.waitFor(() => {
+      const element = document.querySelector('app-event-detail');
+      expect(element?.querySelector('h2')?.textContent).toContain('Piano');
+      return element!;
+    });
+
+    detail.querySelector<HTMLButtonElement>('.btn-menu')!.click();
+    await harness.fixture.whenStable();
+
+    expect(
+      [...document.querySelectorAll('.menu .menu__item[href]')].map((item) =>
+        item.getAttribute('href'),
+      ),
+    ).toEqual([
+      '/plannings/p1/events/e2/edit',
+      '/plannings/p1/events/e2/edit?day=3',
+      '/plannings/p1/events/new?from=e2',
+    ]);
   });
 
   describe('grid filters, in the matrix params', () => {

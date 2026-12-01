@@ -1,0 +1,67 @@
+<button
+  #button
+  type="button"
+  class="input multi-select"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  aria-haspopup="true"
+  [attr.aria-controls]="id"
+  [attr.aria-expanded]="open()"
+  [attr.aria-labelledby]="labelId() + ' ' + id + '-value'"
+  [disabled]="disabled()"
+  (click)="toggle()">
+  <span
+    class="multi-select__value"
+    [class.multi-select__value--empty]="!chosen().length"
+    [id]="id + '-value'">
+    {{ summary() || placeholder() }}
+  </span>
+  <app-chevron-down-icon />
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  (overlayOutsideClick)="closeFromOverlay($event)"
+  (overlayKeydown)="closeFromOverlay($event)"
+  (detach)="open.set(false)">
+  <ng-container [ngTemplateOutlet]="panel" />
+</ng-template>
+
+<!-- Below the field or, on mobile, in a dialog -->
+<ng-template #panel>
+  <div
+    class="menu"
+    role="group"
+    [id]="id"
+    [attr.aria-labelledby]="id + '-title'"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture>
+    <div class="multi-select__head">
+      <p
+        class="menu__label"
+        [id]="id + '-title'">
+        {{ title() }}
+      </p>
+      <button
+        type="button"
+        class="btn-icon multi-select__close"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="closeList()">
+        <app-close-icon />
+      </button>
+    </div>
+    <div class="menu__items">
+      @for (option of options(); track option.value) {
+        <label class="menu__item">
+          <input
+            type="checkbox"
+            [checked]="isChosen(option)"
+            (change)="toggleOption(option)" />
+          {{ option.label }}
+        </label>
+      }
+    </div>
+  </div>
+</ng-template>

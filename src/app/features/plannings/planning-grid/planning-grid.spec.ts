@@ -1,6 +1,8 @@
+import { CdkDrag } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRoute,
   convertToParamMap,
@@ -9,9 +11,9 @@ import {
   Router,
 } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
-import { Planning, PlanningEvent } from '../../../core/models/planning.model';
+import { DetachResponse, Planning, PlanningEvent } from '../../../core/models/planning.model';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { PlanningGrid } from './planning-grid';
@@ -27,7 +29,7 @@ const screens = {
 function event(id: string, day: number, start: number, end: number, extra = {}): PlanningEvent {
   return {
     id,
-    day,
+    days: [day],
     startMinute: start,
     endMinute: end,
     title: id,
@@ -62,9 +64,17 @@ const planning: Planning = {
   ],
 };
 
+function draggedData(fixture: ComponentFixture<PlanningGrid>, item: HTMLElement): unknown {
+  return fixture.debugElement
+    .queryAll(By.directive(CdkDrag))
+    .find((node) => node.nativeElement === item)!
+    .injector.get(CdkDrag).data;
+}
+
 describe('PlanningGrid', () => {
   const get = vi.fn();
   const updateEvent = vi.fn();
+  const detachEvent = vi.fn();
   // Not in jsdom: the grid scrolls to the first day shown on each render
   const scrollTo = vi.fn();
   HTMLElement.prototype.scrollTo = scrollTo;
@@ -96,6 +106,7 @@ describe('PlanningGrid', () => {
           langs: {
             fr: {
               days: { 1: 'Lundi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche' },
+              daysInText: { 5: 'vendredi' },
               daysShort: { 1: 'L', 5: 'V', 6: 'S', 7: 'D' },
               grid: {
                 back: 'Mes plannings',
@@ -120,7 +131,7 @@ describe('PlanningGrid', () => {
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { data, paramMap: params } },
-        { provide: PlanningApiService, useValue: { get, updateEvent } },
+        { provide: PlanningApiService, useValue: { get, updateEvent, detachEvent } },
         {
           provide: BreakpointObserver,
           useValue: { observe: () => of({ matches: true, breakpoints: screens[screen] }) },
@@ -205,6 +216,22 @@ describe('PlanningGrid', () => {
     expect(parseFloat(piscine.style.top)).toBeCloseTo(21.17, 2);
     expect(parseFloat(piscine.style.height)).toBeCloseTo(7.5, 2);
     expect(piscine.closest('.grid__column')?.getAttribute('aria-label')).toBe('Lundi');
+  });
+
+  it('draws a block of a series in each of its days', async () => {
+    const { element, text } = await render({
+      ...planning,
+      events: [event('Natation', 5, h(9), h(10), { days: [1, 5] })],
+    });
+
+    const columns = [...element.querySelectorAll('.grid__event')].map((item) => [
+      item.closest('.grid__column')?.getAttribute('aria-label'),
+      text(item.querySelector('.grid__title')),
+    ]);
+    expect(columns).toEqual([
+      ['Vendredi', 'Natation'],
+      ['Lundi', 'Natation'],
+    ]);
   });
 
   it('puts overlapping blocks side by side', async () => {
@@ -493,15 +520,16 @@ describe('PlanningGrid', () => {
 
   describe('drag and drop', () => {
     // jsdom has no layout: 100 px wide days, 600 px for 8 h – 18 h (1 px per minute)
-    async function drag(title: string, x: number, y: number) {
-      const rendered = await render();
+    async function drag(title: string, x: number, y: number, value = planning) {
+      const rendered = await render(value);
       const { fixture, block } = rendered;
       const item = block(title);
       const column = item.closest<HTMLElement>('.grid__column')!;
       vi.spyOn(column, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
       Object.defineProperty(column, 'clientHeight', { value: 600, configurable: true });
-      const event = fixture.componentInstance['planning']().events.find((e) => e.title === title)!;
-      const ref = { data: { data: event }, getRootElement: () => item };
+      // The data the template gives to the CDK drag of the block
+      const dragged = draggedData(fixture, item);
+      const ref = { data: { data: dragged }, getRootElement: () => item };
       const rect = { left: 300, top: 200 } as DOMRect;
       // The pointer picked the block 10 px inside it
       const position = fixture.componentInstance['snap'](
@@ -513,7 +541,7 @@ describe('PlanningGrid', () => {
       await fixture.whenStable();
       const reset = vi.fn();
       const drop = async () => {
-        fixture.componentInstance['drop']({ source: { data: event, reset } } as never);
+        fixture.componentInstance['drop']({ source: { data: dragged, reset } } as never);
         await fixture.whenStable();
       };
       return { ...rendered, position, drop, reset };
@@ -535,7 +563,7 @@ describe('PlanningGrid', () => {
 
       expect(reset).toHaveBeenCalled();
       expect(updateEvent).toHaveBeenCalledWith('p1', 'Judo', {
-        day: 6,
+        days: [6],
         startMinute: h(16),
         endMinute: h(17, 15),
       });
@@ -549,6 +577,74 @@ describe('PlanningGrid', () => {
       await drop();
 
       expect(updateEvent).not.toHaveBeenCalled();
+    });
+
+    describe('a block of a series (spec 6.3)', () => {
+      // Friday and Monday
+      const swim = event('Natation', 5, h(9), h(10), { days: [1, 5] });
+      const series = { ...planning, events: [swim] };
+      const columns = (element: HTMLElement) =>
+        [...element.querySelectorAll('.grid__event')].map((item) =>
+          item.closest('.grid__column')?.getAttribute('aria-label'),
+        );
+
+      it('detaches the block, drawn at once, then saved', async () => {
+        const saved = new Subject<DetachResponse>();
+        detachEvent.mockReturnValue(saved);
+        const { drop, element, fixture } = await drag('Natation', 140, 20, series);
+
+        await drop();
+
+        expect(detachEvent).toHaveBeenCalledWith('p1', 'Natation', {
+          day: 5,
+          event: {
+            title: 'Natation',
+            categoryId: null,
+            location: null,
+            description: null,
+            days: [6],
+            startMinute: h(9, 15),
+            endMinute: h(10, 15),
+          },
+        });
+        expect(updateEvent).not.toHaveBeenCalled();
+        expect(columns(element)).toEqual(['Samedi', 'Lundi']);
+
+        saved.next({
+          series: { ...swim, days: [1] },
+          event: { ...swim, id: 'e9', days: [6], startMinute: h(9, 15), endMinute: h(10, 15) },
+        });
+        await fixture.whenStable();
+
+        expect(columns(element)).toEqual(['Samedi', 'Lundi']);
+        expect(fixture.componentInstance['planning']().events.map((item) => item.id)).toEqual([
+          'Natation',
+          'e9',
+        ]);
+        expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+          { key: 'grid.detached', params: { title: 'Natation', day: 'vendredi' } },
+        ]);
+      });
+
+      it('puts the series back with a toast when the detach fails', async () => {
+        detachEvent.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+        get.mockReturnValue(of(series));
+        const { drop, element } = await drag('Natation', 140, 20, series);
+
+        await drop();
+
+        expect(get).toHaveBeenCalledWith('p1');
+        expect(TestBed.inject(ToastService).toasts()).toHaveLength(1);
+        expect(columns(element)).toEqual(['Vendredi', 'Lundi']);
+      });
+
+      it('does nothing when dropped in place', async () => {
+        const { drop } = await drag('Natation', 0, 0, series);
+
+        await drop();
+
+        expect(detachEvent).not.toHaveBeenCalled();
+      });
     });
 
     it('puts the event back with a toast when the save fails', async () => {
@@ -608,8 +704,8 @@ describe('PlanningGrid', () => {
       scroller.scrollBy = vi.fn();
 
       const component = fixture.componentInstance;
-      const event = component['planning']().events.find((e) => e.title === title)!;
-      const ref = { data: { data: event }, getRootElement: () => item };
+      const dragged = draggedData(fixture, item);
+      const ref = { data: { data: dragged }, getRootElement: () => item };
       component['startDrag']();
       // The pointer picked the block 10 px inside it, at 310 x 210
       const move = (x: number, y: number) => {
@@ -626,7 +722,7 @@ describe('PlanningGrid', () => {
       };
       const reset = vi.fn();
       const drop = () => {
-        component['drop']({ source: { data: event, reset } } as never);
+        component['drop']({ source: { data: dragged, reset } } as never);
         fixture.detectChanges();
       };
       return { ...rendered, frame, scroller, item, move, scroll, drop };
@@ -680,7 +776,7 @@ describe('PlanningGrid', () => {
 
       drop();
       expect(updateEvent).toHaveBeenCalledWith('p1', 'Judo', {
-        day: 6,
+        days: [6],
         startMinute: h(15, 45),
         endMinute: h(17),
       });

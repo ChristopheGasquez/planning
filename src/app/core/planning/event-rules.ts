@@ -1,4 +1,4 @@
-import { PlanningEvent, TimeRange } from '../models/planning.model';
+import { TimeRange } from '../models/planning.model';
 import { SNAP_MINUTES, snapDown } from './time';
 
 const DEFAULT_DURATION = 60;
@@ -31,7 +31,8 @@ export interface Point {
   y: number;
 }
 
-export type EventPlace = Pick<PlanningEvent, 'day' | 'startMinute' | 'endMinute'>;
+/** A block: an event on one of its days. */
+export type EventPlace = TimeRange & { day: number };
 
 /** Where a block dragged by `offset` px lands (spec 6.3): nearest day column, 15-minute steps. */
 export function dragTo(
@@ -51,7 +52,7 @@ export type EventError = 'titleRequired' | 'endNotAfterStart' | 'outOfRange' | '
 
 /** Invalid event reasons (spec 5.3); midnight is covered by the range, which never ends after 24 h. */
 export function eventErrors(
-  event: TimeRange & { day: number; title: string },
+  event: TimeRange & { days: number[]; title: string },
   planning: TimeRange & { days: number[] },
 ): EventError[] {
   const errors: EventError[] = [];
@@ -64,7 +65,7 @@ export function eventErrors(
   if (event.startMinute < planning.startMinute || event.endMinute > planning.endMinute) {
     errors.push('outOfRange');
   }
-  if (!planning.days.includes(event.day)) {
+  if (event.days.some((day) => !planning.days.includes(day))) {
     errors.push('outsideDays');
   }
   return errors;

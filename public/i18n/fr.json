@@ -113,7 +113,7 @@
       "cleared": "Planning vidé : {{ count }} événement(s) supprimé(s).",
       "limit": {
         "plannings": "Vous avez atteint la limite de {{ max }} plannings.",
-        "events": "Ce planning a atteint la limite de {{ max }} événements."
+        "events": "Ce planning a atteint la limite de {{ max }} blocs (un événement compte autant de blocs que de jours)."
       },
       "category": {
         "not_in_planning": "Une catégorie ne fait pas partie de ce planning."
@@ -123,7 +123,9 @@
         "invalid_time_range": "L'heure de fin doit être après l'heure de début.",
         "out_of_range": "L'événement sort de la plage horaire du planning.",
         "outside_days": "Le jour ne fait pas partie du planning.",
-        "deleted": "Événement supprimé."
+        "deleted": "Événement supprimé.",
+        "day_not_in_series": "Ce jour ne fait plus partie de la série.",
+        "not_a_series": "Cet événement n'est plus une série."
       }
     }
   },
@@ -135,6 +137,15 @@
     "5": "Vendredi",
     "6": "Samedi",
     "7": "Dimanche"
+  },
+  "daysInText": {
+    "1": "lundi",
+    "2": "mardi",
+    "3": "mercredi",
+    "4": "jeudi",
+    "5": "vendredi",
+    "6": "samedi",
+    "7": "dimanche"
   },
   "daysShort": {
     "1": "L",
@@ -204,6 +215,7 @@
   },
   "grid": {
     "pageTitle": "{{ name }}",
+    "detached": "{{ title }} du {{ day }} déplacé et détaché de la série.",
     "back": "Mes plannings",
     "edit": "Modifier le planning",
     "undefined": "Non définie",
@@ -221,11 +233,17 @@
     "title": {
       "create": "Nouvel événement",
       "edit": "Modifier l'événement",
-      "duplicate": "Dupliquer l'événement"
+      "duplicate": "Dupliquer l'événement",
+      "editSeries": "Modifier la série",
+      "detach": "Modifier ce jour seulement"
     },
     "eventTitle": "Titre",
     "titlePlaceholder": "Ex. : Judo",
     "day": "Jour",
+    "days": "Jours",
+    "daysTitle": "Jours de l'événement",
+    "daysPlaceholder": "Choisir les jours",
+    "daysRequired": "Choisissez au moins un jour.",
     "start": "Début",
     "end": "Fin",
     "duration": "Durée : {{ duration }}",
@@ -239,7 +257,9 @@
     "saved": {
       "create": "Événement créé.",
       "edit": "Événement enregistré.",
-      "duplicate": "Événement dupliqué."
+      "duplicate": "Événement dupliqué.",
+      "editSeries": "Série enregistrée.",
+      "detach": "Jour détaché de la série."
     }
   },
   "eventDetail": {
@@ -247,12 +267,27 @@
     "when": "Quand",
     "actions": "Actions de l'événement {{ title }}",
     "edit": "Modifier",
+    "editSeries": "Modifier la série",
+    "editDay": "Modifier ce jour seulement",
     "duplicate": "Dupliquer",
     "delete": "Supprimer…",
     "deleteConfirm": {
       "title": "Supprimer {{ title }} ?",
       "message": "L'événement sera supprimé définitivement.",
       "action": "Supprimer"
-    }
+    },
+    "deleteSeries": "Supprimer la série…",
+    "deleteDay": "Supprimer ce jour…",
+    "deleteSeriesConfirm": {
+      "title": "Supprimer {{ title }} ?",
+      "message": "L'événement sera supprimé sur tous ses jours.",
+      "action": "Supprimer la série"
+    },
+    "deleteDayConfirm": {
+      "title": "Supprimer {{ title }} du {{ day }} ?",
+      "message": "Le {{ day }} est retiré de la série, les autres jours restent.",
+      "action": "Supprimer ce jour"
+    },
+    "dayDeleted": "Jour retiré de la série."
   }
 }

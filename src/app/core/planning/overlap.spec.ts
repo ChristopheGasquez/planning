@@ -6,7 +6,7 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 function event(id: string, start: number, end: number): PlanningEvent {
   return {
     id,
-    day: 1,
+    days: [1],
     startMinute: start,
     endMinute: end,
     title: id,
