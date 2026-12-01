@@ -9,9 +9,9 @@ import { AppConfigService } from './app-config.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  #http = inject(HttpClient);
-  #config = inject(AppConfigService);
-  #router = inject(Router);
+  readonly #http = inject(HttpClient);
+  readonly #config = inject(AppConfigService);
+  readonly #router = inject(Router);
 
   // Refresh in progress, shared by every request waiting for it (success or failure)
   #refresh$: Observable<void> | null = null;

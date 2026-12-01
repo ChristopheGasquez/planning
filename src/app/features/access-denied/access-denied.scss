@@ -9,7 +9,7 @@
   text-align: center;
 
   p {
-    max-width: 420px;
+    max-width: var(--pla-container-width--text);
     margin: 0;
     color: var(--pla-color-muted);
   }

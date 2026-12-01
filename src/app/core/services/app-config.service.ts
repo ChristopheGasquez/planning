@@ -7,21 +7,21 @@ export interface AppConfig {
 
 @Injectable({ providedIn: 'root' })
 export class AppConfigService {
-  private config: AppConfig = { apiUrl: '', adminUrl: '' };
+  #config: AppConfig = { apiUrl: '', adminUrl: '' };
 
   load(): Promise<void> {
     return fetch('/config.json')
       .then((res) => res.json())
       .then((config: AppConfig) => {
-        this.config = config;
+        this.#config = config;
       });
   }
 
   get apiUrl(): string {
-    return this.config.apiUrl;
+    return this.#config.apiUrl;
   }
 
   get adminUrl(): string {
-    return this.config.adminUrl;
+    return this.#config.adminUrl;
   }
 }

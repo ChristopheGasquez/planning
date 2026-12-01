@@ -248,7 +248,7 @@ export class PlanningGrid {
         endMinute,
       ).map((placed) => ({
         ...placed,
-        // An unknown category is "Non défini" as well
+        // An unknown category is "Non définie" as well
         category: placed.event.categoryId ? byId.get(placed.event.categoryId) : undefined,
       })),
     }));

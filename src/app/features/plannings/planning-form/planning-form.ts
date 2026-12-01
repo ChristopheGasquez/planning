@@ -37,9 +37,8 @@ import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange } from '../../../core/utils/form';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
 import { PlusIcon } from '../../../shared/components/plus-icon/plus-icon';
+import { FormMode } from '../form-mode';
 import { SaveAlert, SaveAlertData } from '../save-alert/save-alert';
-
-type Mode = 'create' | 'edit' | 'duplicate';
 
 type CategoryGroup = FormGroup<{
   id: FormControl<string | undefined>;
@@ -80,7 +79,7 @@ export class PlanningForm {
   private readonly categoryNames = viewChildren<ElementRef<HTMLInputElement>>('categoryNameInput');
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
-  protected readonly mode = this.#route.snapshot.data['mode'] as Mode;
+  protected readonly mode = this.#route.snapshot.data['mode'] as FormMode;
   readonly #id = this.#route.snapshot.paramMap.get('id');
   readonly #withEvents = this.#route.snapshot.queryParamMap.get('events') === 'true';
   // Planning edited or copied, loaded by the route resolver

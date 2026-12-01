@@ -38,9 +38,14 @@
   text-align: start;
   cursor: pointer;
 
-  &:hover,
   &:focus-visible {
     background-color: var(--pla-color-accent-soft);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--pla-color-accent-soft);
+    }
   }
 
   &[aria-checked='true'] {
