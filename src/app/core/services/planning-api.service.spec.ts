@@ -24,7 +24,7 @@ describe('PlanningApiService', () => {
     ],
   };
   const eventDraft: EventDraft = {
-    day: 1,
+    days: [1],
     startMinute: 510,
     endMinute: 990,
     title: 'École',
@@ -79,7 +79,7 @@ describe('PlanningApiService', () => {
       categories: [{ name: 'École', color: 3 }],
       events: [
         {
-          day: 1,
+          days: [1],
           startMinute: 510,
           endMinute: 990,
           title: 'École',
@@ -138,13 +138,13 @@ describe('PlanningApiService', () => {
   it('sends only the changed fields of an event', () => {
     const result = vi.fn();
     service
-      .updateEvent('p1', 'e1', { day: 2, startMinute: 525, endMinute: 1005 })
+      .updateEvent('p1', 'e1', { days: [2], startMinute: 525, endMinute: 1005 })
       .subscribe(result);
 
     expectCall(
       'PATCH',
       `${API}/plannings/p1/events/e1`,
-      { day: 2, startMinute: 525, endMinute: 1005 },
+      { days: [2], startMinute: 525, endMinute: 1005 },
       { id: 'e1' },
     );
 

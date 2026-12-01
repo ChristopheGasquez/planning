@@ -188,7 +188,7 @@ export class EventForm {
   #values(event: PlanningEvent) {
     return {
       title: event.title,
-      day: event.day,
+      day: event.days[0],
       startTime: toTimeInput(event.startMinute),
       endTime: toTimeInput(event.endMinute),
       categoryId: event.categoryId,
@@ -201,7 +201,7 @@ export class EventForm {
     const value = this.form.getRawValue();
     return {
       title: value.title.trim(),
-      day: value.day,
+      days: [value.day],
       startMinute: fromTimeInput(value.startTime),
       endMinute: fromTimeInput(value.endTime, true),
       categoryId: value.categoryId,

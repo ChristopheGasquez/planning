@@ -15,7 +15,7 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
 const judo: PlanningEvent = {
   id: 'e1',
-  day: 3,
+  days: [3],
   startMinute: h(15, 45),
   endMinute: h(17),
   title: 'Judo',
@@ -40,6 +40,7 @@ const planning: Planning = {
     judo,
     { ...judo, id: 'e2', title: 'Piscine', categoryId: null, location: null, description: null },
     { ...judo, id: 'e3', title: 'Musique', categoryId: 'gone' },
+    { ...judo, id: 'e4', title: 'Natation', days: [1, 3, 5] },
   ],
 };
 
@@ -55,7 +56,8 @@ describe('EventDetail', () => {
         TranslocoTestingModule.forRoot({
           langs: {
             fr: {
-              days: { 3: 'Mercredi' },
+              days: { 1: 'Lundi', 3: 'Mercredi' },
+              daysInText: { 3: 'mercredi', 5: 'vendredi' },
               grid: { undefined: 'Non définie' },
               eventForm: { category: 'Catégorie', location: 'Lieu', description: 'Description' },
               eventDetail: {
@@ -120,6 +122,12 @@ describe('EventDetail', () => {
     ]);
     const swatch = element.querySelector<HTMLElement>('.swatch')!;
     expect(swatch.style.getPropertyValue('--pla-cat')).toBe('var(--pla-color-cat-1)');
+  });
+
+  it('names every day of a series, as a sentence', async () => {
+    const { info } = await render('e4');
+
+    expect(info()[0]).toEqual(['Quand', 'Lundi, mercredi, vendredi, 15 h 45 – 17 h (1 h 15)']);
   });
 
   it('shows "Non définie" and hides the empty fields', async () => {

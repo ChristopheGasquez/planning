@@ -27,7 +27,7 @@ const screens = {
 function event(id: string, day: number, start: number, end: number, extra = {}): PlanningEvent {
   return {
     id,
-    day,
+    days: [day],
     startMinute: start,
     endMinute: end,
     title: id,
@@ -205,6 +205,22 @@ describe('PlanningGrid', () => {
     expect(parseFloat(piscine.style.top)).toBeCloseTo(21.17, 2);
     expect(parseFloat(piscine.style.height)).toBeCloseTo(7.5, 2);
     expect(piscine.closest('.grid__column')?.getAttribute('aria-label')).toBe('Lundi');
+  });
+
+  it('draws a block of a series in each of its days', async () => {
+    const { element, text } = await render({
+      ...planning,
+      events: [event('Natation', 5, h(9), h(10), { days: [1, 5] })],
+    });
+
+    const columns = [...element.querySelectorAll('.grid__event')].map((item) => [
+      item.closest('.grid__column')?.getAttribute('aria-label'),
+      text(item.querySelector('.grid__title')),
+    ]);
+    expect(columns).toEqual([
+      ['Vendredi', 'Natation'],
+      ['Lundi', 'Natation'],
+    ]);
   });
 
   it('puts overlapping blocks side by side', async () => {
@@ -501,7 +517,9 @@ describe('PlanningGrid', () => {
       vi.spyOn(column, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
       Object.defineProperty(column, 'clientHeight', { value: 600, configurable: true });
       const event = fixture.componentInstance['planning']().events.find((e) => e.title === title)!;
-      const ref = { data: { data: event }, getRootElement: () => item };
+      // The block of its first day
+      const dragged = { event, day: event.days[0] };
+      const ref = { data: { data: dragged }, getRootElement: () => item };
       const rect = { left: 300, top: 200 } as DOMRect;
       // The pointer picked the block 10 px inside it
       const position = fixture.componentInstance['snap'](
@@ -513,7 +531,7 @@ describe('PlanningGrid', () => {
       await fixture.whenStable();
       const reset = vi.fn();
       const drop = async () => {
-        fixture.componentInstance['drop']({ source: { data: event, reset } } as never);
+        fixture.componentInstance['drop']({ source: { data: dragged, reset } } as never);
         await fixture.whenStable();
       };
       return { ...rendered, position, drop, reset };
@@ -535,7 +553,7 @@ describe('PlanningGrid', () => {
 
       expect(reset).toHaveBeenCalled();
       expect(updateEvent).toHaveBeenCalledWith('p1', 'Judo', {
-        day: 6,
+        days: [6],
         startMinute: h(16),
         endMinute: h(17, 15),
       });
@@ -609,7 +627,8 @@ describe('PlanningGrid', () => {
 
       const component = fixture.componentInstance;
       const event = component['planning']().events.find((e) => e.title === title)!;
-      const ref = { data: { data: event }, getRootElement: () => item };
+      const dragged = { event, day: event.days[0] };
+      const ref = { data: { data: dragged }, getRootElement: () => item };
       component['startDrag']();
       // The pointer picked the block 10 px inside it, at 310 x 210
       const move = (x: number, y: number) => {
@@ -626,7 +645,7 @@ describe('PlanningGrid', () => {
       };
       const reset = vi.fn();
       const drop = () => {
-        component['drop']({ source: { data: event, reset } } as never);
+        component['drop']({ source: { data: dragged, reset } } as never);
         fixture.detectChanges();
       };
       return { ...rendered, frame, scroller, item, move, scroll, drop };
@@ -680,7 +699,7 @@ describe('PlanningGrid', () => {
 
       drop();
       expect(updateEvent).toHaveBeenCalledWith('p1', 'Judo', {
-        day: 6,
+        days: [6],
         startMinute: h(15, 45),
         endMinute: h(17),
       });

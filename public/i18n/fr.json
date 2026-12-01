@@ -113,7 +113,7 @@
       "cleared": "Planning vidé : {{ count }} événement(s) supprimé(s).",
       "limit": {
         "plannings": "Vous avez atteint la limite de {{ max }} plannings.",
-        "events": "Ce planning a atteint la limite de {{ max }} événements."
+        "events": "Ce planning a atteint la limite de {{ max }} blocs (un événement compte autant de blocs que de jours)."
       },
       "category": {
         "not_in_planning": "Une catégorie ne fait pas partie de ce planning."

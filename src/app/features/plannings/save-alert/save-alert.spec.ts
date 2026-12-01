@@ -11,7 +11,7 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 function event(id: string, title: string, day: number, start: number, end: number) {
   return {
     id,
-    day,
+    days: [day],
     startMinute: start,
     endMinute: end,
     title,
@@ -34,11 +34,12 @@ const none: StructureImpacts = {
 // The alert wireframe
 const wireframe: StructureImpacts = {
   removedDays: [5],
-  removedByDays: [event('e1', 'Goûter chez Mamie', 5, h(16), h(17))],
-  removedByRange: [event('e2', 'Atelier dessin', 1, h(17, 15), h(17, 45))],
+  removedByDays: [{ event: event('e1', 'Goûter chez Mamie', 5, h(16), h(17)), day: 5 }],
+  removedByRange: [{ event: event('e2', 'Atelier dessin', 1, h(17, 15), h(17, 45)), days: [1] }],
   shortened: [
     {
       event: event('e3', 'Judo', 3, h(16, 30), h(17, 30)),
+      days: [3],
       startMinute: h(16, 30),
       endMinute: h(17),
     },
@@ -113,6 +114,20 @@ describe('SaveAlert', () => {
         ],
       },
       { title: 'Catégorie supprimée', items: ['Supprimer la catégorie Musique ?'] },
+    ]);
+  });
+
+  it('names the days a series keeps', async () => {
+    const series = { ...event('e4', 'École', 1, h(8, 30), h(16, 30)), days: [1, 3, 5] };
+    const { sections } = await render({
+      ...none,
+      removedByDays: [{ event: series, day: 5 }],
+      shortened: [{ event: series, days: [1, 3], startMinute: h(8, 30), endMinute: h(16) }],
+    });
+
+    expect(sections().map((section) => section.items)).toEqual([
+      ['École (Vendredi, 8 h 30 – 16 h 30), supprimé'],
+      ['École (Lundi, Mercredi, 8 h 30 – 16 h 30), raccourci à 8 h 30 – 16 h'],
     ]);
   });
 

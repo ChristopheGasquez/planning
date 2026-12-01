@@ -50,7 +50,7 @@ describe('routes', () => {
                 startMinute: 480,
                 endMinute: 1080,
                 categories: [{ id: 'c1', name: 'École', color: 1, position: 0 }],
-                events: [{ id: 'e1', day: 1, startMinute: 480, endMinute: 540, title: 'Judo' }],
+                events: [{ id: 'e1', days: [1], startMinute: 480, endMinute: 540, title: 'Judo' }],
               }),
             ),
           },

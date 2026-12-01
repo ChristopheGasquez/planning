@@ -113,7 +113,7 @@
       "cleared": "Planning cleared: {{ count }} event(s) deleted.",
       "limit": {
         "plannings": "You have reached the limit of {{ max }} plannings.",
-        "events": "This planning has reached the limit of {{ max }} events."
+        "events": "This planning has reached the limit of {{ max }} blocks (an event counts as many blocks as days)."
       },
       "category": {
         "not_in_planning": "A category does not belong to this planning."
