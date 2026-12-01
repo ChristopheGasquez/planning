@@ -37,26 +37,29 @@
         <span class="account-menu__name">{{ authService.currentUser()?.name }}</span>
         <span class="account-menu__email">{{ authService.currentUser()?.email }}</span>
       </div>
-      <div
-        class="account-menu__group"
-        cdkMenuGroup
-        [attr.aria-label]="'theme.label' | transloco">
-        <span
-          class="account-menu__label"
-          aria-hidden="true">
-          {{ 'theme.label' | transloco }}
+      <!-- Submenus: the account menu stays short whatever the number of themes -->
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        [cdkMenuTriggerFor]="themeMenu"
+        [cdkMenuPosition]="submenuPosition">
+        <app-chevron-left-icon />
+        {{ 'theme.label' | transloco }}
+        <span class="account-menu__value">{{ 'theme.' + themeService.theme() | transloco }}</span>
+      </button>
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        [cdkMenuTriggerFor]="languageMenu"
+        [cdkMenuPosition]="submenuPosition">
+        <app-chevron-left-icon />
+        {{ 'language.label' | transloco }}
+        <span class="account-menu__value">
+          {{ 'language.' + languageService.language() | transloco }}
         </span>
-        @for (theme of themeService.themes; track theme) {
-          <button
-            type="button"
-            class="menu__item"
-            cdkMenuItemRadio
-            [cdkMenuItemChecked]="theme === themeService.theme()"
-            (cdkMenuItemTriggered)="selectTheme(theme)">
-            {{ 'theme.' + theme | transloco }}
-          </button>
-        }
-      </div>
+      </button>
       <a
         class="menu__item"
         cdkMenuItem
@@ -71,6 +74,46 @@
         (cdkMenuItemTriggered)="logout()">
         {{ 'header.logout' | transloco }}
       </button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #themeMenu>
+  <div
+    class="menu account-submenu"
+    cdkMenu
+    [attr.aria-label]="'theme.label' | transloco">
+    <div class="menu__items">
+      @for (theme of themeService.themes; track theme) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="theme === themeService.theme()"
+          (cdkMenuItemTriggered)="themeService.theme.set(theme)">
+          {{ 'theme.' + theme | transloco }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #languageMenu>
+  <div
+    class="menu account-submenu"
+    cdkMenu
+    [attr.aria-label]="'language.label' | transloco">
+    <div class="menu__items">
+      @for (language of languageService.languages; track language) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="language === languageService.language()"
+          (cdkMenuItemTriggered)="languageService.language.set(language)">
+          {{ 'language.' + language | transloco }}
+        </button>
+      }
     </div>
   </div>
 </ng-template>

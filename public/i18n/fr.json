@@ -71,6 +71,13 @@
     "kids": "Enfant",
     "pop": "Pop"
   },
+  "language": {
+    "label": "Langue",
+    "current": "Langue : {{ name }}",
+    "system": "Automatique",
+    "fr": "Français",
+    "en": "English"
+  },
   "common": {
     "skipToContent": "Aller au contenu",
     "cancel": "Annuler",

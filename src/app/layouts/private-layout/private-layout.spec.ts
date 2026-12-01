@@ -9,6 +9,7 @@ class Page {}
 
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
+import { LanguageService } from '../../core/services/language.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialog';
@@ -35,6 +36,7 @@ describe('PrivateLayout', () => {
               },
               common: { skipToContent: 'Aller au contenu' },
               theme: { label: 'Thème', system: 'Automatique', kids: 'Enfant', pop: 'Pop' },
+              language: { label: 'Langue', system: 'Automatique', fr: 'Français', en: 'English' },
             },
           },
           translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
@@ -77,19 +79,33 @@ describe('PrivateLayout', () => {
       avatar.click();
       await fixture.whenStable();
       const menu = document.querySelector<HTMLElement>('.account-menu')!;
+      const [themeItem, languageItem, logoutItem] = menu.querySelectorAll<HTMLButtonElement>(
+        '.menu__items > button.menu__item',
+      );
       return {
         menu,
-        themeItems: [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')],
+        themeItem,
+        languageItem,
         profileLink: menu.querySelector<HTMLAnchorElement>('a.menu__item')!,
-        logoutItem: menu.querySelector<HTMLButtonElement>('.menu__items > button.menu__item')!,
+        logoutItem,
       };
     }
 
-    return { fixture, element, avatar, openMenu };
+    // Opened from its item of the account menu, in the overlay as well
+    async function openSubmenu(item: 'themeItem' | 'languageItem') {
+      (await openMenu())[item].click();
+      await fixture.whenStable();
+      const submenu = document.querySelector<HTMLElement>('.account-submenu')!;
+      return [...submenu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
+    }
+
+    return { fixture, element, avatar, openMenu, openSubmenu };
   }
 
   beforeEach(() => {
     gate = new Promise((resolve) => (release = resolve));
+    // jsdom speaks English: the texts above are French
+    localStorage.setItem('language', 'fr');
   });
 
   afterEach(() => {
@@ -131,11 +147,28 @@ describe('PrivateLayout', () => {
     expect(profileLink.getAttribute('href')).toBe('https://admin.test/me');
   });
 
-  it('lists every theme and checks the current one', async () => {
+  it('shows the current theme and language on their items, which open a submenu', async () => {
     localStorage.setItem('theme', 'kids');
     const { openMenu } = await render();
 
-    const { themeItems } = await openMenu();
+    const { themeItem, languageItem } = await openMenu();
+
+    expect(themeItem.textContent).toContain('Thème');
+    expect(themeItem.querySelector('.account-menu__value')?.textContent?.trim()).toBe('Enfant');
+    expect(themeItem.getAttribute('aria-haspopup')).toBe('menu');
+    // The submenu opens on the left of the account menu, on the right edge
+    expect(themeItem.firstElementChild?.tagName).toBe('APP-CHEVRON-LEFT-ICON');
+    expect(languageItem.textContent).toContain('Langue');
+    expect(languageItem.querySelector('.account-menu__value')?.textContent?.trim()).toBe(
+      'Français',
+    );
+  });
+
+  it('lists every theme in its submenu and checks the current one', async () => {
+    localStorage.setItem('theme', 'kids');
+    const { openSubmenu } = await render();
+
+    const themeItems = await openSubmenu('themeItem');
 
     expect(themeItems).toHaveLength(5);
     expect(themeItems.at(-1)?.textContent?.trim()).toBe('Pop');
@@ -148,15 +181,33 @@ describe('PrivateLayout', () => {
     ]);
   });
 
-  it('switches the theme from the menu', async () => {
-    const { fixture, openMenu } = await render();
+  it('switches the theme from its submenu', async () => {
+    const { fixture, openSubmenu } = await render();
 
-    const { themeItems } = await openMenu();
+    const themeItems = await openSubmenu('themeItem');
     themeItems[2].click();
     await fixture.whenStable();
 
     expect(TestBed.inject(ThemeService).theme()).toBe('elegant-dark');
     expect(document.documentElement.getAttribute('data-theme')).toBe('elegant-dark');
+  });
+
+  it('switches the language from its submenu', async () => {
+    const { fixture, openSubmenu } = await render();
+
+    const languageItems = await openSubmenu('languageItem');
+    expect(languageItems.map((item) => item.textContent?.trim())).toEqual([
+      'Automatique',
+      'Français',
+      'English',
+    ]);
+    expect(languageItems[1].getAttribute('aria-checked')).toBe('true');
+
+    languageItems[2].click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(LanguageService).language()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
   });
 
   it('disables the logout item while logging out', async () => {
