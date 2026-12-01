@@ -5,8 +5,8 @@ import {
   CdkMenuItemRadio,
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -22,6 +22,7 @@ import { filter, finalize, map } from 'rxjs/operators';
 import { AuthService } from '../../core/services/auth.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { Theme, ThemeService } from '../../core/services/theme.service';
+import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialog';
 
 @Component({
   selector: 'app-private-layout',
@@ -44,6 +45,7 @@ export class PrivateLayout {
   protected readonly progress = inject(ProgressService);
   readonly #router = inject(Router);
   protected readonly loggingOut = signal(false);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   // Resolvers and lazy pages: a navigation can take a while
   protected readonly navigating = toSignal(
     this.#router.events.pipe(
@@ -75,6 +77,34 @@ export class PrivateLayout {
   protected readonly initial = computed(
     () => this.authService.currentUser()?.name.charAt(0).toUpperCase() ?? '',
   );
+
+  constructor() {
+    // A new page (list, another planning), not a dialog nor a filter: screen readers start
+    // from its content
+    let page: { config: unknown; id: unknown } | undefined;
+    this.#router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        let route = this.#router.routerState.snapshot.root;
+        while (route.firstChild && route.firstChild.component !== RoutedDialog) {
+          route = route.firstChild;
+        }
+        const current = { config: route.routeConfig, id: route.params['id'] };
+        if (page && (current.config !== page.config || current.id !== page.id)) {
+          this.main().nativeElement.focus({ preventScroll: true });
+        }
+        page = current;
+      });
+  }
+
+  // A fragment link would go through the router and add `#main` to the URL
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
 
   protected logout(): void {
     this.loggingOut.set(true);

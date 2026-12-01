@@ -10,6 +10,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -29,6 +30,7 @@ import { Planning, PlanningCategory, PlanningEvent } from '../../../core/models/
 import { firstShownIndex, lastDay, planningDays } from '../../../core/planning/days';
 import { dragTo, edgeScroll, EventPlace, Point, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
+import { PageTitleStrategy } from '../../../core/services/page-title.strategy';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { BackIcon } from '../../../shared/components/back-icon/back-icon';
@@ -80,6 +82,7 @@ export class PlanningGrid {
   readonly #injector = inject(Injector);
   readonly #destroyRef = inject(DestroyRef);
   readonly #dialog = inject(Dialog);
+  readonly #pageTitle = inject(PageTitleStrategy);
   readonly #data = toSignal(this.#route.data, { requireSync: true });
   readonly #params = toSignal(this.#route.paramMap, { requireSync: true });
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
@@ -132,6 +135,8 @@ export class PlanningGrid {
   protected readonly shown = signal(0);
 
   constructor() {
+    effect(() => this.#pageTitle.planningName.set(this.planning().name));
+    this.#destroyRef.onDestroy(() => this.#pageTitle.planningName.set(null));
     const host = inject(ElementRef).nativeElement as HTMLElement;
     // A mouse drag ends with a click on the block: it must not open the detail
     host.addEventListener(

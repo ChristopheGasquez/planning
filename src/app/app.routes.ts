@@ -48,6 +48,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        title: 'accessDenied.title',
         loadComponent: () =>
           import('./features/access-denied/access-denied').then((m) => m.AccessDenied),
       },
@@ -62,22 +63,26 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        title: 'plannings.title',
         loadComponent: () =>
           import('./features/plannings/planning-list/planning-list').then((m) => m.PlanningList),
         children: [
           {
             path: 'new',
+            title: 'planningForm.title.create',
             component: RoutedDialog,
             data: { dialog: planningForm, config: planningFormConfig, mode: 'create' },
           },
           {
             path: ':id/edit',
+            title: 'planningForm.title.edit',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: planningForm, config: planningFormConfig, mode: 'edit' },
           },
           {
             path: ':id/duplicate',
+            title: 'planningForm.title.duplicate',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: planningForm, config: planningFormConfig, mode: 'duplicate' },
@@ -86,6 +91,7 @@ export const routes: Routes = [
       },
       {
         path: 'plannings/:id',
+        title: 'grid.pageTitle',
         loadComponent: () =>
           import('./features/plannings/planning-grid/planning-grid').then((m) => m.PlanningGrid),
         resolve: { planning: planningResolver },
@@ -96,24 +102,28 @@ export const routes: Routes = [
         children: [
           {
             path: 'edit',
+            title: 'planningForm.title.edit',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: planningForm, config: planningFormConfig, mode: 'edit' },
           },
           {
             path: 'events/new',
+            title: 'eventForm.title.create',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: eventForm, config: eventFormConfig },
           },
           {
             path: 'events/:eventId',
+            title: 'eventDetail.pageTitle',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: eventDetail, config: eventDetailConfig },
           },
           {
             path: 'events/:eventId/edit',
+            title: 'eventForm.title.edit',
             component: RoutedDialog,
             resolve: { planning: planningResolver },
             data: { dialog: eventForm, config: eventFormConfig },
