@@ -90,6 +90,18 @@ describe('AuthService', () => {
 
       expect(error).toHaveBeenCalled();
       expect(service.currentUser()).toBeNull();
+      expect(service.sessionInterrupted()).toBe(true);
+    });
+
+    it('does not report an interrupted session on another rejection', () => {
+      service.currentUser.set(me);
+      service.refreshSession().subscribe({ error: () => undefined });
+      http
+        .expectOne(`${API}/auth/refresh`)
+        .flush({ code: 'auth.refresh.invalid_token' }, { status: 401, statusText: 'Unauthorized' });
+
+      expect(service.currentUser()).toBeNull();
+      expect(service.sessionInterrupted()).toBe(false);
     });
 
     it('keeps the session on throttle, network or server errors', () => {

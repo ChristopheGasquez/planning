@@ -46,6 +46,15 @@
   font-size: var(--pla-font-size--sm);
 }
 
+// Accent, not an error color: themes have none (see the form fields)
+.welcome__interrupted {
+  margin: 0;
+  padding: var(--pla-spacing--sm) var(--pla-spacing--md);
+  border: var(--pla-border-width) solid var(--pla-color-accent);
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-accent-soft);
+}
+
 .welcome__preview {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

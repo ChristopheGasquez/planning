@@ -44,6 +44,7 @@
     "login": "Se connecter",
     "register": "Créer un compte",
     "registerNote": "Après l'inscription, ouvrez Planning depuis votre espace.",
+    "sessionInterrupted": "Votre session a été interrompue par mesure de sécurité. Reconnectez-vous.",
     "features": {
       "week": {
         "title": "Une semaine type, pas un calendrier",

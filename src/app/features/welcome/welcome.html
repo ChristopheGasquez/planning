@@ -5,6 +5,13 @@
     <h1 id="welcome-title">{{ 'welcome.title' | transloco }}</h1>
     <p class="welcome__lead">{{ 'welcome.intro' | transloco }}</p>
     <p class="welcome__note">{{ 'welcome.registerNote' | transloco }}</p>
+    @if (authService.sessionInterrupted()) {
+      <p
+        class="welcome__interrupted"
+        role="alert">
+        {{ 'welcome.sessionInterrupted' | transloco }}
+      </p>
+    }
     <div class="welcome__actions">
       <a
         class="btn"

@@ -44,6 +44,7 @@
     "login": "Log in",
     "register": "Create an account",
     "registerNote": "Once signed up, open Planning from your space.",
+    "sessionInterrupted": "Your session was interrupted for security reasons. Please log in again.",
     "features": {
       "week": {
         "title": "A typical week, not a calendar",
