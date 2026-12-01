@@ -1,7 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
 
@@ -45,6 +45,15 @@ const planning: Planning = {
 describe('EventForm', () => {
   const api = { createEvent: vi.fn(), updateEvent: vi.fn() };
   const dialogRef = { close: vi.fn() };
+  // Matrix params of the grid route, parent of the dialog
+  let gridParams: Record<string, string> = {};
+  const grid = {
+    snapshot: {
+      get paramMap() {
+        return convertToParamMap(gridParams);
+      },
+    },
+  };
 
   async function render(
     params: Record<string, string> = {},
@@ -73,6 +82,7 @@ describe('EventForm', () => {
         }),
       ],
       providers: [
+        provideRouter([]),
         { provide: PlanningApiService, useValue: api },
         { provide: DialogRef, useValue: dialogRef },
         {
@@ -83,6 +93,7 @@ describe('EventForm', () => {
               paramMap: convertToParamMap({ id: 'p1', ...params }),
               queryParamMap: convertToParamMap(query),
             },
+            parent: grid,
           },
         },
       ],
@@ -132,6 +143,7 @@ describe('EventForm', () => {
   }
 
   beforeEach(() => {
+    gridParams = {};
     api.createEvent.mockReturnValue(of({ id: 'e2' }));
     api.updateEvent.mockReturnValue(of({ id: 'e1' }));
   });
@@ -209,6 +221,56 @@ describe('EventForm', () => {
       ]);
       expect(dialogRef.close).toHaveBeenCalled();
     });
+  });
+
+  describe('filters of the grid (spec 8)', () => {
+    async function saveIn(category: string, filters?: string) {
+      if (filters) {
+        gridParams = { categories: filters };
+      }
+      const { save, pickCategory } = await render({ eventId: 'e1' });
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await pickCategory(category);
+      await save();
+      return navigate;
+    }
+
+    it('adds the category of the saved event to the filters that would hide it', async () => {
+      const navigate = await saveIn('École', 'c2,none');
+
+      expect(navigate).toHaveBeenCalledWith(['.', { categories: 'c1,c2,none' }], {
+        relativeTo: grid,
+      });
+      expect(dialogRef.close).not.toHaveBeenCalled();
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'eventForm.saved.edit' },
+      ]);
+    });
+
+    it('adds "Non définie" for an event without category', async () => {
+      const navigate = await saveIn('Non définie', 'c1');
+
+      expect(navigate).toHaveBeenCalledWith(['.', { categories: 'c1,none' }], {
+        relativeTo: grid,
+      });
+    });
+
+    it('leaves the filters alone when they show the event', async () => {
+      const navigate = await saveIn('Sport', 'c2');
+
+      expect(navigate).not.toHaveBeenCalled();
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it.each([undefined, 'removed-category'])(
+      'leaves the filters alone when every event shows (%s)',
+      async (filters) => {
+        const navigate = await saveIn('École', filters);
+
+        expect(navigate).not.toHaveBeenCalled();
+        expect(dialogRef.close).toHaveBeenCalled();
+      },
+    );
   });
 
   describe('edition', () => {

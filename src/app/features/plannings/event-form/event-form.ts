@@ -3,7 +3,7 @@ import { CdkMenu, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
 import { afterNextRender, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { finalize, map, startWith } from 'rxjs/operators';
 
@@ -46,6 +46,7 @@ import { FormMode } from '../form-mode';
 })
 export class EventForm {
   readonly #route = inject(ActivatedRoute);
+  readonly #router = inject(Router);
   readonly #api = inject(PlanningApiService);
   readonly #toast = inject(ToastService);
   readonly #transloco = inject(TranslocoService);
@@ -140,7 +141,7 @@ export class EventForm {
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.#toast.show(`eventForm.saved.${this.mode}`);
-        this.#dialogRef.close();
+        this.#closeShowing(draft.categoryId);
       },
       error: (error: unknown) => {
         if (!applyValidationErrors(this.form, error)) {
@@ -148,6 +149,25 @@ export class EventForm {
         }
       },
     });
+  }
+
+  /**
+   * Back to the grid; filters that would hide the saved event get its category (spec 8): it shows,
+   * and its tag can be removed.
+   */
+  #closeShowing(categoryId: string | null): void {
+    const grid = this.#route.parent!;
+    const keys = [...this.#planning.categories.map((category) => category.id), 'none'];
+    const active = new Set(grid.snapshot.paramMap.get('categories')?.split(','));
+    const key = categoryId && keys.includes(categoryId) ? categoryId : 'none';
+    // No known filter: everything shows
+    if (!keys.some((item) => active.has(item)) || active.has(key)) {
+      this.#dialogRef.close();
+      return;
+    }
+    // In the filter menu order, like the grid writes them; leaving the route closes the dialog
+    const categories = keys.filter((item) => active.has(item) || item === key).join(',');
+    this.#router.navigate(['.', { categories }], { relativeTo: grid });
   }
 
   /** Slot of the clicked cell (spec 6.1); a URL out of the planning falls back to its start. */
