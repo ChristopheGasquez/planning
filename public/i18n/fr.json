@@ -3,7 +3,9 @@
     "title": "Plannings",
     "account": "Compte : {{ name }}",
     "profile": "Mon profil",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "settings": "Paramètres",
+    "accountSection": "Compte"
   },
   "plannings": {
     "title": "Mes plannings",

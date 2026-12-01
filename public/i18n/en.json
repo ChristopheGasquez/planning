@@ -3,7 +3,9 @@
     "title": "Plannings",
     "account": "Account: {{ name }}",
     "profile": "My profile",
-    "logout": "Log out"
+    "logout": "Log out",
+    "settings": "Settings",
+    "accountSection": "Account"
   },
   "plannings": {
     "title": "My plannings",
