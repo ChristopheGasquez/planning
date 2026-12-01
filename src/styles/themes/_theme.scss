@@ -34,7 +34,7 @@
   @include pop.theme;
 }
 
-// Derived colors: computed, never set by a theme
+// Derived colors and shadows: computed, never set by a theme
 :root {
   --pla-color-line-soft: color-mix(in oklab, var(--pla-color-line) 55%, var(--pla-color-surface));
   --pla-color-accent-soft: color-mix(
@@ -44,6 +44,11 @@
   );
   // The line color is too pale on the surfaces of the light themes
   --pla-color-scrollbar: color-mix(in oklab, var(--pla-color-muted) 25%, var(--pla-color-surface));
+  // Shadows take the text color: dark on the light themes, a light halo on the dark one
+  --pla-shadow--sm: 0 2px 6px color-mix(in oklab, var(--pla-color-text) 15%, transparent);
+  --pla-shadow--md: 0 4px 12px color-mix(in oklab, var(--pla-color-text) 20%, transparent);
+  --pla-shadow--lg: 0 8px 20px color-mix(in oklab, var(--pla-color-text) 24%, transparent);
+  --pla-shadow--overlay: 0 8px 24px color-mix(in oklab, var(--pla-color-text) 12%, transparent);
 }
 
 // Inherited by every scrolling area (page, grid, dialogs, menus); the track shows the area background

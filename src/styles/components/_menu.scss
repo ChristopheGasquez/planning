@@ -13,7 +13,7 @@
   border-radius: var(--pla-radius--md);
   background-color: var(--pla-color-surface);
   color: var(--pla-color-text);
-  box-shadow: 0 8px 24px color-mix(in oklab, var(--pla-color-text) 12%, transparent);
+  box-shadow: var(--pla-shadow--overlay);
 }
 
 // Scrolling part of a menu, inside its border

@@ -241,7 +241,7 @@
 
 @mixin lifted {
   z-index: 1;
-  box-shadow: 0 4px 12px color-mix(in oklab, var(--pla-color-text) 20%, transparent);
+  box-shadow: var(--pla-shadow--md);
 
   &.cat {
     border-color: var(--pla-cat);
@@ -285,13 +285,13 @@
 // Ready to be dragged after the long press: same as being dragged
 .grid__event--ready {
   z-index: 2;
-  box-shadow: 0 8px 20px color-mix(in oklab, var(--pla-color-text) 24%, transparent);
+  box-shadow: var(--pla-shadow--lg);
 }
 
 // Being dragged: above the other blocks
 .grid__event.cdk-drag-dragging {
   z-index: 2;
-  box-shadow: 0 8px 20px color-mix(in oklab, var(--pla-color-text) 24%, transparent);
+  box-shadow: var(--pla-shadow--lg);
   cursor: grabbing;
 }
 
