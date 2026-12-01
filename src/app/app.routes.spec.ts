@@ -32,6 +32,7 @@ describe('routes', () => {
             currentUser: () => (signedIn ? { name: 'Alice', permissions } : null),
             loginUrl: '',
             registerUrl: '',
+            sessionInterrupted: () => false,
           },
         },
         {
