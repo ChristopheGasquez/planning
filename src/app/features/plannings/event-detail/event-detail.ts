@@ -3,7 +3,8 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { filter, switchMap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs/operators';
 
 import { Planning } from '../../../core/models/planning.model';
 import { planningDays } from '../../../core/planning/days';
@@ -15,6 +16,11 @@ import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
 import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
 import { Swatch } from '../../../shared/components/swatch/swatch';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
+
+interface Toast {
+  key: string;
+  params?: Record<string, unknown>;
+}
 
 @Component({
   selector: 'app-event-detail',
@@ -68,25 +74,61 @@ export class EventDetail {
     this.#dialogRef.close();
   }
 
+  /** A block of a series: this day or the whole series (spec 6.2). */
   protected delete(): void {
-    this.#confirm
-      .ask({
-        title: 'eventDetail.deleteConfirm.title',
-        message: 'eventDetail.deleteConfirm.message',
-        confirm: 'eventDetail.deleteConfirm.action',
-        params: { title: this.event.title },
-      })
-      .pipe(
-        filter(Boolean),
-        switchMap(() => this.#api.deleteEvent(this.planning.id, this.event.id)),
-      )
-      .subscribe({
-        next: ({ code, params }) => {
-          this.#toast.show(`api.${code}`, params);
-          // Back to the grid, which reloads
-          this.#dialogRef.close();
-        },
-        error: (error: unknown) => this.#toast.error(error),
-      });
+    const title = 'eventDetail.deleteConfirm.title';
+    const day = this.day;
+    const deletion: Observable<Toast | null> = day
+      ? this.#confirm
+          .choose({
+            title,
+            message: 'eventDetail.deleteSeries.message',
+            other: 'eventDetail.deleteSeries.day',
+            confirm: 'eventDetail.deleteSeries.series',
+            params: {
+              title: this.event.title,
+              day: this.#transloco.translate(`daysInText.${day}`),
+            },
+          })
+          .pipe(
+            switchMap((choice) =>
+              choice === 'other' ? this.#deleteDay(day) : choice ? this.#deleteEvent() : [null],
+            ),
+          )
+      : this.#confirm
+          .ask({
+            title,
+            // A series without its clicked day: the whole series only
+            message: this.series
+              ? 'eventDetail.deleteSeries.messageAll'
+              : 'eventDetail.deleteConfirm.message',
+            confirm: this.series
+              ? 'eventDetail.deleteSeries.series'
+              : 'eventDetail.deleteConfirm.action',
+            params: { title: this.event.title },
+          })
+          .pipe(switchMap((confirmed) => (confirmed ? this.#deleteEvent() : [null])));
+    deletion.pipe(filter(Boolean)).subscribe({
+      next: ({ key, params }) => {
+        this.#toast.show(key, params);
+        // Back to the grid, which reloads
+        this.#dialogRef.close();
+      },
+      error: (error: unknown) => this.#toast.error(error),
+    });
+  }
+
+  #deleteEvent(): Observable<Toast> {
+    return this.#api
+      .deleteEvent(this.planning.id, this.event.id)
+      .pipe(map(({ code, params }) => ({ key: `api.${code}`, params })));
+  }
+
+  /** The series keeps its other days. */
+  #deleteDay(day: number): Observable<Toast> {
+    const days = this.event.days.filter((item) => item !== day);
+    return this.#api
+      .updateEvent(this.planning.id, this.event.id, { days })
+      .pipe(map(() => ({ key: 'eventDetail.dayDeleted' })));
   }
 }

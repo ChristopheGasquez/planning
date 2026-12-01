@@ -45,8 +45,9 @@ const planning: Planning = {
 };
 
 describe('EventDetail', () => {
-  const api = { deleteEvent: vi.fn() };
+  const api = { deleteEvent: vi.fn(), updateEvent: vi.fn() };
   const ask = vi.fn();
+  const choose = vi.fn();
   const dialogRef = { close: vi.fn() };
 
   async function render(eventId = 'e1', query: Record<string, string> = {}) {
@@ -78,7 +79,7 @@ describe('EventDetail', () => {
       providers: [
         provideRouter([]),
         { provide: PlanningApiService, useValue: api },
-        { provide: ConfirmService, useValue: { ask } },
+        { provide: ConfirmService, useValue: { ask, choose } },
         { provide: DialogRef, useValue: dialogRef },
         {
           provide: ActivatedRoute,
@@ -232,5 +233,71 @@ describe('EventDetail', () => {
 
     expect(toast.toasts().map((item) => item.key)).toEqual(['api.planning.event.not_found']);
     expect(dialogRef.close).not.toHaveBeenCalled();
+  });
+
+  describe('deletion of a series (spec 6.2)', () => {
+    async function deleteFrom(query: Record<string, string>) {
+      const { fixture, openMenu, toast } = await render('e4', query);
+      const items = await openMenu();
+      items[items.length - 1].click();
+      await fixture.whenStable();
+      return toast;
+    }
+
+    it('offers this day or the series for a block of the series', async () => {
+      choose.mockReturnValue(of(null));
+
+      await deleteFrom({ day: '3' });
+
+      expect(choose).toHaveBeenCalledWith({
+        title: 'eventDetail.deleteConfirm.title',
+        message: 'eventDetail.deleteSeries.message',
+        other: 'eventDetail.deleteSeries.day',
+        confirm: 'eventDetail.deleteSeries.series',
+        params: { title: 'Natation', day: 'mercredi' },
+      });
+      expect(api.updateEvent).not.toHaveBeenCalled();
+      expect(api.deleteEvent).not.toHaveBeenCalled();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('removes the day from the series', async () => {
+      choose.mockReturnValue(of('other'));
+      api.updateEvent.mockReturnValue(of({ id: 'e4' }));
+
+      const toast = await deleteFrom({ day: '3' });
+
+      expect(api.updateEvent).toHaveBeenCalledWith('p1', 'e4', { days: [1, 5] });
+      expect(api.deleteEvent).not.toHaveBeenCalled();
+      expect(toast.toasts()).toMatchObject([{ key: 'eventDetail.dayDeleted' }]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('deletes the whole series', async () => {
+      choose.mockReturnValue(of('confirm'));
+      api.deleteEvent.mockReturnValue(of({ message: '', code: 'planning.event.deleted' }));
+
+      const toast = await deleteFrom({ day: '3' });
+
+      expect(api.deleteEvent).toHaveBeenCalledWith('p1', 'e4');
+      expect(toast.toasts()).toMatchObject([{ key: 'api.planning.event.deleted' }]);
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('deletes the whole series only without its clicked day', async () => {
+      ask.mockReturnValue(of(true));
+      api.deleteEvent.mockReturnValue(of({ message: '', code: 'planning.event.deleted' }));
+
+      await deleteFrom({});
+
+      expect(choose).not.toHaveBeenCalled();
+      expect(ask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'eventDetail.deleteSeries.messageAll',
+          confirm: 'eventDetail.deleteSeries.series',
+        }),
+      );
+      expect(api.deleteEvent).toHaveBeenCalledWith('p1', 'e4');
+    });
   });
 });

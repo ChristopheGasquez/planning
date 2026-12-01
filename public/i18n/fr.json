@@ -215,6 +215,7 @@
   },
   "grid": {
     "pageTitle": "{{ name }}",
+    "detached": "{{ title }} du {{ day }} déplacé et détaché de la série.",
     "back": "Mes plannings",
     "edit": "Modifier le planning",
     "undefined": "Non définie",
@@ -274,6 +275,13 @@
       "title": "Supprimer {{ title }} ?",
       "message": "L'événement sera supprimé définitivement.",
       "action": "Supprimer"
-    }
+    },
+    "deleteSeries": {
+      "message": "« Supprimer ce jour » retire le {{ day }} de la série, les autres jours restent. « Supprimer la série » supprime l'événement sur tous ses jours.",
+      "messageAll": "L'événement sera supprimé sur tous ses jours.",
+      "day": "Supprimer ce jour",
+      "series": "Supprimer la série"
+    },
+    "dayDeleted": "Jour retiré de la série."
   }
 }
