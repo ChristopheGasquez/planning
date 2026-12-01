@@ -87,8 +87,23 @@
   }
 }
 
+// Off screen until a keyboard user reaches it
+.private-layout__skip {
+  position: absolute;
+  top: var(--pla-spacing--sm);
+  left: var(--pla-spacing--sm);
+  z-index: 1;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
 // The main scrolls, not the page: the header stays visible
 .private-layout__main {
+  // Focused by code (skip link, new page): no ring around the whole content
+  outline: none;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

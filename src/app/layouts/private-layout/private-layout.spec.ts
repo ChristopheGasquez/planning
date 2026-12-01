@@ -11,6 +11,7 @@ import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialog';
 import { PrivateLayout } from './private-layout';
 
 describe('PrivateLayout', () => {
@@ -32,6 +33,7 @@ describe('PrivateLayout', () => {
                 profile: 'Mon profil',
                 logout: 'Se déconnecter',
               },
+              common: { skipToContent: 'Aller au contenu' },
               theme: { label: 'Thème', system: 'Automatique', kids: 'Enfant', pop: 'Pop' },
             },
           },
@@ -41,7 +43,18 @@ describe('PrivateLayout', () => {
       providers: [
         provideRouter([
           { path: 'slow', canActivate: [() => gate], component: Page },
-          { path: 'grid', component: Page, data: { compactHeader: true } },
+          {
+            path: 'grid',
+            component: Page,
+            data: { compactHeader: true },
+            children: [
+              {
+                path: 'dialog',
+                component: RoutedDialog,
+                data: { dialog: () => Promise.resolve(Page) },
+              },
+            ],
+          },
           { path: 'list', component: Page },
         ]),
         {
@@ -214,5 +227,51 @@ describe('PrivateLayout', () => {
     loading.set(false);
     await fixture.whenStable();
     expect(element.querySelector('[role="progressbar"]')).toBeNull();
+  });
+
+  describe('focus', () => {
+    async function renderAttached() {
+      const rendered = await render();
+      // Focus needs the element in the document
+      document.body.appendChild(rendered.element);
+      onTestFinished(() => rendered.element.remove());
+      const main = rendered.element.querySelector<HTMLElement>('main')!;
+      const navigate = async (url: string) => {
+        await TestBed.inject(Router).navigateByUrl(url);
+        await rendered.fixture.whenStable();
+      };
+      return { ...rendered, main, navigate };
+    }
+
+    it('skips to the content from the skip link', async () => {
+      const { element, main } = await renderAttached();
+      const link = element.querySelector<HTMLAnchorElement>('.private-layout__skip')!;
+
+      expect(link.textContent?.trim()).toBe('Aller au contenu');
+      link.click();
+
+      expect(document.activeElement).toBe(main);
+    });
+
+    it('focuses the content on a new page', async () => {
+      const { main, navigate } = await renderAttached();
+      await navigate('/list');
+      expect(document.activeElement).not.toBe(main);
+
+      await navigate('/grid');
+
+      expect(document.activeElement).toBe(main);
+    });
+
+    it('leaves the focus alone when a dialog opens or closes, or the filters change', async () => {
+      const { main, navigate } = await renderAttached();
+      await navigate('/grid');
+      main.blur();
+
+      await navigate('/grid/dialog');
+      expect(document.activeElement).not.toBe(main);
+      await navigate('/grid;categories=c1');
+      expect(document.activeElement).not.toBe(main);
+    });
   });
 });

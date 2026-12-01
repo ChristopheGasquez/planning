@@ -1,3 +1,9 @@
+<a
+  class="btn btn--primary private-layout__skip"
+  href="#main"
+  (click)="skipToContent($event)">
+  {{ 'common.skipToContent' | transloco }}
+</a>
 <header
   class="private-layout__header"
   [class.private-layout__header--page]="compactHeader()">
@@ -69,7 +75,11 @@
   </div>
 </ng-template>
 
-<main class="private-layout__main">
+<main
+  #main
+  id="main"
+  class="private-layout__main"
+  tabindex="-1">
   <div class="private-layout__content">
     <router-outlet />
   </div>
