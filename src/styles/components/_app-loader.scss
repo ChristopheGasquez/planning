@@ -1,0 +1,62 @@
+// Startup screen of index.html, over the app until its first page (the App removes it)
+.app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pla-spacing--xl);
+  background-color: var(--pla-color-bg);
+}
+
+// Same as the app name in the header
+.app-loader__brand {
+  margin: 0;
+  font-family: var(--pla-font-display);
+  font-size: var(--pla-font-size--xl);
+  font-weight: var(--pla-font-weight--semibold);
+  color: var(--pla-color-accent);
+}
+
+.app-loader__week {
+  display: grid;
+  grid-template-columns: repeat(5, 48px);
+  gap: var(--pla-spacing--sm);
+  padding: var(--pla-spacing--md);
+  border: var(--pla-border-width) solid var(--pla-color-line);
+  border-radius: var(--pla-radius--lg);
+  background-color: var(--pla-color-surface);
+}
+
+.app-loader__day {
+  position: relative;
+  height: 160px;
+  border-radius: var(--pla-radius--md);
+  background-color: var(--pla-color-bg);
+}
+
+.app-loader__block {
+  position: absolute;
+  inset-inline: var(--pla-spacing--xs);
+  border-radius: var(--pla-radius--md);
+  animation: app-loader-pulse 0.9s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+// A wave from Monday to Friday
+@for $day from 2 through 5 {
+  .app-loader__day:nth-child(#{$day}) .app-loader__block {
+    animation-delay: ($day - 1) * 120ms;
+  }
+}
+
+@keyframes app-loader-pulse {
+  to {
+    opacity: 0.35;
+  }
+}

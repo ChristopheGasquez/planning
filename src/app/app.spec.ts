@@ -1,6 +1,14 @@
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NavigationCancel, provideRouter, Router } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { filter } from 'rxjs/operators';
+
 import { App } from './app';
 import { appConfig } from './app.config';
+
+@Component({ template: '' })
+class Page {}
 
 describe('App', () => {
   beforeEach(async () => {
@@ -29,5 +37,59 @@ describe('App', () => {
     TestBed.createComponent(App);
     // jsdom reports en-US
     expect(document.documentElement.lang).toBe('en');
+  });
+});
+
+describe('App startup screen', () => {
+  let loader: HTMLElement;
+
+  function start(): Router {
+    loader = document.createElement('div');
+    loader.className = 'app-loader';
+    document.body.append(loader);
+    TestBed.configureTestingModule({
+      imports: [App, TranslocoTestingModule.forRoot({ langs: { fr: {} } })],
+      providers: [
+        provideRouter([
+          { path: 'page', component: Page },
+          { path: 'denied', canActivate: [() => false], component: Page },
+          {
+            path: 'redirect',
+            canActivate: [() => inject(Router).parseUrl('/page')],
+            component: Page,
+          },
+        ]),
+      ],
+    });
+    TestBed.createComponent(App);
+    return TestBed.inject(Router);
+  }
+
+  afterEach(() => loader.remove());
+
+  it('goes once the first page shows', async () => {
+    await start().navigateByUrl('/page');
+
+    expect(loader.isConnected).toBe(false);
+  });
+
+  it('goes when the first navigation is refused', async () => {
+    await start().navigateByUrl('/denied');
+
+    expect(loader.isConnected).toBe(false);
+  });
+
+  it('stays during a redirect, until the page it leads to', async () => {
+    const router = start();
+    const atRedirect: boolean[] = [];
+    router.events
+      .pipe(filter((event) => event instanceof NavigationCancel))
+      .subscribe(() => atRedirect.push(loader.isConnected));
+
+    await router.navigateByUrl('/redirect');
+
+    expect(atRedirect).toEqual([true]);
+    expect(router.url).toBe('/page');
+    expect(loader.isConnected).toBe(false);
   });
 });
