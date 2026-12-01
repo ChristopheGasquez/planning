@@ -81,6 +81,17 @@ export interface PaginatedResponse<T> {
   };
 }
 
+// POST /plannings/:id/events/:eventId/detach: `day` leaves the series, `event` is created
+export interface DetachRequest {
+  day: number;
+  event: EventDraft;
+}
+
+export interface DetachResponse {
+  series: PlanningEvent;
+  event: PlanningEvent;
+}
+
 // POST /plannings/:id/events body; PATCH takes any subset
 export interface EventDraft extends TimeRange {
   days: number[];

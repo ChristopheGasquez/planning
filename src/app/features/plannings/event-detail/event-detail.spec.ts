@@ -49,7 +49,7 @@ describe('EventDetail', () => {
   const ask = vi.fn();
   const dialogRef = { close: vi.fn() };
 
-  async function render(eventId = 'e1') {
+  async function render(eventId = 'e1', query: Record<string, string> = {}) {
     await TestBed.configureTestingModule({
       imports: [
         EventDetail,
@@ -64,6 +64,8 @@ describe('EventDetail', () => {
                 when: 'Quand',
                 actions: "Actions de l'événement {{ title }}",
                 edit: 'Modifier',
+                editSeries: 'Modifier la série',
+                editDay: 'Modifier ce jour seulement',
                 duplicate: 'Dupliquer',
                 delete: 'Supprimer…',
               },
@@ -84,6 +86,7 @@ describe('EventDetail', () => {
             snapshot: {
               data: { planning },
               paramMap: convertToParamMap({ id: 'p1', eventId }),
+              queryParamMap: convertToParamMap(query),
             },
           },
         },
@@ -165,6 +168,30 @@ describe('EventDetail', () => {
     // Their hrefs, relative to the real route tree, are checked in the routes spec
     expect(items.map(text)).toEqual(['Modifier', 'Dupliquer', 'Supprimer…']);
   });
+
+  it('offers to edit the series or the clicked day of a series', async () => {
+    const { text, openMenu } = await render('e4', { day: '3' });
+
+    expect((await openMenu()).map(text)).toEqual([
+      'Modifier la série',
+      'Modifier ce jour seulement',
+      'Dupliquer',
+      'Supprimer…',
+    ]);
+  });
+
+  it.each<Record<string, string>>([{}, { day: '2' }])(
+    'offers to edit the series only without one of its days (%o)',
+    async (query) => {
+      const { text, openMenu } = await render('e4', query);
+
+      expect((await openMenu()).map(text)).toEqual([
+        'Modifier la série',
+        'Dupliquer',
+        'Supprimer…',
+      ]);
+    },
+  );
 
   it('deletes the event once confirmed, then closes', async () => {
     ask.mockReturnValue(of(true));

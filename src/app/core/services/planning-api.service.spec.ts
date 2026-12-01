@@ -151,6 +151,25 @@ describe('PlanningApiService', () => {
     expect(result).toHaveBeenCalledWith({ id: 'e1' });
   });
 
+  it('detaches a day from a series', () => {
+    const event = {
+      days: [4],
+      startMinute: 840,
+      endMinute: 900,
+      title: 'Judo',
+      categoryId: null,
+      location: null,
+      description: null,
+    };
+    const response = { series: { id: 'e1' }, event: { id: 'e2' } };
+    const result = vi.fn();
+    service.detachEvent('p1', 'e1', { day: 3, event }).subscribe(result);
+
+    expectCall('POST', `${API}/plannings/p1/events/e1/detach`, { day: 3, event }, response);
+
+    expect(result).toHaveBeenCalledWith(response);
+  });
+
   it('deletes an event', () => {
     const message = { message: 'Deleted', code: 'planning.event.deleted' };
     const result = vi.fn();
