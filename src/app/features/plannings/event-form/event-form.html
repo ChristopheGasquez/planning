@@ -6,7 +6,7 @@
     <h2
       id="event-form-title"
       class="dialog__title">
-      {{ 'eventForm.title.' + mode | transloco }}
+      {{ 'eventForm.title.' + variant | transloco }}
     </h2>
     <button
       type="button"
@@ -31,17 +31,42 @@
       }
     </div>
 
-    <div class="field">
-      <label for="event-day">{{ 'eventForm.day' | transloco }} *</label>
-      <select
-        id="event-day"
-        class="input"
-        formControlName="day">
-        @for (day of days; track day) {
-          <option [ngValue]="day">{{ 'days.' + day | transloco }}</option>
+    @if (detachDay) {
+      <div class="field">
+        <label for="event-day">{{ 'eventForm.day' | transloco }} *</label>
+        <select
+          id="event-day"
+          class="input"
+          formControlName="day">
+          @for (day of days; track day) {
+            <option [ngValue]="day">{{ 'days.' + day | transloco }}</option>
+          }
+        </select>
+      </div>
+    } @else {
+      <div class="field">
+        <!-- Names the field through its aria-labelledby: a label "for" would open the list -->
+        <span
+          id="event-days-label"
+          class="field__label">
+          {{ 'eventForm.days' | transloco }} *
+        </span>
+        <app-multi-select
+          formControlName="days"
+          labelId="event-days-label"
+          [options]="dayOptions"
+          [title]="'eventForm.daysTitle' | transloco"
+          [placeholder]="'eventForm.daysPlaceholder' | transloco" />
+        @if (controlError(form.controls.days); as error) {
+          <p class="field__error">
+            {{
+              (error.key === 'form.required' ? 'eventForm.daysRequired' : error.key)
+                | transloco: error.params
+            }}
+          </p>
         }
-      </select>
-    </div>
+      </div>
+    }
 
     <div class="event-form__times">
       <div class="field-row">

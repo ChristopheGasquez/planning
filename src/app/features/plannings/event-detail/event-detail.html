@@ -52,8 +52,17 @@
         class="menu__item"
         cdkMenuItem
         routerLink="edit">
-        {{ 'eventDetail.edit' | transloco }}
+        {{ (series ? 'eventDetail.editSeries' : 'eventDetail.edit') | transloco }}
       </a>
+      @if (day) {
+        <a
+          class="menu__item"
+          cdkMenuItem
+          routerLink="edit"
+          [queryParams]="{ day }">
+          {{ 'eventDetail.editDay' | transloco }}
+        </a>
+      }
       <a
         class="menu__item"
         cdkMenuItem

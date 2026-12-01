@@ -123,7 +123,9 @@
         "invalid_time_range": "L'heure de fin doit être après l'heure de début.",
         "out_of_range": "L'événement sort de la plage horaire du planning.",
         "outside_days": "Le jour ne fait pas partie du planning.",
-        "deleted": "Événement supprimé."
+        "deleted": "Événement supprimé.",
+        "day_not_in_series": "Ce jour ne fait plus partie de la série.",
+        "not_a_series": "Cet événement n'est plus une série."
       }
     }
   },
@@ -230,11 +232,17 @@
     "title": {
       "create": "Nouvel événement",
       "edit": "Modifier l'événement",
-      "duplicate": "Dupliquer l'événement"
+      "duplicate": "Dupliquer l'événement",
+      "editSeries": "Modifier la série",
+      "detach": "Modifier ce jour seulement"
     },
     "eventTitle": "Titre",
     "titlePlaceholder": "Ex. : Judo",
     "day": "Jour",
+    "days": "Jours",
+    "daysTitle": "Jours de l'événement",
+    "daysPlaceholder": "Choisir les jours",
+    "daysRequired": "Choisissez au moins un jour.",
     "start": "Début",
     "end": "Fin",
     "duration": "Durée : {{ duration }}",
@@ -248,7 +256,9 @@
     "saved": {
       "create": "Événement créé.",
       "edit": "Événement enregistré.",
-      "duplicate": "Événement dupliqué."
+      "duplicate": "Événement dupliqué.",
+      "editSeries": "Série enregistrée.",
+      "detach": "Jour détaché de la série."
     }
   },
   "eventDetail": {
@@ -256,6 +266,8 @@
     "when": "Quand",
     "actions": "Actions de l'événement {{ title }}",
     "edit": "Modifier",
+    "editSeries": "Modifier la série",
+    "editDay": "Modifier ce jour seulement",
     "duplicate": "Dupliquer",
     "delete": "Supprimer…",
     "deleteConfirm": {

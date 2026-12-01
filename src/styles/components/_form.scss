@@ -5,7 +5,8 @@
   gap: var(--pla-spacing--xxs);
   min-width: 0;
 
-  label {
+  label,
+  .field__label {
     font-size: var(--pla-font-size--sm);
     font-weight: var(--pla-font-weight--semibold);
   }

@@ -39,11 +39,23 @@ const planning: Planning = {
       createdAt: '',
       updatedAt: '',
     },
+    {
+      id: 'e2',
+      days: [1, 3],
+      startMinute: h(8, 30),
+      endMinute: h(16, 30),
+      title: 'École',
+      categoryId: 'c1',
+      location: null,
+      description: null,
+      createdAt: '',
+      updatedAt: '',
+    },
   ],
 };
 
 describe('EventForm', () => {
-  const api = { createEvent: vi.fn(), updateEvent: vi.fn() };
+  const api = { createEvent: vi.fn(), updateEvent: vi.fn(), detachEvent: vi.fn() };
   const dialogRef = { close: vi.fn() };
   // Matrix params of the grid route, parent of the dialog
   let gridParams: Record<string, string> = {};
@@ -67,7 +79,10 @@ describe('EventForm', () => {
           langs: {
             [lang]: {
               grid: { undefined: 'Non définie' },
+              days: { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi' },
+              daysInText: { 1: 'lundi', 2: 'mardi', 3: 'mercredi' },
               eventForm: {
+                daysRequired: 'Choisissez au moins un jour.',
                 category: 'Catégorie',
                 duration: 'Durée : {{ duration }}',
                 rangeOrder: 'La fin doit être après le début.',
@@ -125,6 +140,16 @@ describe('EventForm', () => {
       (await openCategories()).find((item) => item.textContent?.trim() === name)!.click();
       await fixture.whenStable();
     }
+    const days = () => text('.multi-select__value');
+    async function toggleDay(name: string) {
+      field<HTMLButtonElement>('.multi-select').click();
+      await fixture.whenStable();
+      // The list is rendered in the CDK overlay
+      const boxes = document.querySelectorAll<HTMLInputElement>('.cdk-overlay-container input');
+      [...boxes].find((box) => box.parentElement?.textContent?.trim() === name)!.click();
+      field<HTMLButtonElement>('.multi-select').click();
+      await fixture.whenStable();
+    }
     const errors = () =>
       [...element.querySelectorAll('.field__error')].map((error) => error.textContent?.trim());
 
@@ -136,6 +161,8 @@ describe('EventForm', () => {
       type,
       save,
       text,
+      days,
+      toggleDay,
       errors,
       openCategories,
       pickCategory,
@@ -152,9 +179,10 @@ describe('EventForm', () => {
 
   describe('creation', () => {
     it('opens on the clicked slot, one hour long', async () => {
-      const { field, value, text } = await render({}, { day: '2', start: String(h(9, 30)) });
+      const { field, value, text, days } = await render({}, { day: '2', start: String(h(9, 30)) });
 
-      expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(1);
+      // Capitalized in CSS
+      expect(days()).toBe('mardi');
       expect(value('#event-start')).toBe('09:30');
       expect(value('#event-end')).toBe('10:30');
       expect(text('#event-duration')).toBe('Durée : 1 h');
@@ -183,9 +211,9 @@ describe('EventForm', () => {
     });
 
     it('falls back to the first day for a day out of the planning', async () => {
-      const { field, value } = await render({}, { day: '6', start: String(h(9)) });
+      const { days, value } = await render({}, { day: '6', start: String(h(9)) });
 
-      expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(0);
+      expect(days()).toBe('lundi');
       expect(value('#event-start')).toBe('09:00');
     });
 
@@ -275,10 +303,11 @@ describe('EventForm', () => {
 
   describe('edition', () => {
     it('fills the form with the event and saves it', async () => {
-      const { value, field, type, save, text } = await render({ eventId: 'e1' });
+      const { value, days, type, save, text } = await render({ eventId: 'e1' });
 
+      expect(text('#event-form-title')).toBe('eventForm.title.edit');
       expect(value('#event-title')).toBe('Judo');
-      expect(field<HTMLSelectElement>('#event-day').selectedIndex).toBe(2);
+      expect(days()).toBe('mercredi');
       expect(value('#event-start')).toBe('15:45');
       expect(value('#event-end')).toBe('17:00');
       expect(text('#event-category')).toBe('Sport');
@@ -299,6 +328,91 @@ describe('EventForm', () => {
         { key: 'eventForm.saved.edit' },
       ]);
     });
+  });
+
+  describe('series (spec 5.4)', () => {
+    it('edits every day of a series, its days included', async () => {
+      const { text, days, toggleDay, save } = await render({ eventId: 'e2' });
+
+      expect(text('#event-form-title')).toBe('eventForm.title.editSeries');
+      expect(days()).toBe('lundi, mercredi');
+      await toggleDay('Mardi');
+      await save();
+
+      expect(api.updateEvent).toHaveBeenCalledWith(
+        'p1',
+        'e2',
+        expect.objectContaining({ days: [1, 2, 3], title: 'École' }),
+      );
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'eventForm.saved.editSeries' },
+      ]);
+    });
+
+    it('needs at least one day', async () => {
+      const { toggleDay, save, errors } = await render({ eventId: 'e2' });
+
+      await toggleDay('Lundi');
+      await toggleDay('Mercredi');
+      await save();
+
+      expect(errors()).toEqual(['Choisissez au moins un jour.']);
+      expect(api.updateEvent).not.toHaveBeenCalled();
+    });
+
+    it('duplicates a series with all its days', async () => {
+      const { save } = await render({}, { from: 'e2' });
+
+      await save();
+
+      expect(api.createEvent).toHaveBeenCalledWith('p1', expect.objectContaining({ days: [1, 3] }));
+    });
+
+    it('detaches the day of the URL, which gets a single day', async () => {
+      api.detachEvent.mockReturnValue(of({ series: { id: 'e2' }, event: { id: 'e3' } }));
+      const { text, field, fixture, type, save } = await render({ eventId: 'e2' }, { day: '3' });
+
+      expect(text('#event-form-title')).toBe('eventForm.title.detach');
+      expect(field('.multi-select')).toBeNull();
+      const day = field<HTMLSelectElement>('#event-day');
+      expect(day.selectedIndex).toBe(2);
+      day.selectedIndex = 1;
+      day.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      await type('#event-start', '14:00');
+      await save();
+
+      expect(api.detachEvent).toHaveBeenCalledWith('p1', 'e2', {
+        day: 3,
+        event: {
+          title: 'École',
+          days: [2],
+          startMinute: h(14),
+          endMinute: h(16, 30),
+          categoryId: 'c1',
+          location: null,
+          description: null,
+        },
+      });
+      expect(api.updateEvent).not.toHaveBeenCalled();
+      expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+        { key: 'eventForm.saved.detach' },
+      ]);
+    });
+
+    it.each([
+      { eventId: 'e2', day: '2', title: 'eventForm.title.editSeries' },
+      { eventId: 'e1', day: '3', title: 'eventForm.title.edit' },
+    ])(
+      'edits the whole event for a day out of a series ($eventId, $day)',
+      async ({ eventId, day, title }) => {
+        const { text, field } = await render({ eventId }, { day });
+
+        expect(text('#event-form-title')).toBe(title);
+        expect(field('#event-day')).toBeNull();
+        expect(field('.multi-select')).not.toBeNull();
+      },
+    );
   });
 
   describe('duplication', () => {

@@ -7,6 +7,8 @@ import { ApiMessage } from '../models/api-error.model';
 import { PLANNING_LIMITS } from '../models/planning.constants';
 import {
   CreatePlanningRequest,
+  DetachRequest,
+  DetachResponse,
   EventDraft,
   PaginatedResponse,
   Planning,
@@ -68,6 +70,18 @@ export class PlanningApiService {
     return this.#http.patch<PlanningEvent>(
       `${this.#baseUrl}/${planningId}/events/${eventId}`,
       changes,
+    );
+  }
+
+  /** Removes `day` from the series and creates `event`, in one transaction. */
+  detachEvent(
+    planningId: string,
+    eventId: string,
+    body: DetachRequest,
+  ): Observable<DetachResponse> {
+    return this.#http.post<DetachResponse>(
+      `${this.#baseUrl}/${planningId}/events/${eventId}/detach`,
+      body,
     );
   }
 

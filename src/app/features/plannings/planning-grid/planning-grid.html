@@ -149,7 +149,8 @@
                   drag?.id === placed.event.id && drag.from === placed.day ? drag : placed.event;
                 <a
                   class="grid__link"
-                  [routerLink]="['events', placed.event.id]">
+                  [routerLink]="['events', placed.event.id]"
+                  [queryParams]="placed.event.days.length > 1 ? { day: placed.day } : null">
                   <span class="grid__title">{{ placed.event.title }}</span>
                   @if (placed.event.description) {
                     <span class="grid__description">{{ placed.event.description }}</span>
