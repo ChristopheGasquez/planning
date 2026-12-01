@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -5,19 +6,31 @@ import { AuthService } from '../../core/services/auth.service';
 import { Welcome } from './welcome';
 
 describe('Welcome', () => {
-  async function render() {
+  async function render(sessionInterrupted = false) {
     await TestBed.configureTestingModule({
       imports: [
         Welcome,
         TranslocoTestingModule.forRoot({
-          langs: { fr: { welcome: { login: 'Se connecter', register: 'Créer un compte' } } },
+          langs: {
+            fr: {
+              welcome: {
+                login: 'Se connecter',
+                register: 'Créer un compte',
+                sessionInterrupted: 'Votre session a été interrompue.',
+              },
+            },
+          },
           translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
         }),
       ],
       providers: [
         {
           provide: AuthService,
-          useValue: { loginUrl: 'https://admin.test/login', registerUrl: 'https://admin.test/reg' },
+          useValue: {
+            loginUrl: 'https://admin.test/login',
+            registerUrl: 'https://admin.test/reg',
+            sessionInterrupted: signal(sessionInterrupted),
+          },
         },
       ],
     }).compileComponents();
@@ -32,6 +45,16 @@ describe('Welcome', () => {
     expect(links[0].getAttribute('href')).toBe('https://admin.test/reg');
     expect(links[1].textContent).toContain('Se connecter');
     expect(links[1].getAttribute('href')).toBe('https://admin.test/login');
+  });
+
+  it('explains an interrupted session', async () => {
+    const notice = (await render(true)).querySelector('.welcome__interrupted');
+    expect(notice?.getAttribute('role')).toBe('alert');
+    expect(notice?.textContent).toContain('Votre session a été interrompue.');
+  });
+
+  it('shows no notice otherwise', async () => {
+    expect((await render()).querySelector('.welcome__interrupted')).toBeNull();
   });
 
   it('shows the four highlights', async () => {

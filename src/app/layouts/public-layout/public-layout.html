@@ -1,6 +1,36 @@
 <header class="public-layout__header">
   <span class="public-layout__brand">{{ 'header.title' | transloco }}</span>
+  <button
+    type="button"
+    class="btn"
+    [cdkMenuTriggerFor]="languageMenu"
+    [attr.aria-label]="
+      'language.current' | transloco: { name: ('language.' + languageService.lang() | transloco) }
+    ">
+    {{ 'language.' + languageService.lang() | transloco }}
+    <app-chevron-down-icon />
+  </button>
 </header>
+
+<ng-template #languageMenu>
+  <div
+    class="menu"
+    cdkMenu
+    [attr.aria-label]="'language.label' | transloco">
+    <div class="menu__items">
+      @for (language of languageService.languages; track language) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="language === languageService.language()"
+          (cdkMenuItemTriggered)="languageService.language.set(language)">
+          {{ 'language.' + language | transloco }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>
 <main class="public-layout__main">
   <router-outlet />
 </main>

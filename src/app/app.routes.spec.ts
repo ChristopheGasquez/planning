@@ -11,6 +11,7 @@ import { PlanningApiService } from './core/services/planning-api.service';
 describe('routes', () => {
   const get = vi.fn();
   const list = vi.fn();
+  const updateEvent = vi.fn();
 
   beforeEach(() => list.mockReturnValue(of([])));
   afterEach(() => vi.resetAllMocks());
@@ -32,12 +33,14 @@ describe('routes', () => {
             currentUser: () => (signedIn ? { name: 'Alice', permissions } : null),
             loginUrl: '',
             registerUrl: '',
+            sessionInterrupted: () => false,
           },
         },
         {
           provide: PlanningApiService,
           useValue: {
             list,
+            updateEvent,
             get: get.mockReturnValue(
               of({
                 id: 'p1',
@@ -46,7 +49,7 @@ describe('routes', () => {
                 dayCount: 5,
                 startMinute: 480,
                 endMinute: 1080,
-                categories: [],
+                categories: [{ id: 'c1', name: 'École', color: 1, position: 0 }],
                 events: [{ id: 'e1', day: 1, startMinute: 480, endMinute: 540, title: 'Judo' }],
               }),
             ),
@@ -167,6 +170,23 @@ describe('routes', () => {
 
       detail.querySelector<HTMLButtonElement>('.dialog__close')!.click();
       await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(filtered));
+    });
+
+    it('get the category of an event saved out of them, and close its form', async () => {
+      updateEvent.mockReturnValue(of({}));
+      await navigate('/plannings/p1;categories=c1/events/e1/edit', true);
+      const form = await vi.waitFor(() => {
+        const element = document.querySelector<HTMLFormElement>('app-event-form form');
+        expect(element?.querySelector<HTMLInputElement>('#event-title')?.value).toBe('Judo');
+        return element!;
+      });
+
+      form.dispatchEvent(new Event('submit'));
+
+      await vi.waitFor(() =>
+        expect(TestBed.inject(Router).url).toBe('/plannings/p1;categories=c1,none'),
+      );
+      await vi.waitFor(() => expect(document.querySelector('app-event-form')).toBeNull());
     });
   });
 

@@ -18,6 +18,8 @@ export class AuthService {
 
   readonly currentUser = signal<MeResponse | null>(null);
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
+  /** Refresh token replayed (auth.refresh.token_reused): the welcome page explains it. */
+  readonly sessionInterrupted = signal(false);
 
   // A 401 on /auth/me goes through the interceptor's refresh before failing here
   checkSession(): Observable<boolean> {
@@ -42,6 +44,7 @@ export class AuthService {
         // Throttle, network or server errors keep the session: only a rejected refresh token ends it
         if (error instanceof HttpErrorResponse && error.status === 401) {
           this.currentUser.set(null);
+          this.sessionInterrupted.set(error.error?.code === 'auth.refresh.token_reused');
         }
         return throwError(() => error);
       }),

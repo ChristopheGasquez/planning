@@ -3,7 +3,9 @@
     "title": "Plannings",
     "account": "Account: {{ name }}",
     "profile": "My profile",
-    "logout": "Log out"
+    "logout": "Log out",
+    "settings": "Settings",
+    "accountSection": "Account"
   },
   "plannings": {
     "title": "My plannings",
@@ -44,6 +46,7 @@
     "login": "Log in",
     "register": "Create an account",
     "registerNote": "Once signed up, open Planning from your space.",
+    "sessionInterrupted": "Your session was interrupted for security reasons. Please log in again.",
     "features": {
       "week": {
         "title": "A typical week, not a calendar",
@@ -70,6 +73,13 @@
     "elegant-dark": "Elegant dark",
     "kids": "Kids",
     "pop": "Pop"
+  },
+  "language": {
+    "label": "Language",
+    "current": "Language: {{ name }}",
+    "system": "Automatic",
+    "fr": "Français",
+    "en": "English"
   },
   "common": {
     "skipToContent": "Skip to content",

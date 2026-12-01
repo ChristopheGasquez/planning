@@ -3,7 +3,9 @@
     "title": "Plannings",
     "account": "Compte : {{ name }}",
     "profile": "Mon profil",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "settings": "Paramètres",
+    "accountSection": "Compte"
   },
   "plannings": {
     "title": "Mes plannings",
@@ -44,6 +46,7 @@
     "login": "Se connecter",
     "register": "Créer un compte",
     "registerNote": "Après l'inscription, ouvrez Planning depuis votre espace.",
+    "sessionInterrupted": "Votre session a été interrompue par mesure de sécurité. Reconnectez-vous.",
     "features": {
       "week": {
         "title": "Une semaine type, pas un calendrier",
@@ -70,6 +73,13 @@
     "elegant-dark": "Élégant sombre",
     "kids": "Enfant",
     "pop": "Pop"
+  },
+  "language": {
+    "label": "Langue",
+    "current": "Langue : {{ name }}",
+    "system": "Automatique",
+    "fr": "Français",
+    "en": "English"
   },
   "common": {
     "skipToContent": "Aller au contenu",

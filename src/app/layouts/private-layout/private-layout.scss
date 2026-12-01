@@ -125,16 +125,16 @@
   }
 }
 
-.account-menu__user,
-.account-menu__group {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: var(--pla-spacing--xs);
-  border-bottom: var(--pla-border-width) solid var(--pla-color-line-soft);
+// Always below the avatar: all the height under the header, not the half of the shared menus
+.account-menu {
+  max-height: calc(100dvh - var(--pla-avatar-size) - 4 * var(--pla-spacing--md));
 }
 
 .account-menu__user {
+  display: flex;
+  flex-direction: column;
   padding: var(--pla-spacing--sm) var(--pla-spacing--md);
+  border-bottom: var(--pla-border-width) solid var(--pla-color-line-soft);
 }
 
 .account-menu__name {
@@ -142,15 +142,46 @@
 }
 
 .account-menu__email,
+.account-menu__value,
 .account-menu__label {
   color: var(--pla-color-muted);
   font-size: var(--pla-font-size--sm);
+}
+
+.account-menu__group {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--pla-spacing--xs);
+
+  // The version line has its own border
+  &:not(:last-child) {
+    border-bottom: var(--pla-border-width) solid var(--pla-color-line-soft);
+  }
 }
 
 .account-menu__label {
   padding: var(--pla-spacing--sm) var(--pla-spacing--md) var(--pla-spacing--xxs);
   letter-spacing: var(--pla-letter-spacing--label);
   text-transform: uppercase;
+}
+
+// Current value, pushed to the end with the chevron
+.account-menu__value {
+  margin-inline-start: auto;
+}
+
+// Information, not an item: the keyboard skips it
+.account-menu__version {
+  margin: 0;
+  padding: var(--pla-spacing--xs) var(--pla-spacing--md) var(--pla-spacing--xxs);
+  border-top: var(--pla-border-width) solid var(--pla-color-line-soft);
+  color: var(--pla-color-muted);
+  font-size: var(--pla-font-size--sm);
+}
+
+// Next to its item, not below it
+.account-submenu {
+  margin-top: 0;
 }
 
 // Paper: the page alone, at its full height (the main no longer scrolls)

@@ -1,9 +1,10 @@
 @use 'styles/variables/breakpoints';
 
-// Same header as the private layout, without the account menu
+// Same header as the private layout, the language in place of the account menu
 .public-layout__header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: var(--pla-spacing--md) var(--pla-spacing--xxxl);
   border-bottom: var(--pla-border-width) solid var(--pla-color-line);
 
