@@ -11,13 +11,6 @@ import { PlanningApiService } from './core/services/planning-api.service';
 describe('routes', () => {
   const get = vi.fn();
   const list = vi.fn();
-  // Not in jsdom, used by the grid: their errors only show in the output of a failing test
-  HTMLElement.prototype.scrollTo = vi.fn();
-  globalThis.ResizeObserver = class {
-    observe = vi.fn();
-    unobserve = vi.fn();
-    disconnect = vi.fn();
-  };
 
   beforeEach(() => list.mockReturnValue(of([])));
   afterEach(() => vi.resetAllMocks());
