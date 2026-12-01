@@ -95,12 +95,7 @@
         aria-labelledby="event-category-label event-category"
         [cdkMenuTriggerFor]="categoryMenu">
         @let selected = category();
-        <span
-          class="swatch"
-          [class.swatch--nd]="!selected"
-          [style.--pla-cat]="
-            selected ? 'var(--pla-color-cat-' + selected.color + ')' : null
-          "></span>
+        <app-swatch [color]="selected?.color" />
         <span class="category-picker__name">
           {{ selected?.name ?? ('grid.undefined' | transloco) }}
         </span>
@@ -161,7 +156,7 @@
         cdkMenuItemRadio
         [cdkMenuItemChecked]="!category()"
         (cdkMenuItemTriggered)="setCategory(null)">
-        <span class="swatch swatch--nd"></span>
+        <app-swatch />
         {{ 'grid.undefined' | transloco }}
       </button>
       @for (item of categories; track item.id) {
@@ -171,9 +166,7 @@
           cdkMenuItemRadio
           [cdkMenuItemChecked]="category()?.id === item.id"
           (cdkMenuItemTriggered)="setCategory(item.id)">
-          <span
-            class="swatch"
-            [style.--pla-cat]="'var(--pla-color-cat-' + item.color + ')'"></span>
+          <app-swatch [color]="item.color" />
           {{ item.name }}
         </button>
       }

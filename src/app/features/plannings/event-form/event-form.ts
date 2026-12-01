@@ -23,6 +23,7 @@ import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange, withinRange } from '../../../core/utils/form';
 import { ChevronDownIcon } from '../../../shared/components/chevron-down-icon/chevron-down-icon';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
+import { Swatch } from '../../../shared/components/swatch/swatch';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 import { FormMode } from '../form-mode';
 
@@ -37,6 +38,7 @@ import { FormMode } from '../form-mode';
     CdkMenuItemRadio,
     CloseIcon,
     ChevronDownIcon,
+    Swatch,
   ],
   templateUrl: './event-form.html',
   styleUrl: './event-form.scss',

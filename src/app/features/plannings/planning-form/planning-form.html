@@ -178,9 +178,7 @@
           cdkMenuItemRadio
           [cdkMenuItemChecked]="categories.at(index).controls.color.value === color"
           (cdkMenuItemTriggered)="setColor(index, color)">
-          <span
-            class="swatch"
-            [style.--pla-cat]="'var(--pla-color-cat-' + color + ')'"></span>
+          <app-swatch [color]="color" />
           {{ 'planningForm.colors.' + color | transloco }}
         </button>
       }
