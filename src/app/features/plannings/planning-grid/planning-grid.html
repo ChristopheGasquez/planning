@@ -18,18 +18,10 @@
       </p>
     </div>
     <div class="planning-grid__tools">
-      <button
-        #filtersButton
-        type="button"
-        class="btn-menu"
-        cdkOverlayOrigin
-        #filtersOrigin="cdkOverlayOrigin"
-        aria-controls="grid-filters"
-        [attr.aria-label]="'grid.filter' | transloco"
-        [attr.aria-expanded]="filtersOpen()"
-        (click)="toggleFilters()">
-        <app-filter-icon />
-      </button>
+      <app-grid-filters
+        [options]="filterOptions()"
+        [active]="activeFilters()"
+        (toggled)="toggleFilter($event)" />
       <button
         type="button"
         class="btn-menu"
@@ -47,9 +39,7 @@
         @for (option of activeFilters(); track option.key) {
           @let name = option.category?.name ?? ('grid.undefined' | transloco);
           <li class="tag">
-            <ng-container
-              [ngTemplateOutlet]="swatch"
-              [ngTemplateOutletContext]="{ $implicit: option }" />
+            <app-swatch [color]="option.category?.color" />
             {{ name }}
             <button
               type="button"
@@ -188,9 +178,7 @@
       [attr.aria-label]="'grid.legend' | transloco">
       @for (option of legend(); track option.key) {
         <li>
-          <ng-container
-            [ngTemplateOutlet]="swatch"
-            [ngTemplateOutletContext]="{ $implicit: option }" />
+          <app-swatch [color]="option.category?.color" />
           {{ option.category?.name ?? ('grid.undefined' | transloco) }}
         </li>
       }
@@ -226,61 +214,4 @@
       </button>
     </div>
   </div>
-</ng-template>
-
-<ng-template
-  cdkConnectedOverlay
-  [cdkConnectedOverlayOrigin]="filtersOrigin"
-  [cdkConnectedOverlayOpen]="filtersOpen()"
-  (overlayOutsideClick)="closeFilters($event)"
-  (overlayKeydown)="closeFilters($event)"
-  (detach)="filtersOpen.set(false)">
-  <ng-container [ngTemplateOutlet]="filtersPanel" />
-</ng-template>
-
-<!-- Next to the button or, on mobile, in a dialog -->
-<ng-template #filtersPanel>
-  <div
-    id="grid-filters"
-    class="menu"
-    role="group"
-    aria-labelledby="grid-filters-title"
-    cdkTrapFocus
-    cdkTrapFocusAutoCapture>
-    <div class="menu__items">
-      <p
-        id="grid-filters-title"
-        class="menu__label">
-        {{ 'grid.filterTitle' | transloco }}
-      </p>
-      @for (option of filterOptions(); track option.key) {
-        @if (!option.category) {
-          <div
-            class="menu__separator"
-            role="separator"></div>
-        }
-        <label class="menu__item">
-          <input
-            type="checkbox"
-            [checked]="isActive(option.key)"
-            (change)="toggleFilter(option.key)" />
-          <ng-container
-            [ngTemplateOutlet]="swatch"
-            [ngTemplateOutletContext]="{ $implicit: option }" />
-          {{ option.category?.name ?? ('grid.undefined' | transloco) }}
-        </label>
-      }
-    </div>
-  </div>
-</ng-template>
-
-<ng-template
-  #swatch
-  let-option>
-  <span
-    class="swatch"
-    [class.swatch--nd]="!option.category"
-    [style.--pla-cat]="
-      option.category ? 'var(--pla-color-cat-' + option.category.color + ')' : null
-    "></span>
 </ng-template>

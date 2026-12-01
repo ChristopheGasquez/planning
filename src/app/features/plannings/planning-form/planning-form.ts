@@ -37,6 +37,7 @@ import { applyValidationErrors } from '../../../core/utils/api-error';
 import { controlError, requiredText, timeRange } from '../../../core/utils/form';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
 import { PlusIcon } from '../../../shared/components/plus-icon/plus-icon';
+import { Swatch } from '../../../shared/components/swatch/swatch';
 import { FormMode } from '../form-mode';
 import { SaveAlert, SaveAlertData } from '../save-alert/save-alert';
 
@@ -60,6 +61,7 @@ const DEFAULT_COLORS = COLORS.slice(0, 5);
     CdkMenuItemRadio,
     CloseIcon,
     PlusIcon,
+    Swatch,
   ],
   templateUrl: './planning-form.html',
   styleUrl: './planning-form.scss',

@@ -1,9 +1,6 @@
 <div class="dialog__head">
   <div class="event-detail__heading">
-    <span
-      class="swatch"
-      [class.swatch--nd]="!category"
-      [style.--pla-cat]="category ? 'var(--pla-color-cat-' + category.color + ')' : null"></span>
+    <app-swatch [color]="category?.color" />
     <h2
       id="event-detail-title"
       class="dialog__title">
