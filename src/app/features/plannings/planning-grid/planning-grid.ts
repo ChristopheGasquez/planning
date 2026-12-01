@@ -1,9 +1,6 @@
-import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { Dialog } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragEnd, DragConstrainPosition, DragRef } from '@angular/cdk/drag-drop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -16,60 +13,49 @@ import {
   Injector,
   linkedSignal,
   signal,
-  TemplateRef,
   untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { Planning, PlanningCategory, PlanningEvent } from '../../../core/models/planning.model';
+import { Planning, PlanningEvent } from '../../../core/models/planning.model';
 import { firstShownIndex, lastDay, planningDays } from '../../../core/planning/days';
 import { dragTo, edgeScroll, EventPlace, Point, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
 import { PageTitleStrategy } from '../../../core/services/page-title.strategy';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { MOBILE, TABLET } from '../../../core/utils/breakpoints';
 import { BackIcon } from '../../../shared/components/back-icon/back-icon';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
-import { FilterIcon } from '../../../shared/components/filter-icon/filter-icon';
 import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
+import { Swatch } from '../../../shared/components/swatch/swatch';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
+import { FilterOption, GridFilters } from '../grid-filters/grid-filters';
 
 const NONE = 'none'; // "Non définie" in the URL
-// Same values as $mobile and $tablet (src/styles/variables/_breakpoints.scss)
-const MOBILE = '(width < 600px)';
-const TABLET = '(width < 1024px)';
 /** Pause of the dragged block at an edge before each scroll step (a day or an hour). */
 const EDGE_DELAY = 400;
-
-interface FilterOption {
-  key: string;
-  category?: PlanningCategory;
-}
 
 @Component({
   selector: 'app-planning-grid',
   imports: [
     RouterLink,
     RouterOutlet,
-    NgTemplateOutlet,
     TranslocoPipe,
     TimePipe,
     CdkMenuTrigger,
     CdkMenu,
     CdkMenuItem,
     CdkDrag,
-    CdkConnectedOverlay,
-    CdkOverlayOrigin,
-    CdkTrapFocus,
     BackIcon,
     CloseIcon,
-    FilterIcon,
     MoreIcon,
+    GridFilters,
+    Swatch,
   ],
   templateUrl: './planning-grid.html',
   styleUrl: './planning-grid.scss',
@@ -81,12 +67,10 @@ export class PlanningGrid {
   readonly #route = inject(ActivatedRoute);
   readonly #injector = inject(Injector);
   readonly #destroyRef = inject(DestroyRef);
-  readonly #dialog = inject(Dialog);
   readonly #pageTitle = inject(PageTitleStrategy);
   readonly #data = toSignal(this.#route.data, { requireSync: true });
   readonly #params = toSignal(this.#route.paramMap, { requireSync: true });
-  private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
-  private readonly filtersPanel = viewChild.required<TemplateRef<unknown>>('filtersPanel');
+  private readonly filters = viewChild.required(GridFilters);
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly dayHeads = viewChildren<ElementRef<HTMLElement>>('dayHead');
@@ -208,8 +192,6 @@ export class PlanningGrid {
     return this.dayHeads()[0]?.nativeElement.getBoundingClientRect().width ?? 0;
   }
 
-  protected readonly filtersOpen = signal(false);
-
   /** Filter choices: the categories, then "Non définie" (spec 8). */
   protected readonly filterOptions = computed<FilterOption[]>(() => [
     ...this.planning().categories.map((category) => ({ key: category.id, category })),
@@ -248,7 +230,7 @@ export class PlanningGrid {
         endMinute,
       ).map((placed) => ({
         ...placed,
-        // An unknown category is "Non défini" as well
+        // An unknown category is "Non définie" as well
         category: placed.event.categoryId ? byId.get(placed.event.categoryId) : undefined,
       })),
     }));
@@ -306,24 +288,6 @@ export class PlanningGrid {
     });
   }
 
-  /** Next to the button; on mobile, a panel from the bottom of the screen (spec 7.3). */
-  protected toggleFilters(): void {
-    if (this.#screen().breakpoints[MOBILE]) {
-      this.#dialog.open(this.filtersPanel(), {
-        ariaLabelledBy: 'grid-filters-title',
-        panelClass: 'dialog-pane--sheet',
-        // A click does not focus the button in Safari: the focus would go back to the body
-        restoreFocus: this.filtersButton()?.nativeElement,
-      });
-    } else {
-      this.filtersOpen.update((open) => !open);
-    }
-  }
-
-  protected isActive(key: string): boolean {
-    return this.activeFilters().some((option) => option.key === key);
-  }
-
   protected toggleFilter(key: string): void {
     const keys = new Set(this.activeFilters().map((option) => option.key));
     if (!keys.delete(key)) {
@@ -342,25 +306,7 @@ export class PlanningGrid {
   protected removeFilter(key: string): void {
     this.toggleFilter(key);
     // The tag and its button are gone
-    afterNextRender(() => this.filtersButton()?.nativeElement.focus(), {
-      injector: this.#injector,
-    });
-  }
-
-  /** Escape gives the focus back to the button; a click elsewhere leaves it where it lands. */
-  protected closeFilters(event?: Event): void {
-    if (event instanceof MouseEvent) {
-      // The button toggles the panel itself
-      if (this.filtersButton()?.nativeElement.contains(event.target as Node)) {
-        return;
-      }
-    } else if (event instanceof KeyboardEvent) {
-      if (event.key !== 'Escape') {
-        return;
-      }
-      this.filtersButton()?.nativeElement.focus();
-    }
-    this.filtersOpen.set(false);
+    afterNextRender(() => this.filters().focusButton(), { injector: this.#injector });
   }
 
   /** Snaps the dragged block to the day columns and 15-minute steps (spec 6.3). */

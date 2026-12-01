@@ -58,7 +58,33 @@ npm start   # http://localhost:4300
 | `npm run format`        | Format with Prettier                       |
 | `npm run format:check`  | Check formatting                           |
 
-Coverage thresholds (`angular.json`): statements 90 %, branches 85 %, functions 90 %, lines 90 %.
+Coverage thresholds (`angular.json`): statements 95 %, branches 90 %, functions 95 %, lines 95 %.
+Browser APIs missing in jsdom are stubbed in `src/test-setup.ts`.
+
+## Architecture
+
+Angular 22, standalone components, zoneless, signals. UI built on the Angular CDK only (no Material).
+
+```
+src/app/
+  core/        guards, interceptor, models (API shapes), services, resolvers, utils
+    planning/  business rules as pure functions (days, times, overlaps, drag and drop, save impacts)
+  features/    pages and dialogs: welcome, access-denied, plannings (list, grid, forms, detail)
+  layouts/     public (signed out) and private (header, account menu) shells
+  shared/      reusable components (icons, swatch, dialogs, toasts) and pipes
+src/styles/    design tokens, themes, global component classes
+public/i18n/   translations (fr, en)
+```
+
+### Conventions
+
+- **The URL drives the app.** Pages are routes; forms and the event detail are child routes that open a CDK dialog over their page (`RoutedDialog`) and go back to it on close. Grid filters live in the matrix params (`/plannings/:id;categories=c1,none`).
+- **Data.** Lists load with `rxResource`, a planning with a route resolver; mutations are Observables, followed by a reload. Business rules stay in `core/planning/`, out of the components.
+- **Session.** Cookies set by the API (`withCredentials` on API requests only); the interceptor refreshes an expired access token once for concurrent requests. `authGuard` / `guestGuard` / `accessGuard` (`realm:planning`).
+- **Errors.** API errors `{ code, params }` are translated as `api.<code>`; `validation.failed` fields are set on the form controls, other errors show as toasts.
+- **Themes.** CSS variables prefixed `--pla-`, one SCSS mixin per theme applied with `data-theme` on `<html>` (none: follows `prefers-color-scheme`). Derived colors and shadows are computed in `_theme.scss`. A category stores a tint slot (1–10), never a color.
+- **i18n.** Transloco, browser language with French fallback, no selector yet. All texts in `public/i18n/*.json`.
+- **Code.** Private members as `readonly #name` (mutable state: `#name`); comments in English, only to explain why.
 
 ## Deployment
 
@@ -70,7 +96,8 @@ At startup, `docker-entrypoint.sh` sets the nginx port from `$PORT`, injects `AP
 | `API_URL`   | `https://linked-me-api.gasquez.fr`   |
 | `ADMIN_URL` | `https://linked-me-admin.gasquez.fr` |
 
-The CSP is enforced (`Content-Security-Policy`).
+The CSP is enforced (`Content-Security-Policy`); every response is sent with `X-Content-Type-Options: nosniff`.
+CI builds and smoke-tests the Docker image on pull requests to `master` only (release).
 
 ## Git flow
 

@@ -12,6 +12,7 @@ import { PlanningApiService } from '../../../core/services/planning-api.service'
 import { ToastService } from '../../../core/services/toast.service';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
 import { MoreIcon } from '../../../shared/components/more-icon/more-icon';
+import { Swatch } from '../../../shared/components/swatch/swatch';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
 
 @Component({
@@ -25,6 +26,7 @@ import { TimePipe } from '../../../shared/pipes/time.pipe';
     CdkMenuItem,
     CloseIcon,
     MoreIcon,
+    Swatch,
   ],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',

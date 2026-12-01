@@ -1,0 +1,56 @@
+<button
+  #button
+  type="button"
+  class="btn-menu"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  aria-controls="grid-filters"
+  [attr.aria-label]="'grid.filter' | transloco"
+  [attr.aria-expanded]="open()"
+  (click)="toggle()">
+  <app-filter-icon />
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  (overlayOutsideClick)="close($event)"
+  (overlayKeydown)="close($event)"
+  (detach)="open.set(false)">
+  <ng-container [ngTemplateOutlet]="panel" />
+</ng-template>
+
+<!-- Next to the button or, on mobile, in a dialog -->
+<ng-template #panel>
+  <div
+    id="grid-filters"
+    class="menu"
+    role="group"
+    aria-labelledby="grid-filters-title"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture>
+    <div class="menu__items">
+      <p
+        id="grid-filters-title"
+        class="menu__label">
+        {{ 'grid.filterTitle' | transloco }}
+      </p>
+      @for (option of options(); track option.key) {
+        @if (!option.category) {
+          <div
+            class="menu__separator"
+            role="separator"></div>
+        }
+        <label class="menu__item">
+          <input
+            type="checkbox"
+            [checked]="isActive(option.key)"
+            (change)="toggled.emit(option.key)" />
+          <app-swatch [color]="option.category?.color" />
+          {{ option.category?.name ?? ('grid.undefined' | transloco) }}
+        </label>
+      }
+    </div>
+  </div>
+</ng-template>

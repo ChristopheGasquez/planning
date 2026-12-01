@@ -87,6 +87,6 @@
 }
 
 .planning-list__empty-text {
-  max-width: 420px;
+  max-width: var(--pla-container-width--text);
   color: var(--pla-color-muted);
 }
