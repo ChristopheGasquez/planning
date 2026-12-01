@@ -78,8 +78,17 @@
         class="menu__item"
         cdkMenuItem
         (cdkMenuItemTriggered)="delete()">
-        {{ 'eventDetail.delete' | transloco }}
+        {{ (series ? 'eventDetail.deleteSeries' : 'eventDetail.delete') | transloco }}
       </button>
+      @if (day) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItem
+          (cdkMenuItemTriggered)="deleteDay(day)">
+          {{ 'eventDetail.deleteDay' | transloco }}
+        </button>
+      }
     </div>
   </div>
 </ng-template>

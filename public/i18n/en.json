@@ -276,11 +276,17 @@
       "message": "The event will be permanently deleted.",
       "action": "Delete"
     },
-    "deleteSeries": {
-      "message": "“Delete this day” removes {{ day }} from the series, the other days stay. “Delete the series” deletes the event on all its days.",
-      "messageAll": "The event will be deleted on all its days.",
-      "day": "Delete this day",
-      "series": "Delete the series"
+    "deleteSeries": "Delete the series…",
+    "deleteDay": "Delete this day…",
+    "deleteSeriesConfirm": {
+      "title": "Delete {{ title }}?",
+      "message": "The event will be deleted on all its days.",
+      "action": "Delete the series"
+    },
+    "deleteDayConfirm": {
+      "title": "Delete {{ title }} on {{ day }}?",
+      "message": "{{ day }} is removed from the series, the other days stay.",
+      "action": "Delete this day"
     },
     "dayDeleted": "Day removed from the series."
   }

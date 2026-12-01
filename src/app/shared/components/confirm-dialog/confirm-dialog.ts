@@ -7,8 +7,6 @@ export interface ConfirmData {
   title: string;
   message: string;
   confirm: string;
-  /** A second action, before the main one. */
-  other?: string;
   params?: Record<string, unknown>;
 }
 
@@ -20,5 +18,5 @@ export interface ConfirmData {
 })
 export class ConfirmDialog {
   protected readonly data = inject<ConfirmData>(DIALOG_DATA);
-  protected readonly dialogRef = inject<DialogRef<boolean | 'other'>>(DialogRef);
+  protected readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
 }

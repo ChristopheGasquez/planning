@@ -276,11 +276,17 @@
       "message": "L'événement sera supprimé définitivement.",
       "action": "Supprimer"
     },
-    "deleteSeries": {
-      "message": "« Supprimer ce jour » retire le {{ day }} de la série, les autres jours restent. « Supprimer la série » supprime l'événement sur tous ses jours.",
-      "messageAll": "L'événement sera supprimé sur tous ses jours.",
-      "day": "Supprimer ce jour",
-      "series": "Supprimer la série"
+    "deleteSeries": "Supprimer la série…",
+    "deleteDay": "Supprimer ce jour…",
+    "deleteSeriesConfirm": {
+      "title": "Supprimer {{ title }} ?",
+      "message": "L'événement sera supprimé sur tous ses jours.",
+      "action": "Supprimer la série"
+    },
+    "deleteDayConfirm": {
+      "title": "Supprimer {{ title }} du {{ day }} ?",
+      "message": "Le {{ day }} est retiré de la série, les autres jours restent.",
+      "action": "Supprimer ce jour"
     },
     "dayDeleted": "Jour retiré de la série."
   }
