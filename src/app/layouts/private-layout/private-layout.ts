@@ -1,4 +1,10 @@
-import { CdkMenu, CdkMenuItem, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
+import {
+  CdkMenu,
+  CdkMenuGroup,
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuTrigger,
+} from '@angular/cdk/menu';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -13,6 +19,9 @@ import {
 } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, finalize, map } from 'rxjs/operators';
+
+// Only this field ends up in the bundle
+import { version } from '../../../../package.json';
 
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
@@ -29,6 +38,7 @@ import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialo
     TranslocoPipe,
     CdkMenuTrigger,
     CdkMenu,
+    CdkMenuGroup,
     CdkMenuItem,
     CdkMenuItemRadio,
     ChevronLeftIcon,
@@ -43,6 +53,7 @@ export class PrivateLayout {
   protected readonly progress = inject(ProgressService);
   readonly #router = inject(Router);
   protected readonly loggingOut = signal(false);
+  protected readonly version = version;
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   // Resolvers and lazy pages: a navigation can take a while
   protected readonly navigating = toSignal(

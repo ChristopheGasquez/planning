@@ -7,6 +7,7 @@ import { Subject, throwError } from 'rxjs';
 @Component({ template: '' })
 class Page {}
 
+import { version } from '../../../../package.json';
 import { MeResponse } from '../../core/models/me.model';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
@@ -33,6 +34,8 @@ describe('PrivateLayout', () => {
                 account: 'Compte : {{ name }}',
                 profile: 'Mon profil',
                 logout: 'Se déconnecter',
+                settings: 'Paramètres',
+                accountSection: 'Compte',
               },
               common: { skipToContent: 'Aller au contenu' },
               theme: { label: 'Thème', system: 'Automatique', kids: 'Enfant', pop: 'Pop' },
@@ -79,9 +82,8 @@ describe('PrivateLayout', () => {
       avatar.click();
       await fixture.whenStable();
       const menu = document.querySelector<HTMLElement>('.account-menu')!;
-      const [themeItem, languageItem, logoutItem] = menu.querySelectorAll<HTMLButtonElement>(
-        '.menu__items > button.menu__item',
-      );
+      const [themeItem, languageItem, logoutItem] =
+        menu.querySelectorAll<HTMLButtonElement>('button.menu__item');
       return {
         menu,
         themeItem,
@@ -136,6 +138,28 @@ describe('PrivateLayout', () => {
 
     expect(menu.textContent).toContain('alice');
     expect(menu.textContent).toContain('alice@example.com');
+  });
+
+  it('groups the items under Paramètres and Compte', async () => {
+    const { openMenu } = await render();
+
+    const { menu, themeItem, languageItem, profileLink, logoutItem } = await openMenu();
+    const groups = [...menu.querySelectorAll<HTMLElement>('[role="group"]')];
+
+    expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Paramètres',
+      'Compte',
+    ]);
+    expect(groups[0].contains(themeItem) && groups[0].contains(languageItem)).toBe(true);
+    expect(groups[1].contains(profileLink) && groups[1].contains(logoutItem)).toBe(true);
+  });
+
+  it('shows the app version at the bottom', async () => {
+    const { openMenu } = await render();
+
+    const { menu } = await openMenu();
+
+    expect(menu.lastElementChild?.textContent?.trim()).toBe(`Plannings v${version}`);
   });
 
   it('links to the admin profile', async () => {
