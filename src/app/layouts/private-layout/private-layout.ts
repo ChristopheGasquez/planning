@@ -1,10 +1,5 @@
-import {
-  CdkMenu,
-  CdkMenuGroup,
-  CdkMenuItem,
-  CdkMenuItemRadio,
-  CdkMenuTrigger,
-} from '@angular/cdk/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
+import { ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -20,8 +15,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, finalize, map } from 'rxjs/operators';
 
 import { AuthService } from '../../core/services/auth.service';
+import { LanguageService } from '../../core/services/language.service';
 import { ProgressService } from '../../core/services/progress.service';
-import { Theme, ThemeService } from '../../core/services/theme.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { ChevronLeftIcon } from '../../shared/components/chevron-left-icon/chevron-left-icon';
 import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialog';
 
 @Component({
@@ -32,9 +29,9 @@ import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialo
     TranslocoPipe,
     CdkMenuTrigger,
     CdkMenu,
-    CdkMenuGroup,
     CdkMenuItem,
     CdkMenuItemRadio,
+    ChevronLeftIcon,
   ],
   templateUrl: './private-layout.html',
   styleUrl: './private-layout.scss',
@@ -42,6 +39,7 @@ import { RoutedDialog } from '../../shared/components/routed-dialog/routed-dialo
 export class PrivateLayout {
   protected readonly authService = inject(AuthService);
   protected readonly themeService = inject(ThemeService);
+  protected readonly languageService = inject(LanguageService);
   protected readonly progress = inject(ProgressService);
   readonly #router = inject(Router);
   protected readonly loggingOut = signal(false);
@@ -74,6 +72,11 @@ export class PrivateLayout {
     ),
     { initialValue: false },
   );
+  // The account menu sits on the right edge: submenus open on its left, on its right otherwise
+  protected readonly submenuPosition: ConnectedPosition[] = [
+    { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
+    { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
+  ];
   protected readonly initial = computed(
     () => this.authService.currentUser()?.name.charAt(0).toUpperCase() ?? '',
   );
@@ -113,9 +116,5 @@ export class PrivateLayout {
       .pipe(finalize(() => this.loggingOut.set(false)))
       // A failed logout keeps the session (cookies not cleared): the user can retry
       .subscribe({ error: () => undefined });
-  }
-
-  protected selectTheme(theme: Theme): void {
-    this.themeService.theme.set(theme);
   }
 }

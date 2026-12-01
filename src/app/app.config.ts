@@ -7,19 +7,25 @@ import {
 } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter, TitleStrategy, withRouterConfig } from '@angular/router';
-import { getBrowserLang, provideTransloco } from '@jsverse/transloco';
+import { provideTransloco, TranslocoConfig } from '@jsverse/transloco';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AppConfigService } from './core/services/app-config.service';
+import { LanguageService } from './core/services/language.service';
 import { PageTitleStrategy } from './core/services/page-title.strategy';
 import { ThemeService } from './core/services/theme.service';
 import { TranslocoHttpLoader } from './core/services/transloco-loader.service';
 
-const availableLangs = ['fr', 'en'];
-// No language selector yet: follow the browser, French otherwise
-const browserLang = getBrowserLang();
-const lang = browserLang && availableLangs.includes(browserLang) ? browserLang : 'fr';
+export const i18nConfig: Partial<TranslocoConfig> = {
+  availableLangs: ['fr', 'en'],
+  // LanguageService sets the active language (choice or browser) at startup
+  defaultLang: 'fr',
+  fallbackLang: 'fr',
+  // Texts already shown follow a change of language
+  reRenderOnLangChange: true,
+  prodMode: !isDevMode(),
+};
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,16 +35,11 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useExisting: PageTitleStrategy },
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideTransloco({
-      config: {
-        availableLangs,
-        defaultLang: lang,
-        fallbackLang: 'fr',
-        prodMode: !isDevMode(),
-      },
+      config: i18nConfig,
       loader: TranslocoHttpLoader,
     }),
     provideAppInitializer(() => {
-      document.documentElement.lang = lang;
+      inject(LanguageService);
     }),
     provideAppInitializer(() => {
       inject(ThemeService);
