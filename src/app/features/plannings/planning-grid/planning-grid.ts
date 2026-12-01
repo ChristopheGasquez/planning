@@ -19,9 +19,9 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
-import { Planning, PlanningEvent } from '../../../core/models/planning.model';
+import { EventDraft, Planning, PlanningEvent } from '../../../core/models/planning.model';
 import { firstShownIndex, lastDay, planningDays } from '../../../core/planning/days';
 import { dragTo, edgeScroll, EventPlace, Point, slotAt } from '../../../core/planning/event-rules';
 import { layoutDay } from '../../../core/planning/overlap';
@@ -63,6 +63,7 @@ const EDGE_DELAY = 400;
 export class PlanningGrid {
   readonly #api = inject(PlanningApiService);
   readonly #toast = inject(ToastService);
+  readonly #transloco = inject(TranslocoService);
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
   readonly #injector = inject(Injector);
@@ -447,9 +448,13 @@ export class PlanningGrid {
     ) {
       return;
     }
-    // An event of one day: its day is replaced
     const { id, day: to, startMinute, endMinute } = target;
     const changes = { days: [to], startMinute, endMinute };
+    if (event.days.length > 1) {
+      this.#detach(event, day, changes);
+      return;
+    }
+    // An event of one day: its day is replaced
     this.planning.update((planning) => ({
       ...planning,
       events: planning.events.map((item) => (item.id === id ? { ...item, ...changes } : item)),
@@ -461,6 +466,46 @@ export class PlanningGrid {
         this.refresh();
       },
     });
+  }
+
+  /**
+   * A block of a series leaves it (spec 6.3): drawn at once as an event of its own, then replaced
+   * by the saved series and event.
+   */
+  #detach(
+    series: PlanningEvent,
+    day: number,
+    place: Pick<EventDraft, 'days' | 'startMinute' | 'endMinute'>,
+  ): void {
+    const { title, categoryId, location, description } = series;
+    const event: EventDraft = { title, categoryId, location, description, ...place };
+    const pending = { ...series, ...place, id: `${series.id}:${day}` };
+    this.#replace(
+      [series.id],
+      [{ ...series, days: series.days.filter((item) => item !== day) }, pending],
+    );
+    this.#api.detachEvent(this.planning().id, series.id, { day, event }).subscribe({
+      next: (saved) => {
+        this.#replace([series.id, pending.id], [saved.series, saved.event]);
+        this.#toast.show('grid.detached', {
+          title,
+          day: this.#transloco.translate(`daysInText.${day}`),
+        });
+      },
+      error: (error: unknown) => {
+        this.#toast.error(error);
+        // Back to the saved series
+        this.refresh();
+      },
+    });
+  }
+
+  /** Swaps the events of `ids` for `events`. */
+  #replace(ids: string[], events: PlanningEvent[]): void {
+    this.planning.update((planning) => ({
+      ...planning,
+      events: [...planning.events.filter((item) => !ids.includes(item.id)), ...events],
+    }));
   }
 
   protected refresh(): void {

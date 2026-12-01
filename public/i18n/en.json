@@ -215,6 +215,7 @@
   },
   "grid": {
     "pageTitle": "{{ name }}",
+    "detached": "{{ title }} on {{ day }} moved and detached from the series.",
     "back": "My plannings",
     "edit": "Edit the planning",
     "undefined": "Undefined",
@@ -274,6 +275,13 @@
       "title": "Delete {{ title }}?",
       "message": "The event will be permanently deleted.",
       "action": "Delete"
-    }
+    },
+    "deleteSeries": {
+      "message": "“Delete this day” removes {{ day }} from the series, the other days stay. “Delete the series” deletes the event on all its days.",
+      "messageAll": "The event will be deleted on all its days.",
+      "day": "Delete this day",
+      "series": "Delete the series"
+    },
+    "dayDeleted": "Day removed from the series."
   }
 }

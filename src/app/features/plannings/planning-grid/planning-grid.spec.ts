@@ -11,9 +11,9 @@ import {
   Router,
 } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
-import { Planning, PlanningEvent } from '../../../core/models/planning.model';
+import { DetachResponse, Planning, PlanningEvent } from '../../../core/models/planning.model';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { PlanningGrid } from './planning-grid';
@@ -74,6 +74,7 @@ function draggedData(fixture: ComponentFixture<PlanningGrid>, item: HTMLElement)
 describe('PlanningGrid', () => {
   const get = vi.fn();
   const updateEvent = vi.fn();
+  const detachEvent = vi.fn();
   // Not in jsdom: the grid scrolls to the first day shown on each render
   const scrollTo = vi.fn();
   HTMLElement.prototype.scrollTo = scrollTo;
@@ -105,6 +106,7 @@ describe('PlanningGrid', () => {
           langs: {
             fr: {
               days: { 1: 'Lundi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche' },
+              daysInText: { 5: 'vendredi' },
               daysShort: { 1: 'L', 5: 'V', 6: 'S', 7: 'D' },
               grid: {
                 back: 'Mes plannings',
@@ -129,7 +131,7 @@ describe('PlanningGrid', () => {
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { data, paramMap: params } },
-        { provide: PlanningApiService, useValue: { get, updateEvent } },
+        { provide: PlanningApiService, useValue: { get, updateEvent, detachEvent } },
         {
           provide: BreakpointObserver,
           useValue: { observe: () => of({ matches: true, breakpoints: screens[screen] }) },
@@ -518,8 +520,8 @@ describe('PlanningGrid', () => {
 
   describe('drag and drop', () => {
     // jsdom has no layout: 100 px wide days, 600 px for 8 h – 18 h (1 px per minute)
-    async function drag(title: string, x: number, y: number) {
-      const rendered = await render();
+    async function drag(title: string, x: number, y: number, value = planning) {
+      const rendered = await render(value);
       const { fixture, block } = rendered;
       const item = block(title);
       const column = item.closest<HTMLElement>('.grid__column')!;
@@ -575,6 +577,74 @@ describe('PlanningGrid', () => {
       await drop();
 
       expect(updateEvent).not.toHaveBeenCalled();
+    });
+
+    describe('a block of a series (spec 6.3)', () => {
+      // Friday and Monday
+      const swim = event('Natation', 5, h(9), h(10), { days: [1, 5] });
+      const series = { ...planning, events: [swim] };
+      const columns = (element: HTMLElement) =>
+        [...element.querySelectorAll('.grid__event')].map((item) =>
+          item.closest('.grid__column')?.getAttribute('aria-label'),
+        );
+
+      it('detaches the block, drawn at once, then saved', async () => {
+        const saved = new Subject<DetachResponse>();
+        detachEvent.mockReturnValue(saved);
+        const { drop, element, fixture } = await drag('Natation', 140, 20, series);
+
+        await drop();
+
+        expect(detachEvent).toHaveBeenCalledWith('p1', 'Natation', {
+          day: 5,
+          event: {
+            title: 'Natation',
+            categoryId: null,
+            location: null,
+            description: null,
+            days: [6],
+            startMinute: h(9, 15),
+            endMinute: h(10, 15),
+          },
+        });
+        expect(updateEvent).not.toHaveBeenCalled();
+        expect(columns(element)).toEqual(['Samedi', 'Lundi']);
+
+        saved.next({
+          series: { ...swim, days: [1] },
+          event: { ...swim, id: 'e9', days: [6], startMinute: h(9, 15), endMinute: h(10, 15) },
+        });
+        await fixture.whenStable();
+
+        expect(columns(element)).toEqual(['Samedi', 'Lundi']);
+        expect(fixture.componentInstance['planning']().events.map((item) => item.id)).toEqual([
+          'Natation',
+          'e9',
+        ]);
+        expect(TestBed.inject(ToastService).toasts()).toMatchObject([
+          { key: 'grid.detached', params: { title: 'Natation', day: 'vendredi' } },
+        ]);
+      });
+
+      it('puts the series back with a toast when the detach fails', async () => {
+        detachEvent.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+        get.mockReturnValue(of(series));
+        const { drop, element } = await drag('Natation', 140, 20, series);
+
+        await drop();
+
+        expect(get).toHaveBeenCalledWith('p1');
+        expect(TestBed.inject(ToastService).toasts()).toHaveLength(1);
+        expect(columns(element)).toEqual(['Vendredi', 'Lundi']);
+      });
+
+      it('does nothing when dropped in place', async () => {
+        const { drop } = await drag('Natation', 0, 0, series);
+
+        await drop();
+
+        expect(detachEvent).not.toHaveBeenCalled();
+      });
     });
 
     it('puts the event back with a toast when the save fails', async () => {

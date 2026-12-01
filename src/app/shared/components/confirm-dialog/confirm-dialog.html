@@ -11,6 +11,14 @@
     (click)="dialogRef.close(false)">
     {{ 'common.cancel' | transloco }}
   </button>
+  @if (data.other) {
+    <button
+      type="button"
+      class="btn"
+      (click)="dialogRef.close('other')">
+      {{ data.other | transloco: data.params }}
+    </button>
+  }
   <button
     type="button"
     class="btn btn--primary"
