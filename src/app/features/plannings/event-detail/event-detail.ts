@@ -6,6 +6,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, switchMap } from 'rxjs/operators';
 
 import { Planning } from '../../../core/models/planning.model';
+import { planningDays } from '../../../core/planning/days';
 import { formatDuration } from '../../../core/planning/time';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { PlanningApiService } from '../../../core/services/planning-api.service';
@@ -38,6 +39,7 @@ export class EventDetail {
   readonly #confirm = inject(ConfirmService);
   readonly #toast = inject(ToastService);
   readonly #dialogRef = inject(DialogRef);
+  readonly #transloco = inject(TranslocoService);
 
   // Fresh planning, loaded by the route resolver: it has the event
   protected readonly planning = this.#route.snapshot.data['planning'] as Planning;
@@ -48,6 +50,11 @@ export class EventDetail {
   protected readonly category = this.planning.categories.find(
     (category) => category.id === this.event.categoryId,
   );
+  // In the planning order, as a sentence: "Samedi, lundi"
+  protected readonly dayNames = planningDays(this.planning.firstDay, this.planning.dayCount)
+    .filter((day) => this.event.days.includes(day))
+    .map((day, index) => this.#transloco.translate(`${index ? 'daysInText' : 'days'}.${day}`))
+    .join(', ');
   protected readonly duration = formatDuration(
     this.event.endMinute - this.event.startMinute,
     inject(TranslocoService).getActiveLang(),

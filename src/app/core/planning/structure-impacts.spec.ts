@@ -6,7 +6,7 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 function event(id: string, day: number, start: number, end: number, categoryId: string | null) {
   return {
     id,
-    day,
+    days: [day],
     startMinute: start,
     endMinute: end,
     title: id,
@@ -66,20 +66,30 @@ describe('structureImpacts', () => {
     const impacts = structureImpacts(planning, { ...unchanged, dayCount: 4 });
 
     expect(impacts.removedDays).toEqual([5]);
-    expect(impacts.removedByDays).toEqual([snack, pool]);
+    expect(impacts.removedByDays).toEqual([
+      { event: snack, day: 5 },
+      { event: pool, day: 5 },
+    ]);
   });
 
   it('removes or cuts the events outside a reduced range', () => {
     const impacts = structureImpacts(planning, { ...unchanged, endMinute: h(17) });
 
-    expect(impacts.removedByRange).toEqual([drawing, pool]);
-    expect(impacts.shortened).toEqual([{ event: judo, startMinute: h(16, 30), endMinute: h(17) }]);
+    expect(impacts.removedByRange).toEqual([
+      { event: drawing, days: [1] },
+      { event: pool, days: [5] },
+    ]);
+    expect(impacts.shortened).toEqual([
+      { event: judo, days: [3], startMinute: h(16, 30), endMinute: h(17) },
+    ]);
   });
 
   it('cuts at the new range start too', () => {
     const impacts = structureImpacts(planning, { ...unchanged, startMinute: h(9) });
 
-    expect(impacts.shortened).toEqual([{ event: school, startMinute: h(9), endMinute: h(16, 30) }]);
+    expect(impacts.shortened).toEqual([
+      { event: school, days: [1], startMinute: h(9), endMinute: h(16, 30) },
+    ]);
   });
 
   it('finds nothing when the range grows', () => {
@@ -100,8 +110,29 @@ describe('structureImpacts', () => {
       endMinute: h(17),
     });
 
-    expect(impacts.removedByDays).toEqual([snack, pool]);
-    expect(impacts.removedByRange).toEqual([drawing]);
+    expect(impacts.removedByDays).toEqual([
+      { event: snack, day: 5 },
+      { event: pool, day: 5 },
+    ]);
+    expect(impacts.removedByRange).toEqual([{ event: drawing, days: [1] }]);
+  });
+
+  it('removes a series only with its last day', () => {
+    const series = { ...event('series', 1, h(16), h(17), null), days: [1, 5] };
+    const friday = { ...event('friday', 5, h(9), h(10), null), days: [5] };
+    const impacts = structureImpacts(
+      { ...planning, events: [series, friday] },
+      { ...unchanged, dayCount: 4, endMinute: h(16, 30) },
+    );
+
+    expect(impacts.removedByDays).toEqual([
+      { event: series, day: 5 },
+      { event: friday, day: 5 },
+    ]);
+    // The range applies to the days it keeps
+    expect(impacts.shortened).toEqual([
+      { event: series, days: [1], startMinute: h(16), endMinute: h(16, 30) },
+    ]);
   });
 
   it('follows a sequence that wraps past Sunday', () => {
@@ -185,7 +216,7 @@ describe('copyRequest', () => {
       ['pool', 1],
     ]);
     expect(request.events?.[0]).toEqual({
-      day: 1,
+      days: [1],
       startMinute: h(8, 30),
       endMinute: h(16, 30),
       title: 'school',
@@ -220,5 +251,17 @@ describe('copyRequest', () => {
       ['school', h(8, 30), h(16, 30)],
       ['judo', h(16, 30), h(17)],
     ]);
+  });
+  it('copies a series on the days it keeps', () => {
+    const series = { ...event('series', 1, h(16), h(17), null), days: [1, 3, 5] };
+    const friday = { ...event('friday', 5, h(9), h(10), null), days: [5] };
+
+    const request = copyRequest(
+      { ...planning, events: [series, friday] },
+      { ...draft, dayCount: 4 },
+      true,
+    );
+
+    expect(request.events?.map((copy) => [copy.title, copy.days])).toEqual([['series', [1, 3]]]);
   });
 });

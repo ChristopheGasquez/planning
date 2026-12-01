@@ -29,7 +29,7 @@ const planning: Planning = {
   events: [
     {
       id: 'e1',
-      day: 3,
+      days: [3],
       startMinute: h(15, 45),
       endMinute: h(17),
       title: 'Judo',
@@ -209,7 +209,7 @@ describe('EventForm', () => {
 
       expect(api.createEvent).toHaveBeenCalledWith('p1', {
         title: 'École',
-        day: 1,
+        days: [1],
         startMinute: h(8),
         endMinute: h(9),
         categoryId: 'c1',
@@ -309,7 +309,7 @@ describe('EventForm', () => {
 
       expect(api.createEvent).toHaveBeenCalledWith('p1', {
         title: 'Judo',
-        day: 3,
+        days: [3],
         startMinute: h(15, 45),
         endMinute: h(17),
         categoryId: 'c2',

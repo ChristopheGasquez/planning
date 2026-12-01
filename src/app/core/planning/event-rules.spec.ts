@@ -56,7 +56,7 @@ describe('moveBy', () => {
 
 describe('eventErrors', () => {
   const planning = { ...range, days: [1, 2, 3, 4, 5] };
-  const valid = { day: 1, title: 'École', startMinute: h(8, 30), endMinute: h(16, 30) };
+  const valid = { days: [1], title: 'École', startMinute: h(8, 30), endMinute: h(16, 30) };
 
   it('accepts a valid event', () => {
     expect(eventErrors(valid, planning)).toEqual([]);
@@ -79,7 +79,7 @@ describe('eventErrors', () => {
   });
 
   it('rejects a day outside the planning', () => {
-    expect(eventErrors({ ...valid, day: 6 }, planning)).toEqual(['outsideDays']);
+    expect(eventErrors({ ...valid, days: [1, 6] }, planning)).toEqual(['outsideDays']);
   });
 });
 

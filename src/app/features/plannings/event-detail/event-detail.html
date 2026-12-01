@@ -28,8 +28,7 @@
 <dl class="event-detail__info">
   <dt>{{ 'eventDetail.when' | transloco }}</dt>
   <dd>
-    {{ 'days.' + event.day | transloco }}, {{ event.startMinute | time }} –
-    {{ event.endMinute | time }} ({{ duration }})
+    {{ dayNames }}, {{ event.startMinute | time }} – {{ event.endMinute | time }} ({{ duration }})
   </dd>
   <dt>{{ 'eventForm.category' | transloco }}</dt>
   <dd>{{ category?.name ?? ('grid.undefined' | transloco) }}</dd>

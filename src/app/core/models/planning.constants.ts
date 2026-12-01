@@ -2,7 +2,7 @@
 export const PLANNING_LIMITS = {
   maxPlanningsPerUser: 50,
   maxCategoriesPerPlanning: 20,
-  maxEventsPerPlanning: 500,
+  maxEventsPerPlanning: 250,
   colorMin: 1,
   colorMax: 10,
   dayMin: 1,

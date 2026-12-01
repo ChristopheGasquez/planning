@@ -29,7 +29,7 @@ const planning: Planning = {
   events: [
     {
       id: 'e1',
-      day: 5,
+      days: [5],
       startMinute: h(8, 30),
       endMinute: h(16, 30),
       title: 'École',
@@ -260,7 +260,7 @@ describe('PlanningForm', () => {
 
       expect(api.create.mock.calls[0][0].events).toEqual([
         {
-          day: 5,
+          days: [5],
           startMinute: h(8, 30),
           endMinute: h(16, 30),
           title: 'École',

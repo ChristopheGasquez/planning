@@ -9,16 +9,16 @@
     <section class="save-alert__section">
       <h3>{{ 'saveAlert.removedDays' | transloco: { days: removedDays } }}</h3>
       <ul>
-        @for (event of data.impacts.removedByDays; track event.id) {
+        @for (block of data.impacts.removedByDays; track $index) {
           <li>
             {{
               'saveAlert.eventRemoved'
                 | transloco
                   : {
-                      title: event.title,
-                      day: 'days.' + event.day | transloco,
-                      start: event.startMinute | time,
-                      end: event.endMinute | time,
+                      title: block.event.title,
+                      day: 'days.' + block.day | transloco,
+                      start: block.event.startMinute | time,
+                      end: block.event.endMinute | time,
                     }
             }}
           </li>
@@ -43,7 +43,7 @@
                 | transloco
                   : {
                       title: cut.event.title,
-                      day: 'days.' + cut.event.day | transloco,
+                      day: dayNames(cut.days),
                       start: cut.event.startMinute | time,
                       end: cut.event.endMinute | time,
                       newStart: cut.startMinute | time,
@@ -52,16 +52,16 @@
             }}
           </li>
         }
-        @for (event of data.impacts.removedByRange; track event.id) {
+        @for (item of data.impacts.removedByRange; track item.event.id) {
           <li>
             {{
               'saveAlert.eventRemoved'
                 | transloco
                   : {
-                      title: event.title,
-                      day: 'days.' + event.day | transloco,
-                      start: event.startMinute | time,
-                      end: event.endMinute | time,
+                      title: item.event.title,
+                      day: dayNames(item.days),
+                      start: item.event.startMinute | time,
+                      end: item.event.endMinute | time,
                     }
             }}
           </li>
