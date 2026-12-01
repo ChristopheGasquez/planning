@@ -14,8 +14,10 @@
   text-decoration: none;
   cursor: pointer;
 
-  &:hover {
-    border-color: var(--pla-color-accent);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--pla-color-accent);
+    }
   }
 
   &:disabled {
@@ -55,8 +57,10 @@
   font: inherit;
   cursor: pointer;
 
-  &:hover {
-    border-color: var(--pla-color-accent);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--pla-color-accent);
+    }
   }
 }
 

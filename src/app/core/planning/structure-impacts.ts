@@ -71,7 +71,7 @@ export function createRequest(draft: PlanningDraft): CreatePlanningRequest {
 
 /**
  * POST /plannings body for a copy (spec 2.3, 2.6): the back has no duplication logic, so the copy
- * applies the save rules itself; events of a removed category become "Non défini".
+ * applies the save rules itself; events of a removed category become "Non définie".
  */
 export function copyRequest(
   planning: Planning,

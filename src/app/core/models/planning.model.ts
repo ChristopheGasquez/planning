@@ -28,7 +28,7 @@ export interface PlanningEvent extends TimeRange {
   id: string;
   day: number; // ISO day
   title: string;
-  categoryId: string | null; // null = "Non défini"
+  categoryId: string | null; // null = "Non définie"
   location: string | null;
   description: string | null;
   createdAt: string;

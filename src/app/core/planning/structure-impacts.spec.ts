@@ -203,7 +203,7 @@ describe('copyRequest', () => {
     expect(request.events?.map((copy) => copy.categoryIndex)).toEqual([2, 1, null, 0, 1]);
   });
 
-  it('turns the events of a removed category to "Non défini"', () => {
+  it('turns the events of a removed category to "Non définie"', () => {
     const request = copyRequest(
       planning,
       { ...draft, categories: draft.categories.slice(0, 2) },

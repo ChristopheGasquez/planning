@@ -26,8 +26,10 @@
   color: var(--pla-color-muted);
   cursor: pointer;
 
-  &:hover {
-    background-color: var(--pla-color-accent-soft);
-    color: var(--pla-color-text);
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--pla-color-accent-soft);
+      color: var(--pla-color-text);
+    }
   }
 }

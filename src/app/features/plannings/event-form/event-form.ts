@@ -24,8 +24,7 @@ import { controlError, requiredText, timeRange, withinRange } from '../../../cor
 import { ChevronDownIcon } from '../../../shared/components/chevron-down-icon/chevron-down-icon';
 import { CloseIcon } from '../../../shared/components/close-icon/close-icon';
 import { TimePipe } from '../../../shared/pipes/time.pipe';
-
-type Mode = 'create' | 'edit' | 'duplicate';
+import { FormMode } from '../form-mode';
 
 @Component({
   selector: 'app-event-form',
@@ -55,7 +54,7 @@ export class EventForm {
   readonly #planning = this.#route.snapshot.data['planning'] as Planning;
   readonly #eventId = this.#route.snapshot.paramMap.get('eventId');
   readonly #from = this.#route.snapshot.queryParamMap.get('from');
-  protected readonly mode: Mode = this.#eventId ? 'edit' : this.#from ? 'duplicate' : 'create';
+  protected readonly mode: FormMode = this.#eventId ? 'edit' : this.#from ? 'duplicate' : 'create';
 
   protected readonly days = planningDays(this.#planning.firstDay, this.#planning.dayCount);
   protected readonly categories = this.#planning.categories;
