@@ -17,7 +17,6 @@ describe('ConfirmService', () => {
                 title: 'Supprimer {{ name }} ?',
                 message: 'Irréversible.',
                 action: 'Supprimer',
-                other: 'Supprimer ce jour',
               },
             },
           },
@@ -77,52 +76,5 @@ describe('ConfirmService', () => {
     );
 
     expect(answer).toHaveBeenCalledWith(false);
-  });
-
-  describe('with a second action', () => {
-    function choose() {
-      const answer = vi.fn();
-      service
-        .choose({
-          title: 'confirm.title',
-          message: 'confirm.message',
-          other: 'confirm.other',
-          confirm: 'confirm.action',
-          params: { name: 'Judo' },
-        })
-        .subscribe(answer);
-      TestBed.tick();
-      const dialog = document.querySelector<HTMLElement>('app-confirm-dialog')!;
-      const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
-      return { answer, buttons };
-    }
-
-    it('shows it between cancel and the main action', () => {
-      const { buttons } = choose();
-
-      expect(buttons.map((button) => button.textContent?.trim())).toEqual([
-        'Annuler',
-        'Supprimer ce jour',
-        'Supprimer',
-      ]);
-    });
-
-    it.each([
-      { index: 0, choice: null },
-      { index: 1, choice: 'other' },
-      { index: 2, choice: 'confirm' },
-    ])('answers $choice for the button $index', ({ index, choice }) => {
-      const { answer, buttons } = choose();
-
-      buttons[index].click();
-
-      expect(answer).toHaveBeenCalledWith(choice);
-    });
-  });
-
-  it('has no second action without one', () => {
-    ask();
-
-    expect(document.querySelectorAll('app-confirm-dialog button')).toHaveLength(2);
   });
 });
