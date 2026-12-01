@@ -4,14 +4,28 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
 describe('formatTime', () => {
   it.each([
-    { minute: h(8), fr: '8 h', en: '8:00' },
-    { minute: h(16, 30), fr: '16 h 30', en: '16:30' },
-    { minute: h(10, 7), fr: '10 h 07', en: '10:07' },
-    { minute: 0, fr: '0 h', en: '0:00' },
-    { minute: h(24), fr: '24 h', en: '24:00' },
+    { minute: h(8), fr: '8\u00a0h', en: '8:00' },
+    { minute: h(16, 30), fr: '16\u00a0h\u00a030', en: '16:30' },
+    { minute: h(10, 7), fr: '10\u00a0h\u00a007', en: '10:07' },
+    { minute: 0, fr: '0\u00a0h', en: '0:00' },
+    { minute: h(24), fr: '24\u00a0h', en: '24:00' },
   ])('formats $minute minutes', ({ minute, fr, en }) => {
     expect(formatTime(minute, 'fr')).toBe(fr);
     expect(formatTime(minute, 'en')).toBe(en);
+  });
+});
+
+// A line never breaks inside a time or a duration: "16 h" stays whole
+describe('non-breaking spaces', () => {
+  it.each([formatTime(h(16), 'fr'), formatTime(h(16, 30), 'fr'), formatDuration(75, 'fr')])(
+    'keeps %s on one line',
+    (text) => {
+      expect(text).not.toContain(' ');
+    },
+  );
+
+  it.each([formatDuration(45, 'fr'), formatDuration(75, 'en')])('keeps %s on one line', (text) => {
+    expect(text).not.toContain(' ');
   });
 });
 
@@ -51,12 +65,12 @@ describe('toTimeInput', () => {
 
 describe('formatDuration', () => {
   it.each([
-    [45, 'fr', '45 min'],
-    [120, 'fr', '2 h'],
-    [75, 'fr', '1 h 15'],
-    [65, 'fr', '1 h 05'],
-    [75, 'en', '1 h 15 min'],
-    [120, 'en', '2 h'],
+    [45, 'fr', '45\u00a0min'],
+    [120, 'fr', '2\u00a0h'],
+    [75, 'fr', '1\u00a0h\u00a015'],
+    [65, 'fr', '1\u00a0h\u00a005'],
+    [75, 'en', '1\u00a0h\u00a015\u00a0min'],
+    [120, 'en', '2\u00a0h'],
   ])('shows %i minutes in %s as %s', (minutes, lang, text) => {
     expect(formatDuration(minutes, lang)).toBe(text);
   });

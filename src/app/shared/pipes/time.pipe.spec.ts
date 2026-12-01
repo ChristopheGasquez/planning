@@ -15,7 +15,7 @@ describe('TimePipe', () => {
   }
 
   it.each([
-    { lang: 'fr', time: '16 h 30' },
+    { lang: 'fr', time: '16\u00a0h\u00a030' },
     { lang: 'en', time: '16:30' },
   ])('formats the time in $lang', ({ lang: value, time }) => {
     lang.next(value);
