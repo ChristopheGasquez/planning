@@ -185,7 +185,7 @@ describe('EventForm', () => {
       expect(days()).toBe('mardi');
       expect(value('#event-start')).toBe('09:30');
       expect(value('#event-end')).toBe('10:30');
-      expect(text('#event-duration')).toBe('Durée : 1 h');
+      expect(text('#event-duration')).toBe('Durée : 1\u00a0h');
       expect(document.activeElement).toBe(field('#event-title'));
     });
 
@@ -313,7 +313,7 @@ describe('EventForm', () => {
       expect(text('#event-category')).toBe('Sport');
       expect(value('#event-location')).toBe('Dojo municipal');
       expect(value('#event-description')).toBe('Ceinture jaune');
-      expect(text('#event-duration')).toBe('Durée : 1 h 15');
+      expect(text('#event-duration')).toBe('Durée : 1\u00a0h\u00a015');
 
       await type('#event-end', '17:58');
       await save();
@@ -464,14 +464,14 @@ describe('EventForm', () => {
       await type('#event-end', '18:30');
       await save();
 
-      expect(errors()).toEqual(["L'événement doit rester entre 8 h et 18 h."]);
+      expect(errors()).toEqual(["L'événement doit rester entre 8\u00a0h et 18\u00a0h."]);
       expect(api.updateEvent).not.toHaveBeenCalled();
     });
 
     it('shows the duration in English', async () => {
       const { text } = await render({ eventId: 'e1' }, {}, 'en');
 
-      expect(text('#event-duration')).toBe('Durée : 1 h 15 min');
+      expect(text('#event-duration')).toBe('Durée : 1\u00a0h\u00a015\u00a0min');
     });
   });
 

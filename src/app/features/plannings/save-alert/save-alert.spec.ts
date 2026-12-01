@@ -104,13 +104,13 @@ describe('SaveAlert', () => {
     expect(sections()).toEqual([
       {
         title: 'Jours retirés : Vendredi',
-        items: ['Goûter chez Mamie (Vendredi, 16 h – 17 h), supprimé'],
+        items: ['Goûter chez Mamie (Vendredi, 16\u00a0h – 17\u00a0h), supprimé'],
       },
       {
-        title: 'Plage réduite : 8 h – 17 h',
+        title: 'Plage réduite : 8\u00a0h – 17\u00a0h',
         items: [
-          'Judo (Mercredi, 16 h 30 – 17 h 30), raccourci à 16 h 30 – 17 h',
-          'Atelier dessin (Lundi, 17 h 15 – 17 h 45), supprimé',
+          'Judo (Mercredi, 16\u00a0h\u00a030 – 17\u00a0h\u00a030), raccourci à 16\u00a0h\u00a030 – 17\u00a0h',
+          'Atelier dessin (Lundi, 17\u00a0h\u00a015 – 17\u00a0h\u00a045), supprimé',
         ],
       },
       { title: 'Catégorie supprimée', items: ['Supprimer la catégorie Musique ?'] },
@@ -126,8 +126,10 @@ describe('SaveAlert', () => {
     });
 
     expect(sections().map((section) => section.items)).toEqual([
-      ['École (Vendredi, 8 h 30 – 16 h 30), supprimé'],
-      ['École (Lundi, Mercredi, 8 h 30 – 16 h 30), raccourci à 8 h 30 – 16 h'],
+      ['École (Vendredi, 8\u00a0h\u00a030 – 16\u00a0h\u00a030), supprimé'],
+      [
+        'École (Lundi, Mercredi, 8\u00a0h\u00a030 – 16\u00a0h\u00a030), raccourci à 8\u00a0h\u00a030 – 16\u00a0h',
+      ],
     ]);
   });
 
