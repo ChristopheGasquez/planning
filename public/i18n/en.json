@@ -136,6 +136,15 @@
     "6": "Saturday",
     "7": "Sunday"
   },
+  "daysInText": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
   "daysShort": {
     "1": "Mo",
     "2": "Tu",
