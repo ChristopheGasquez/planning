@@ -57,6 +57,42 @@ describe('AuthService', () => {
       expect(signedIn).toBe(false);
       expect(service.currentUser()).toBeNull();
     });
+
+    // authGuard redirects to /welcome, whose guestGuard checks again
+    it('does not call the API again once signed out', () => {
+      service.checkSession().subscribe();
+      http.expectOne(`${API}/auth/me`).flush(null, { status: 401, statusText: 'Unauthorized' });
+      let signedIn: boolean | undefined;
+      service.checkSession().subscribe((value) => (signedIn = value));
+
+      http.expectNone(`${API}/auth/me`);
+      expect(signedIn).toBe(false);
+    });
+
+    it('does not call the API after a rejected refresh', () => {
+      service.currentUser.set(me);
+      service.refreshSession().subscribe({ error: () => undefined });
+      http
+        .expectOne(`${API}/auth/refresh`)
+        .flush({ code: 'auth.refresh.invalid_token' }, { status: 401, statusText: 'Unauthorized' });
+      let signedIn: boolean | undefined;
+      service.checkSession().subscribe((value) => (signedIn = value));
+
+      http.expectNone(`${API}/auth/me`);
+      expect(signedIn).toBe(false);
+    });
+
+    it('does not call the API after a logout', () => {
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      service.currentUser.set(me);
+      service.logout().subscribe();
+      http.expectOne(`${API}/auth/logout`).flush({});
+      let signedIn: boolean | undefined;
+      service.checkSession().subscribe((value) => (signedIn = value));
+
+      http.expectNone(`${API}/auth/me`);
+      expect(signedIn).toBe(false);
+    });
   });
 
   describe('refreshSession', () => {
