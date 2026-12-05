@@ -49,13 +49,31 @@ export class FakeApi {
     roles: ['USER'],
     permissions: ['realm:planning'],
   };
+  /** Expired access token: every request but the refresh answers 401 without code. */
+  accessExpired = false;
   readonly plannings: Planning[] = [];
   /** Requests received, preflights excepted, in order. */
   readonly requests: ApiRequest[] = [];
+  readonly #failures = new Map<string, Reply>();
   #lastId = 0;
 
   async install(page: Page): Promise<void> {
     await page.route(`${API_URL}/**`, (route) => this.#handle(route));
+  }
+
+  /** Requests received as `METHOD /path`. */
+  get calls(): string[] {
+    return this.requests.map(({ method, path }) => `${method} ${path}`);
+  }
+
+  /** Every later `method path` request answers this error; status 0 is a network failure. */
+  fail(method: string, path: string, status: number, body: unknown = {}): void {
+    this.#failures.set(`${method} ${path}`, [status, body]);
+  }
+
+  /** Stores a planning as POST /plannings does: the starting data of a test. */
+  addPlanning(request: CreatePlanningRequest): Planning {
+    return this.#create(request);
   }
 
   /** Body of the last `method path` request received. */
@@ -72,7 +90,11 @@ export class FakeApi {
     const path = new URL(request.url()).pathname;
     const body = request.postDataJSON();
     this.requests.push({ method, path, body });
-    const [status, json] = this.#reply(method, path, body);
+    const failure = this.#failures.get(`${method} ${path}`);
+    if (failure?.[0] === 0) {
+      return route.abort('internetdisconnected');
+    }
+    const [status, json] = failure ?? this.#reply(method, path, body);
     return route.fulfill({ status, json, headers: CORS });
   }
 
@@ -80,6 +102,9 @@ export class FakeApi {
     const [resource, id] = path.split('/').filter(Boolean);
     const route = `${method} /${resource}${id ? '/:id' : ''}`;
 
+    if (this.accessExpired && path !== '/auth/refresh') {
+      return [401, { message: 'Unauthorized' }];
+    }
     if (resource === 'auth') {
       return this.#auth(method, id);
     }
@@ -108,7 +133,11 @@ export class FakeApi {
         // No code: an expired access token, the app tries a refresh
         return this.user ? [200, this.user] : [401, { message: 'Unauthorized' }];
       case 'POST refresh':
-        return this.user ? [200, {}] : [401, { code: 'auth.refresh.invalid_token' }];
+        if (!this.user) {
+          return [401, { code: 'auth.refresh.invalid_token' }];
+        }
+        this.accessExpired = false;
+        return [200, {}];
       case 'POST logout':
         this.user = null;
         return [200, {}];
