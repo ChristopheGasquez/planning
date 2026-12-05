@@ -66,7 +66,8 @@ Browser APIs missing in jsdom are stubbed in `src/test-setup.ts`.
 End-to-end tests (`e2e/*.e2e.ts`) run the production build (`npm run build` first), served on port 4310.
 The API is an in-memory fake (`e2e/fake-api.ts`): no back end, no sign-in.
 Each test is named after its step in the user journeys (`P1.2`, `A1`…).
-Locally they run in the installed Google Chrome: Playwright has no browser for macOS 13.
+Projects: `desktop` (Chromium), `mobile` (iPhone) and `tablet` (iPad), WebKit in CI; tests tagged `@mobile` / `@tablet` run on their project only.
+Locally they all run in the installed Google Chrome (phone and tablet emulated): Playwright has no browser for macOS 13.
 
 ## Architecture
 
