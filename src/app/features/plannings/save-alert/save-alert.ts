@@ -25,6 +25,7 @@ export class SaveAlert {
   protected readonly removedDays = this.dayNames(this.data.impacts.removedDays);
 
   protected dayNames(days: number[]): string {
-    return days.map((day) => this.#transloco.translate(`days.${day}`)).join(', ');
+    // Mid-sentence: lowercase in French
+    return days.map((day) => this.#transloco.translate(`daysInText.${day}`)).join(', ');
   }
 }

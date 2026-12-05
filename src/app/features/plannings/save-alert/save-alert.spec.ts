@@ -58,7 +58,7 @@ describe('SaveAlert', () => {
           langs: {
             fr: {
               common: { cancel: 'Annuler' },
-              days: { 1: 'Lundi', 3: 'Mercredi', 5: 'Vendredi' },
+              daysInText: { 1: 'lundi', 3: 'mercredi', 5: 'vendredi' },
               saveAlert: {
                 removedDays: 'Jours retirés : {{ days }}',
                 reducedRange: 'Plage réduite : {{ start }} – {{ end }}',
@@ -98,19 +98,20 @@ describe('SaveAlert', () => {
 
   afterEach(() => vi.resetAllMocks());
 
+  // Days in lowercase, mid-sentence (alert wireframe)
   it('lists what the save removes or cuts', async () => {
     const { sections } = await render(wireframe);
 
     expect(sections()).toEqual([
       {
-        title: 'Jours retirés : Vendredi',
-        items: ['Goûter chez Mamie (Vendredi, 16\u00a0h – 17\u00a0h), supprimé'],
+        title: 'Jours retirés : vendredi',
+        items: ['Goûter chez Mamie (vendredi, 16\u00a0h – 17\u00a0h), supprimé'],
       },
       {
         title: 'Plage réduite : 8\u00a0h – 17\u00a0h',
         items: [
-          'Judo (Mercredi, 16\u00a0h\u00a030 – 17\u00a0h\u00a030), raccourci à 16\u00a0h\u00a030 – 17\u00a0h',
-          'Atelier dessin (Lundi, 17\u00a0h\u00a015 – 17\u00a0h\u00a045), supprimé',
+          'Judo (mercredi, 16\u00a0h\u00a030 – 17\u00a0h\u00a030), raccourci à 16\u00a0h\u00a030 – 17\u00a0h',
+          'Atelier dessin (lundi, 17\u00a0h\u00a015 – 17\u00a0h\u00a045), supprimé',
         ],
       },
       { title: 'Catégorie supprimée', items: ['Supprimer la catégorie Musique ?'] },
@@ -126,9 +127,9 @@ describe('SaveAlert', () => {
     });
 
     expect(sections().map((section) => section.items)).toEqual([
-      ['École (Vendredi, 8\u00a0h\u00a030 – 16\u00a0h\u00a030), supprimé'],
+      ['École (vendredi, 8\u00a0h\u00a030 – 16\u00a0h\u00a030), supprimé'],
       [
-        'École (Lundi, Mercredi, 8\u00a0h\u00a030 – 16\u00a0h\u00a030), raccourci à 8\u00a0h\u00a030 – 16\u00a0h',
+        'École (lundi, mercredi, 8\u00a0h\u00a030 – 16\u00a0h\u00a030), raccourci à 8\u00a0h\u00a030 – 16\u00a0h',
       ],
     ]);
   });
