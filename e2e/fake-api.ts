@@ -128,6 +128,20 @@ export class FakeApi {
           200,
           this.#update(planning, body as PlanningDraft),
         ]);
+      case 'DELETE plannings :id':
+        return this.#withPlanning(id, (planning) => {
+          this.plannings.splice(this.plannings.indexOf(planning), 1);
+          return [200, { message: 'Planning deleted', code: 'planning.deleted' }];
+        });
+      case 'DELETE plannings :id events':
+        return this.#withPlanning(id, (planning) => {
+          const count = planning.events.length;
+          planning.events = [];
+          return [
+            200,
+            { message: 'Planning cleared', code: 'planning.cleared', params: { count } },
+          ];
+        });
       case 'POST plannings :id events':
         return this.#withPlanning(id, (planning) => [
           201,
@@ -245,7 +259,7 @@ export class FakeApi {
     return planning;
   }
 
-  // Structure only: the rules on the events (days removed, range cut) come with the tests that need them
+  // The back rules, simplified: days removed, events cut to the range, categories deleted
   #update(planning: Planning, { categories, ...structure }: PlanningDraft): Planning {
     Object.assign(planning, structure, {
       updatedAt: this.#now(),
@@ -254,6 +268,21 @@ export class FakeApi {
         id: category.id ?? this.#id('c'),
         position,
       })),
+    });
+    const days = Array.from(
+      { length: planning.dayCount },
+      (_, index) => ((planning.firstDay - 1 + index) % 7) + 1,
+    );
+    const categoryIds = planning.categories.map((category) => category.id);
+    planning.events = planning.events.flatMap((event) => {
+      const kept = {
+        ...event,
+        days: event.days.filter((day) => days.includes(day)),
+        startMinute: Math.max(event.startMinute, planning.startMinute),
+        endMinute: Math.min(event.endMinute, planning.endMinute),
+        categoryId: categoryIds.includes(event.categoryId ?? '') ? event.categoryId : null,
+      };
+      return kept.days.length && kept.endMinute > kept.startMinute ? [kept] : [];
     });
     return planning;
   }
