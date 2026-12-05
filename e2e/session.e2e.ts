@@ -155,5 +155,9 @@ test.describe('API errors on a form', () => {
     await page.getByRole('button', { name: 'Enregistrer' }).click();
 
     await expect(toasts(page)).toContainText('Trop de requêtes. Réessayez dans 30 s.');
+    // Announced to screen readers although the dialog hides the rest of the page
+    await expect
+      .poll(() => page.locator('body').ariaSnapshot())
+      .toContain('Trop de requêtes. Réessayez dans 30 s.');
   });
 });

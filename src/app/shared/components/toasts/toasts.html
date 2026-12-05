@@ -1,7 +1,5 @@
-<div
-  class="toasts"
-  role="status"
-  aria-live="polite">
+<!-- Not a live region: LiveAnnouncer reads the messages out, once -->
+<div class="toasts">
   @for (toast of toastService.toasts(); track toast.id) {
     <div class="toast">
       <span>{{ toast.key | transloco: toast.params }}</span>
