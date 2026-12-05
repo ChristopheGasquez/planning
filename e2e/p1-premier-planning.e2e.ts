@@ -64,7 +64,9 @@ test('P1 premier planning', async ({ page, api }) => {
     await names.nth(2).fill('École');
     await names.nth(0).fill('Sport');
     await form.getByRole('button', { name: 'Ajouter une catégorie' }).click();
-    await names.last().fill('Musique');
+    // The new row is named after its tint: wait for it before renaming
+    await expect(names).toHaveCount(6);
+    await names.nth(5).fill('Musique');
     await form.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(form).toHaveCount(0);
 

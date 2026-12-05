@@ -20,16 +20,24 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   /** Refresh token replayed (auth.refresh.token_reused): the welcome page explains it. */
   readonly sessionInterrupted = signal(false);
+  // Known signed out: the guard of the /welcome redirect does not ask the API again
+  #signedOut = false;
 
   // A 401 on /auth/me goes through the interceptor's refresh before failing here
   checkSession(): Observable<boolean> {
     if (this.currentUser()) {
       return of(true);
     }
+    if (this.#signedOut) {
+      return of(false);
+    }
     return this.#http.get<MeResponse>(`${this.#config.apiUrl}/auth/me`).pipe(
       tap((me) => this.currentUser.set(me)),
       map(() => true),
-      catchError(() => of(false)),
+      catchError(() => {
+        this.#signedOut = true;
+        return of(false);
+      }),
     );
   }
 
@@ -44,6 +52,7 @@ export class AuthService {
         // Throttle, network or server errors keep the session: only a rejected refresh token ends it
         if (error instanceof HttpErrorResponse && error.status === 401) {
           this.currentUser.set(null);
+          this.#signedOut = true;
           this.sessionInterrupted.set(error.error?.code === 'auth.refresh.token_reused');
         }
         return throwError(() => error);
@@ -59,6 +68,7 @@ export class AuthService {
     return this.#http.post<unknown>(`${this.#config.apiUrl}/auth/logout`, null).pipe(
       tap(() => {
         this.currentUser.set(null);
+        this.#signedOut = true;
         this.#router.navigate(['/welcome']);
       }),
       map(() => undefined),

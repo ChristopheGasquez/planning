@@ -15,4 +15,24 @@ test('A1 signed out: welcome page with the admin links', async ({ page, api }) =
     'href',
     `${ADMIN_URL}/auth/register`,
   );
+  // authGuard then guestGuard: the session is checked once
+  expect(api.requests.map(({ method, path }) => `${method} ${path}`)).toEqual([
+    'GET /auth/me',
+    'POST /auth/refresh',
+  ]);
+});
+
+test('A7 logout: back to /welcome without checking the session again', async ({ page, api }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Mes plannings' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Compte : Parent' }).click();
+  await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
+
+  await expect(page).toHaveURL('/welcome');
+  expect(api.requests.map(({ method, path }) => `${method} ${path}`)).toEqual([
+    'GET /auth/me',
+    'GET /plannings',
+    'POST /auth/logout',
+  ]);
 });
