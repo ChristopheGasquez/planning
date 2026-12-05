@@ -16,7 +16,7 @@
                 | transloco
                   : {
                       title: block.event.title,
-                      day: 'days.' + block.day | transloco,
+                      day: 'daysInText.' + block.day | transloco,
                       start: block.event.startMinute | time,
                       end: block.event.endMinute | time,
                     }

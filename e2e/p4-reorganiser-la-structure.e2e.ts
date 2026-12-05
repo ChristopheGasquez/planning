@@ -40,8 +40,8 @@ test('P4 réorganiser la structure', async ({ page }) => {
     await form.getByLabel('Dernier jour').selectOption({ label: 'Jeudi' });
     await form.getByRole('button', { name: 'Enregistrer' }).click();
 
-    await expect(alert).toContainText('Jours retirés : Vendredi');
-    await expect(alert).toContainText('Piscine (Vendredi, 10 h – 11 h), supprimé');
+    await expect(alert).toContainText('Jours retirés : vendredi');
+    await expect(alert).toContainText('Piscine (vendredi, 10 h – 11 h), supprimé');
   });
 
   await test.step('P4.2 cancel: nothing changes', async () => {
@@ -69,7 +69,7 @@ test('P4 réorganiser la structure', async ({ page }) => {
 
     await expect(alert).toContainText('Plage réduite : 8 h – 17 h');
     await expect(alert).toContainText(
-      'Goûter chez Mamie (Jeudi, 16 h 37 – 17 h 30), raccourci à 16 h 37 – 17 h',
+      'Goûter chez Mamie (jeudi, 16 h 37 – 17 h 30), raccourci à 16 h 37 – 17 h',
     );
   });
 
