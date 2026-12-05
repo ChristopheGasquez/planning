@@ -37,8 +37,8 @@ export function lucasWeek(): CreatePlanningRequest {
         startMinute: 967,
         endMinute: 1027,
         categoryIndex: null,
-        location: null,
-        description: null,
+        location: 'Chez Mamie',
+        description: 'Apporter le gâteau',
       },
     ],
   };

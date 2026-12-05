@@ -3,9 +3,12 @@ import type { Page, Route } from '@playwright/test';
 import type { MeResponse } from '../src/app/core/models/me.model';
 import type {
   CreatePlanningRequest,
+  DetachRequest,
+  EventDraft,
   PaginatedResponse,
   Planning,
   PlanningDraft,
+  PlanningEvent,
   PlanningSummary,
 } from '../src/app/core/models/planning.model';
 
@@ -99,8 +102,10 @@ export class FakeApi {
   }
 
   #reply(method: string, path: string, body: unknown): Reply {
-    const [resource, id] = path.split('/').filter(Boolean);
-    const route = `${method} /${resource}${id ? '/:id' : ''}`;
+    const [resource, id, events, eventId, action] = path.split('/').filter(Boolean);
+    const route = [method, resource, id && ':id', events, eventId && ':eventId', action]
+      .filter(Boolean)
+      .join(' ');
 
     if (this.accessExpired && path !== '/auth/refresh') {
       return [401, { message: 'Unauthorized' }];
@@ -112,17 +117,38 @@ export class FakeApi {
       return [401, { message: 'Unauthorized' }];
     }
     switch (route) {
-      case 'GET /plannings':
+      case 'GET plannings':
         return [200, this.#list()];
-      case 'POST /plannings':
+      case 'POST plannings':
         return [201, this.#create(body as CreatePlanningRequest)];
-      case 'GET /plannings/:id':
+      case 'GET plannings :id':
         return this.#withPlanning(id, (planning) => [200, planning]);
-      case 'PUT /plannings/:id':
+      case 'PUT plannings :id':
         return this.#withPlanning(id, (planning) => [
           200,
           this.#update(planning, body as PlanningDraft),
         ]);
+      case 'POST plannings :id events':
+        return this.#withPlanning(id, (planning) => [
+          201,
+          this.#addEvent(planning, body as EventDraft),
+        ]);
+      case 'PATCH plannings :id events :eventId':
+        return this.#withEvent(id, eventId, (_, event) => [
+          200,
+          Object.assign(event, body as Partial<EventDraft>, { updatedAt: this.#now() }),
+        ]);
+      case 'DELETE plannings :id events :eventId':
+        return this.#withEvent(id, eventId, (planning, event) => {
+          planning.events = planning.events.filter((item) => item !== event);
+          return [200, { message: 'Event deleted', code: 'planning.event.deleted' }];
+        });
+      case 'POST plannings :id events :eventId detach':
+        return this.#withEvent(id, eventId, (planning, series) => {
+          const { day, event } = body as DetachRequest;
+          series.days = series.days.filter((item) => item !== day);
+          return [201, { series, event: this.#addEvent(planning, event) }];
+        });
     }
     return [501, { message: `Not in the fake API: ${method} ${path}` }];
   }
@@ -148,6 +174,24 @@ export class FakeApi {
   #withPlanning(id: string, reply: (planning: Planning) => Reply): Reply {
     const planning = this.plannings.find((p) => p.id === id);
     return planning ? reply(planning) : [404, { code: 'planning.not_found' }];
+  }
+
+  #withEvent(
+    id: string,
+    eventId: string,
+    reply: (planning: Planning, event: PlanningEvent) => Reply,
+  ): Reply {
+    return this.#withPlanning(id, (planning) => {
+      const event = planning.events.find((item) => item.id === eventId);
+      return event ? reply(planning, event) : [404, { code: 'planning.event.not_found' }];
+    });
+  }
+
+  #addEvent(planning: Planning, draft: EventDraft): PlanningEvent {
+    const now = this.#now();
+    const event = { ...draft, id: this.#id('e'), createdAt: now, updatedAt: now };
+    planning.events.push(event);
+    return event;
   }
 
   #list(): PaginatedResponse<PlanningSummary> {
