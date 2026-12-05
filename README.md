@@ -57,9 +57,16 @@ npm start   # http://localhost:4300
 | `npm run lint`          | Run ESLint                                 |
 | `npm run format`        | Format with Prettier                       |
 | `npm run format:check`  | Check formatting                           |
+| `npm run e2e`           | Run end-to-end tests (Playwright)          |
+| `npm run e2e:ui`        | Run end-to-end tests in Playwright UI mode |
 
 Coverage thresholds (`angular.json`): statements 95 %, branches 90 %, functions 95 %, lines 95 %.
 Browser APIs missing in jsdom are stubbed in `src/test-setup.ts`.
+
+End-to-end tests (`e2e/*.e2e.ts`) run the production build (`npm run build` first), served on port 4310.
+The API is an in-memory fake (`e2e/fake-api.ts`): no back end, no sign-in.
+Each test is named after its step in the user journeys (`P1.2`, `A1`…).
+Locally they run in the installed Google Chrome: Playwright has no browser for macOS 13.
 
 ## Architecture
 

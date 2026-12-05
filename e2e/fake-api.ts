@@ -1,0 +1,196 @@
+import type { Page, Route } from '@playwright/test';
+
+import type { MeResponse } from '../src/app/core/models/me.model';
+import type {
+  CreatePlanningRequest,
+  PaginatedResponse,
+  Planning,
+  PlanningDraft,
+  PlanningSummary,
+} from '../src/app/core/models/planning.model';
+
+export const APP_PORT = 4310;
+export const APP_URL = `http://localhost:${APP_PORT}`;
+// Never resolved: every request to it is answered by the fake API
+export const API_URL = 'http://api.e2e.test';
+export const ADMIN_URL = 'http://admin.e2e.test';
+
+// Cross-origin requests with credentials: the browser still checks CORS on a fulfilled route
+const CORS = {
+  'access-control-allow-origin': APP_URL,
+  'access-control-allow-credentials': 'true',
+};
+const PREFLIGHT = {
+  ...CORS,
+  'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE',
+  'access-control-allow-headers': 'content-type',
+};
+
+export interface ApiRequest {
+  method: string;
+  path: string;
+  body: unknown;
+}
+
+type Reply = [status: number, body: unknown];
+
+/** In-memory linked-me-api: one per test, holds the user and the plannings. */
+export class FakeApi {
+  /** null: signed out, /auth/me and /auth/refresh answer 401. */
+  user: MeResponse | null = {
+    id: 'u1',
+    email: 'parent@example.test',
+    name: 'Parent',
+    isEmailChecked: true,
+    failedLoginAttempts: 0,
+    lockedUntil: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    roles: ['USER'],
+    permissions: ['realm:planning'],
+  };
+  readonly plannings: Planning[] = [];
+  /** Requests received, preflights excepted, in order. */
+  readonly requests: ApiRequest[] = [];
+  #lastId = 0;
+
+  async install(page: Page): Promise<void> {
+    await page.route(`${API_URL}/**`, (route) => this.#handle(route));
+  }
+
+  /** Body of the last `method path` request received. */
+  body(method: string, path: string): unknown {
+    return this.requests.filter((r) => r.method === method && r.path === path).at(-1)?.body;
+  }
+
+  #handle(route: Route): Promise<void> {
+    const request = route.request();
+    const method = request.method();
+    if (method === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: PREFLIGHT });
+    }
+    const path = new URL(request.url()).pathname;
+    const body = request.postDataJSON();
+    this.requests.push({ method, path, body });
+    const [status, json] = this.#reply(method, path, body);
+    return route.fulfill({ status, json, headers: CORS });
+  }
+
+  #reply(method: string, path: string, body: unknown): Reply {
+    const [resource, id] = path.split('/').filter(Boolean);
+    const route = `${method} /${resource}${id ? '/:id' : ''}`;
+
+    if (resource === 'auth') {
+      return this.#auth(method, id);
+    }
+    if (!this.user) {
+      return [401, { message: 'Unauthorized' }];
+    }
+    switch (route) {
+      case 'GET /plannings':
+        return [200, this.#list()];
+      case 'POST /plannings':
+        return [201, this.#create(body as CreatePlanningRequest)];
+      case 'GET /plannings/:id':
+        return this.#withPlanning(id, (planning) => [200, planning]);
+      case 'PUT /plannings/:id':
+        return this.#withPlanning(id, (planning) => [
+          200,
+          this.#update(planning, body as PlanningDraft),
+        ]);
+    }
+    return [501, { message: `Not in the fake API: ${method} ${path}` }];
+  }
+
+  #auth(method: string, action: string): Reply {
+    switch (`${method} ${action}`) {
+      case 'GET me':
+        // No code: an expired access token, the app tries a refresh
+        return this.user ? [200, this.user] : [401, { message: 'Unauthorized' }];
+      case 'POST refresh':
+        return this.user ? [200, {}] : [401, { code: 'auth.refresh.invalid_token' }];
+      case 'POST logout':
+        this.user = null;
+        return [200, {}];
+    }
+    return [501, { message: `Not in the fake API: ${method} /auth/${action}` }];
+  }
+
+  #withPlanning(id: string, reply: (planning: Planning) => Reply): Reply {
+    const planning = this.plannings.find((p) => p.id === id);
+    return planning ? reply(planning) : [404, { code: 'planning.not_found' }];
+  }
+
+  #list(): PaginatedResponse<PlanningSummary> {
+    const data = this.plannings
+      .map(({ id, name, firstDay, dayCount, startMinute, endMinute, createdAt, updatedAt }) => ({
+        id,
+        name,
+        firstDay,
+        dayCount,
+        startMinute,
+        endMinute,
+        createdAt,
+        updatedAt,
+      }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return {
+      data,
+      meta: {
+        page: 1,
+        limit: 50,
+        total: data.length,
+        totalPages: 1,
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
+      },
+    };
+  }
+
+  #create({ categories, events, ...structure }: CreatePlanningRequest): Planning {
+    const now = this.#now();
+    const planning: Planning = {
+      ...structure,
+      id: this.#id('p'),
+      createdAt: now,
+      updatedAt: now,
+      categories: categories.map((category, position) => ({
+        ...category,
+        id: this.#id('c'),
+        position,
+      })),
+      events: [],
+    };
+    planning.events = (events ?? []).map(({ categoryIndex, ...event }) => ({
+      ...event,
+      id: this.#id('e'),
+      categoryId: categoryIndex === null ? null : planning.categories[categoryIndex].id,
+      createdAt: now,
+      updatedAt: now,
+    }));
+    this.plannings.push(planning);
+    return planning;
+  }
+
+  // Structure only: the rules on the events (days removed, range cut) come with the tests that need them
+  #update(planning: Planning, { categories, ...structure }: PlanningDraft): Planning {
+    Object.assign(planning, structure, {
+      updatedAt: this.#now(),
+      categories: categories.map((category, position) => ({
+        ...category,
+        id: category.id ?? this.#id('c'),
+        position,
+      })),
+    });
+    return planning;
+  }
+
+  #id(prefix: string): string {
+    return `${prefix}${++this.#lastId}`;
+  }
+
+  // One second apart: the newest first order is stable
+  #now(): string {
+    return new Date(Date.UTC(2026, 0, 1) + this.#lastId * 1000).toISOString();
+  }
+}
