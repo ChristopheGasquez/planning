@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test';
+import { type Page, test as base } from '@playwright/test';
 
 import { FakeApi } from './fake-api';
 
@@ -15,3 +15,6 @@ export const test = base.extend<{ api: FakeApi }>({
     { auto: true },
   ],
 });
+
+// By CSS, not by role: the CDK dialog hides the rest of the page (aria-hidden on app-root)
+export const toasts = (page: Page) => page.locator('.toasts');
