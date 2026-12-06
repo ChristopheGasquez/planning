@@ -5,7 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { AccessDenied } from './access-denied';
 
 describe('AccessDenied', () => {
-  it('explains the missing access and links to the admin dashboard', async () => {
+  it('explains the missing access and links to the admin home', async () => {
     await TestBed.configureTestingModule({
       imports: [
         AccessDenied,
@@ -16,9 +16,7 @@ describe('AccessDenied', () => {
           translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
         }),
       ],
-      providers: [
-        { provide: AuthService, useValue: { dashboardUrl: 'https://admin.test/dashboard' } },
-      ],
+      providers: [{ provide: AuthService, useValue: { adminHomeUrl: 'https://admin.test/' } }],
     }).compileComponents();
     const fixture = TestBed.createComponent(AccessDenied);
     await fixture.whenStable();
@@ -27,6 +25,6 @@ describe('AccessDenied', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Accès refusé');
     const link = element.querySelector('a')!;
     expect(link.textContent).toContain('Retour à mon espace');
-    expect(link.getAttribute('href')).toBe('https://admin.test/dashboard');
+    expect(link.getAttribute('href')).toBe('https://admin.test/');
   });
 });

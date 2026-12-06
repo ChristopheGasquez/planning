@@ -80,7 +80,7 @@ export class AuthService {
     return `${this.#config.adminUrl}/auth/login?returnUrl=${returnUrl}`;
   }
 
-  // Registration lands on the admin dashboard: no returnUrl
+  // Registration lands on the admin apps page: no returnUrl
   get registerUrl(): string {
     return `${this.#config.adminUrl}/auth/register`;
   }
@@ -89,7 +89,8 @@ export class AuthService {
     return `${this.#config.adminUrl}/me`;
   }
 
-  get dashboardUrl(): string {
-    return `${this.#config.adminUrl}/dashboard`;
+  // The admin root redirects to its home page: its routes can change, this link does not
+  get adminHomeUrl(): string {
+    return `${this.#config.adminUrl}/`;
   }
 }

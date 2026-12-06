@@ -192,7 +192,8 @@ describe('AuthService', () => {
     expect(service.profileUrl).toBe('https://admin.test/me');
   });
 
-  it('builds the admin dashboard URL', () => {
-    expect(service.dashboardUrl).toBe('https://admin.test/dashboard');
+  // The admin redirects its root to its current home page (/apps): nothing to follow here
+  it('builds the admin home URL', () => {
+    expect(service.adminHomeUrl).toBe('https://admin.test/');
   });
 });

@@ -112,7 +112,7 @@ test('A6 no realm:planning permission: access denied', async ({ page, api }) => 
   await expect(page.getByRole('heading', { name: 'Accès refusé' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Retour à mon espace' })).toHaveAttribute(
     'href',
-    `${ADMIN_URL}/dashboard`,
+    `${ADMIN_URL}/`,
   );
 });
 
